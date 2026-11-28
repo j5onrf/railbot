@@ -130,7 +130,7 @@
 
   
   .rb-svg { overflow: visible; display: block; }
-  .rb-eye, .rb-eye-glow { transform-box: fill-box; transform-origin: center; }
+  .rb-eye, .rb-eye-glow, .rb-crest, .rb-shell, .rb-bot-grp { transform-box: fill-box; transform-origin: center; }
   .rb-eye-glow { opacity: 0; pointer-events: none; }
 
   @keyframes rbBlink {
@@ -144,16 +144,60 @@
     35%  { opacity: 0.95; }
     100% { opacity: 0; }
   }
+  @keyframes rbTilt {
+    0%   { transform: rotate(0deg) scale(1); }
+    30%  { transform: rotate(-6deg) scale(1.06); }
+    70%  { transform: rotate(4deg) scale(1.04); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+  @keyframes rbCrest {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    45%      { opacity: 0.45; transform: scale(1.28); }
+  }
+  @keyframes rbDash {
+    0%   { transform: translateX(0) skewX(0deg); }
+    35%  { transform: translateX(2.2px) skewX(-9deg); }
+    70%  { transform: translateX(-0.6px) skewX(2deg); }
+    100% { transform: translateX(0) skewX(0deg); }
+  }
+  @keyframes rbNod {
+    0%   { transform: translateY(0) scaleY(1); }
+    35%  { transform: translateY(1.4px) scaleY(0.94); }
+    70%  { transform: translateY(-0.5px) scaleY(1.02); }
+    100% { transform: translateY(0) scaleY(1); }
+  }
+  @keyframes rbPulse {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.09); }
+    100% { transform: scale(1); }
+  }
 
-  /* Tactical Eye Blink: Chassis stays frozen; only triggers in Solid mode */
-  body:not([data-bot-icon="mono"]) .proj-item:hover .rb-eye,
-  body:not([data-bot-icon="mono"]) #d-brand-icon:hover .rb-eye {
-    animation: rbBlink .32s ease-in-out 1;
-  }
-  body:not([data-bot-icon="mono"]) .proj-item:hover .rb-eye-glow,
-  body:not([data-bot-icon="mono"]) #d-brand-icon:hover .rb-eye-glow {
-    animation: rbGlint .42s ease-out 1;
-  }
+  body[data-bot-anim="blink"] .proj-item:hover .proj-badge.lg .rb-eye,
+  body[data-bot-anim="blink"] #d-brand-icon:hover .rb-eye { animation: rbBlink .32s ease-in-out 1; }
+  body[data-bot-anim="blink"] .proj-item:hover .proj-badge.lg .rb-eye-glow,
+  body[data-bot-anim="blink"] #d-brand-icon:hover .rb-eye-glow { animation: rbGlint .42s ease-out 1; }
+
+  body[data-bot-anim="large"] .proj-item:hover .proj-badge.lg .rb-bot-grp,
+  body[data-bot-anim="large"] #d-brand-icon:hover .rb-bot-grp { animation: rbTilt .38s ease-out 1; }
+  body[data-bot-anim="large"] .proj-item:hover .proj-badge.lg .rb-crest,
+  body[data-bot-anim="large"] #d-brand-icon:hover .rb-crest { animation: rbCrest .38s ease-out 1; }
+  body[data-bot-anim="large"] .proj-item:hover .proj-badge.lg .rb-eye-glow,
+  body[data-bot-anim="large"] #d-brand-icon:hover .rb-eye-glow { animation: rbGlint .42s ease-out 1; }
+
+  body[data-bot-anim="dash"] .proj-item:hover .proj-badge.lg .rb-bot-grp,
+  body[data-bot-anim="dash"] #d-brand-icon:hover .rb-bot-grp { animation: rbDash .34s cubic-bezier(.2,.8,.2,1) 1; }
+
+  body[data-bot-anim="nod"] .proj-item:hover .proj-badge.lg .rb-bot-grp,
+  body[data-bot-anim="nod"] #d-brand-icon:hover .rb-bot-grp { animation: rbNod .34s ease-out 1; }
+  body[data-bot-anim="nod"] .proj-item:hover .proj-badge.lg .rb-eye,
+  body[data-bot-anim="nod"] #d-brand-icon:hover .rb-eye { animation: rbBlink .30s ease-in-out 1; }
+
+  body[data-bot-anim="pulse"] .proj-item:hover .proj-badge.lg .rb-bot-grp,
+  body[data-bot-anim="pulse"] #d-brand-icon:hover .rb-bot-grp { animation: rbPulse .34s cubic-bezier(.2,.8,.2,1) 1; }
+  body[data-bot-anim="pulse"] .proj-item:hover .proj-badge.lg .rb-crest,
+  body[data-bot-anim="pulse"] #d-brand-icon:hover .rb-crest { animation: rbCrest .36s ease-out 1; }
+  body[data-bot-anim="pulse"] .proj-item:hover .proj-badge.lg .rb-eye-glow,
+  body[data-bot-anim="pulse"] #d-brand-icon:hover .rb-eye-glow { animation: rbGlint .42s ease-out 1; }
   #d-brand-icon .rb-eye-glow,
   .proj-item.active .rb-eye-glow {
     fill: var(--text);
@@ -209,11 +253,13 @@
   .proj-item:hover { background: var(--hover); color: var(--text); }
   .proj-item.active { background: var(--active-bg, var(--user-bg)); border-color: var(--active-border, var(--user-border)); color: var(--text); }
   .proj-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-  .proj-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); font-size: 9.5px; font-weight: 600; text-transform: uppercase; }
-  .proj-badge.let { width: 20px; height: 20px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); }
+  .proj-badge { width: 18px; height: 18px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); font-size: 9.5px; font-weight: 600; text-transform: uppercase; }
+  .proj-badge.bot { border-radius: 999px; }
+  .proj-badge.bot.lg { background: transparent; border: none; border-radius: 0; }
+  .proj-badge.lg { width: 32px; height: 32px; font-size: 12px; }
   .proj-item:hover .proj-badge { color: var(--text); }
-  .proj-item.active .proj-badge { color: var(--accent); }
-  .proj-item.active .proj-badge.let { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .proj-item.active .proj-badge { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); color: var(--accent); }
+  .proj-item.active .proj-badge.bot.lg { background: transparent; border-color: transparent; }
   .proj-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .proj-name { font-size: 11.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .proj-item.active .proj-name { font-weight: 600; }
@@ -378,6 +424,7 @@
   .ap-tab { background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 3px 8px; font-size: 11px; color: var(--dim); cursor: pointer; font-weight: 500; }
   .ap-tab:hover { color: var(--text); }
   .ap-tab.active { background: var(--panel); border-color: var(--border); color: var(--text); }
+  .ap-tab:disabled, .btn-xs:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .tag-btn { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; font-size: 10.5px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; }
   .tag-btn:hover { background: var(--hover); color: var(--text); }
@@ -443,7 +490,7 @@
   <!-- Screen 1: Clean Banner Overview + Spec Bar -->
   <section class="overview-sec" id="overview">
     <nav>
-      <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.5.4</a></div>
+      <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.5.5</a></div>
       <a class="pill-link" href="https://github.com/j5onrf/railbot">GitHub ↗</a>
     </nav>
 
@@ -563,7 +610,10 @@
                   </button>
                   <div id="d-skills-bar" style="display:contents;"></div>
                 </div>
-                <button type="button" class="send-btn" id="d-send" aria-label="Send">↑</button>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="send-btn" id="d-attach" aria-label="Attach file or image" title="Attach file or image" style="display:none;font-size:14px;line-height:1;">+</button>
+                  <button type="button" class="send-btn" id="d-send" aria-label="Send">↑</button>
+                </div>
               </div>
             </div>
           </div>
@@ -614,7 +664,7 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeTab = "providers", botPage = 0, activeProj = "chatbot";
 let rsTab = "acts", allowAll = false, compactSidebar = false, expandSteps = false;
-let badgeMode = "vector", iconStyle = "solid", uiFont = "JetBrains Mono", uiSize = 13, codeFont = "JetBrains Mono", codeSize = 12;
+let badgeMode = "vector", iconStyle = "solid", botAnim = "blink", showAttach = false, uiFont = "JetBrains Mono", uiSize = 13, codeFont = "JetBrains Mono", codeSize = 12;
 let demoThemeId = "custom:eldritch", nocBrowse = false, nocMode = "dark", nocFilter = "";
 const LIVE_THEMES = [
   { id:"omarchy",  name:"Omarchy",  source:"live", mode:"light", bg:"#ffffff", panel:"#f8f9fa", card:"#f1f3f4", border:"#dadce0", text:"#1f1f1f", muted:"#5f6368", accent:"#1a73e8", cyan:"#1a73e8" },
@@ -1224,14 +1274,14 @@ function renderSettingsModal() {
     CUSTOM_THEMES.forEach(t => thGrid.appendChild(buildCard(t)));
     pane.appendChild(thGrid);
 
-    const isDef = uiFont === "JetBrains Mono" && uiSize === 13 && codeFont === "JetBrains Mono" && codeSize === 12 && iconStyle === "solid" && badgeMode === "vector" && !compactSidebar && !expandSteps && demoThemeId === "custom:eldritch";
+    const isDef = uiFont === "JetBrains Mono" && uiSize === 13 && codeFont === "JetBrains Mono" && codeSize === 12 && iconStyle === "solid" && badgeMode === "vector" && botAnim === "blink" && !compactSidebar && !expandSteps && !showAttach && demoThemeId === "custom:eldritch";
     const ctrlHead = document.createElement("div");
     ctrlHead.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;";
     ctrlHead.innerHTML = `<div><div style="font-weight:600">Interface &amp; Layout</div><div class="s-sub">Fonts, logo, RailBot style, and sidebar density</div></div><button type="button" class="btn-xs" id="btn-ap-rst" ${isDef?"disabled":""}>↺ Reset defaults</button>`;
     pane.appendChild(ctrlHead);
     ctrlHead.querySelector("#btn-ap-rst").onclick = () => {
       uiFont = "JetBrains Mono"; uiSize = 13; codeFont = "JetBrains Mono"; codeSize = 12;
-      iconStyle = "solid"; badgeMode = "vector"; compactSidebar = false; expandSteps = false;
+      iconStyle = "solid"; badgeMode = "vector"; botAnim = "blink"; compactSidebar = false; expandSteps = false; showAttach = false;
       const df = document.getElementById("demo-frame").style;
       df.fontFamily = "var(--mono)"; df.fontSize = "12px";
       applyDemoTheme("custom:eldritch"); renderSettingsModal(); renderDemo();
@@ -1246,17 +1296,24 @@ function renderSettingsModal() {
     r2.querySelector("#ap-cf").onchange = (e) => { codeFont = e.target.value; renderSettingsModal(); };
     r2.querySelector("#ap-cs").onchange = (e) => { codeSize = +e.target.value; renderSettingsModal(); };
 
-    addRow(`<div><strong>RailBot Icons</strong><div class="s-sub">Accent color with eye blink on hover, or static monochrome</div></div><div class="ap-tabs"><button type="button" class="ap-tab ${iconStyle==="solid"?"active":""}" data-i="solid">Live</button><button type="button" class="ap-tab ${iconStyle==="mono"?"active":""}" data-i="mono">Static</button></div>`)
+    addRow(`<div><strong>Icon Color</strong><div class="s-sub">Accent brand icon &amp; streaming glow, or monochrome</div></div><div class="ap-tabs"><button type="button" class="ap-tab ${iconStyle==="solid"?"active":""}" data-i="solid">Accent</button><button type="button" class="ap-tab ${iconStyle==="mono"?"active":""}" data-i="mono">Mono</button></div>`)
       .querySelectorAll("button").forEach(b => b.onclick = () => { iconStyle = b.dataset.i; renderSettingsModal(); renderDemo(); });
 
     addRow(`<div><strong>RailBot Style</strong><div class="s-sub">Vector or Pixel RailBots (/call, auto-call), Letters, or None</div></div><div class="ap-tabs">${[["vector","Vector"],["pixel","Pixel"],["letters","Letters"],["none","None"]].map(([k,l])=>`<button type="button" class="ap-tab ${badgeMode===k?"active":""}" data-b="${k}">${l}</button>`).join("")}</div>`)
       .querySelectorAll("button").forEach(b => b.onclick = () => { badgeMode = b.dataset.b; renderSettingsModal(); renderDemo(); });
+
+    const animOpts = [["blink","Blink"],["pulse","Pulse"],["large","Scan"],["dash","Dash"],["nod","Nod"],["off","Off"]];
+    addRow(`<div><strong>Hover Animation</strong><div class="s-sub">${compactSidebar?"Off in Compact mode (requires Detailed sidebar)":"Eye blink, wake pulse, scan tilt, micro-dash, nod, or off"}</div></div><div class="ap-tabs">${animOpts.map(([k,l])=>`<button type="button" class="ap-tab ${(compactSidebar?k==="off":botAnim===k)?"active":""}" data-a="${k}" ${compactSidebar?"disabled":""}>${l}</button>`).join("")}</div>`)
+      .querySelectorAll("button").forEach(b => b.onclick = () => { botAnim = b.dataset.a; renderSettingsModal(); renderDemo(); });
 
     addRow(`<div><strong>Sidebar Density</strong><div class="s-sub">Show descriptions with larger sidebar icons (custom notes always show)</div></div><button type="button" class="btn-xs">${compactSidebar?"Compact":"Detailed"}</button>`)
       .querySelector("button").onclick = () => { compactSidebar = !compactSidebar; renderSettingsModal(); renderDemo(); };
 
     addRow(`<div><strong>Auto-Expand Steps</strong><div class="s-sub">Expand reasoning steps by default in RailBot</div></div><button type="button" class="btn-xs">${expandSteps?"Expanded":"Collapsed"}</button>`)
       .querySelector("button").onclick = () => { expandSteps = !expandSteps; renderSettingsModal(); renderDemo(); };
+
+    addRow(`<div><strong>Attach Button (+)</strong><div class="s-sub">Show composer + button for files and images (paste still works)</div></div><button type="button" class="btn-xs">${showAttach?"Shown":"Hidden"}</button>`)
+      .querySelector("button").onclick = () => { showAttach = !showAttach; renderSettingsModal(); renderDemo(); };
   }
 }
 function renderProjects() {
@@ -1265,7 +1322,7 @@ function renderProjects() {
   PROJECTS.filter(p => !p.hidden).forEach(p => {
     const el = document.createElement("div");
     el.className = "proj-item" + (p.name === activeProj ? " active" : "");
-    const badge = badgeMode === "none" ? "" : (badgeMode === "letters" ? `<span class="proj-badge let">${esc(p.name.slice(0,2))}</span>` : `<span class="proj-badge">${botSvg(p.name, compactSidebar?16:22)}</span>`);
+    const badge = badgeMode === "none" ? "" : `<span class="proj-badge${badgeMode !== "letters" ? " bot" : ""}${!compactSidebar ? " lg" : ""}">${badgeMode === "letters" ? esc(p.name.slice(0,2)) : botSvg(p.name, compactSidebar ? 12 : 32)}</span>`;
     const callHtml = p.name !== activeProj ? `<button type="button" class="proj-call" title="Call ${esc(p.name)}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5h-6l-3 2.5V11H2.5z"/></svg></button>` : "";
     const metaHtml = compactSidebar ? `<span class="proj-name">${esc(p.name)}</span>` : `<span class="proj-meta"><span class="proj-name">${esc(p.name)}</span><span class="proj-sub">${esc(p.sub)}</span></span>`;
     el.innerHTML = `<div class="proj-l">${badge}${metaHtml}</div><div class="proj-acts">${callHtml}<span class="proj-dot ${p.dirty?"dirty":""}"></span></div>`;
@@ -1425,6 +1482,9 @@ function renderDemo() {
   const shownEp = activeProvider !== "LOCAL" ? slotObj.ep : p.ep;
 
   document.body.dataset.botIcon = iconStyle;
+  document.body.dataset.botAnim = compactSidebar ? "off" : botAnim;
+  const attEl = document.getElementById("d-attach");
+  if (attEl) attEl.style.display = showAttach ? "inline-flex" : "none";
   const bi = document.getElementById("d-brand-icon");
   bi.innerHTML = (badgeMode === "vector" || badgeMode === "pixel") ? botSvg(p.name, 16) : `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M 7.2 3.5 L 12.7 8 L 7.2 12.5 L 3.7 12.5"/></svg>`;
   bi.style.color = iconStyle === "mono" ? "var(--text)" : "var(--accent)";

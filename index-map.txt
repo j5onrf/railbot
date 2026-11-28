@@ -1,13 +1,13 @@
 # CODEBASE ARCHITECTURE MAP
 # Root: /home/j5/.config/railbot
 # Target: /home/j5/.config/railbot
-# Purpose: Sub-millisecond native Rust AI desktop &amp; web harness for local GGUF models and frontier cloud endpoints.
+# Purpose: Native Rust desktop &amp; web UI built on rs-agent for local GGUF and cloud models.
 # Dependencies: anyhow, dirs, eventsource-stream, futures-util, regex, reqwest, serde, serde_json, tokio
 # --------------------------------------------------
 
 # Active Architecture Tree:
 #   ├── Cargo.toml                       - name = "railbot"
-#   ├── README.md                        - Sub-millisecond native Rust AI desktop &amp; web harness for local GGUF models a
+#   ├── README.md                        - Native Rust desktop &amp; web UI built on rs-agent for local GGUF and cloud mode
 #   ├── assets/banner-eldritch.jpg
 #   ├── assets/banner.jpg
 #   ├── config.json                      - "show_right_panel": true,
@@ -36,17 +36,9 @@
 #   ├── profiles/sage.md                 - InternScience Sage-A1.5 35B Autonomous Systems Architect & Verification Agent
 #   ├── profiles/surogate37.md           - Surogate 3.7 35B-A3B Autonomous Systems Agent
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
-#   ├── projects/flint/math_demo.py      - def is_prime(n):
-#   ├── projects/gem35/helper.py         - def add(a, b):
-#   ├── projects/groot/math_demo.py      - def is_prime(n):
-#   ├── projects/inkling2/math_demo.py   - def is_prime(n):
-#   ├── projects/lfm3/math_demo.py       - def is_prime(n):
+#   ├── projects/chat/.gitkeep
+#   ├── projects/gem35/math_demo.py      - def is_prime(n: int) - bool:
 #   ├── projects/ling-tiny/math_demo.py  - #!/usr/bin/env python3
-#   ├── projects/nemo/math_utils.py      - #!/usr/bin/env python3
-#   ├── projects/sage/test_calc.py       - def add(a, b):
-#   ├── projects/surogate37/math_demo.py - #!/usr/bin/env python3
-#   ├── projects/surogate37/test_calc.py - #!/usr/bin/env python3
-#   ├── projects/tokenlab/calc.py        - def add(a, b):
 #   ├── railbot.desktop                  - [Desktop Entry]
 #   ├── skills/ponytail.md               - Ponytail Architecture Directive for Rust
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
@@ -62,8 +54,13 @@
 #   ├── src/tools.rs                     - fn: is_env_tool_blocked, is_read_only_tool, get_tools_schema
 #   ├── src/ui.html                      - --bg: #0c0c0e;
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
+#   ├── themes/carbon.json               - "name": "Carbon",
 #   ├── themes/claude.json               - "name": "Claude",
-#   └── themes/eldritch.json             - "accent": "#37f499",
+#   ├── themes/cobalt.json               - "name": "Cobalt",
+#   ├── themes/darkbot.json              - "name": "DarkBot",
+#   ├── themes/eldritch.json             - "accent": "#37f499",
+#   ├── themes/noctalia.json             - "name": "Noctalia",
+#   └── themes/pure-light.json           - "name": "Pure Light",
 # --------------------------------------------------
 
 ## Rust API Skeleton:
@@ -86,8 +83,8 @@
   L070: impl Default for RailConfig {
     L071: fn default() -> Self;
   }
-  L4265: async fn main() -> Result<()>;
-  L4285: mod tests;
+  L4403: async fn main() -> Result<()>;
+  L4423: mod tests;
 ```
 
 ### `src/adapter.rs`
@@ -188,17 +185,17 @@
 
 ### `src/security.rs`
 ```rust
-  L122: pub struct SecurityBoundary { pub root: PathBuf, pub headless: bool }
-  L127: impl SecurityBoundary {
-    L128: pub fn new<P: AsRef<Path>>(workspace: P) -> Self;
-    L133: pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self;
-    L139: pub fn child<P: AsRef<Path>>(&self, workspace: P) -> Self;
-    L145: pub fn resolve_path(&self, target: &str) -> PathBuf;
-    L156: pub fn is_outside(&self, path: &Path) -> bool; // Walk up to closest existing ancestor to canonicalize.
-    L258: pub fn check_command(&self, cmd: &str) -> Option<&'static str>;
-    L335: pub fn authorize(&self, _violation: &str) -> bool;
+  L161: pub struct SecurityBoundary { pub root: PathBuf, pub headless: bool }
+  L166: impl SecurityBoundary {
+    L167: pub fn new<P: AsRef<Path>>(workspace: P) -> Self;
+    L172: pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self;
+    L178: pub fn child<P: AsRef<Path>>(&self, workspace: P) -> Self;
+    L184: pub fn resolve_path(&self, target: &str) -> PathBuf;
+    L195: pub fn is_outside(&self, path: &Path) -> bool; // Walk up to closest existing ancestor to canonicalize.
+    L297: pub fn check_command(&self, cmd: &str) -> Option<&'static str>;
+    L379: pub fn authorize(&self, _violation: &str) -> bool;
   }
-  L341: mod tests;
+  L385: mod tests;
 ```
 
 ### `src/skill.rs`
