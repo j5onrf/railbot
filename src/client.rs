@@ -22,6 +22,9 @@ pub struct UsageStats {
     pub completion_tokens: usize,
     pub reasoning_tokens: usize,
     pub cached_tokens: usize,
+    pub total_tokens: usize,
+    pub predicted_tps: Option<f64>,
+    pub decode_secs: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -306,6 +309,9 @@ fn parse_usage_and_timings(json: &Value, stats: &mut UsageStats) {
         if let Some(c) = usage.get("completion_tokens").and_then(|v| v.as_u64()) {
             stats.completion_tokens = c as usize;
         }
+        if let Some(t) = usage.get("total_tokens").and_then(|v| v.as_u64()) {
+            stats.total_tokens = t as usize;
+        }
         if let Some(cached) = usage
             .get("prompt_tokens_details")
             .and_then(|d| d.get("cached_tokens"))
@@ -326,6 +332,9 @@ fn parse_usage_and_timings(json: &Value, stats: &mut UsageStats) {
             if stats.cached_tokens == 0 {
                 stats.cached_tokens = cache_n as usize;
             }
+        }
+        if let Some(tps) = timings.get("predicted_per_second").and_then(|v| v.as_f64()).filter(|&v| v > 0.0) {
+            stats.predicted_tps = Some(tps);
         }
     }
 }
@@ -674,6 +683,8 @@ impl LlmClient {
         let mut saw_done = false;
         let mut saw_finish = false;
         let mut has_emitted = false;
+        let mut first_token_at: Option<std::time::Instant> = None;
+        let mut last_token_at: Option<std::time::Instant> = None;
         let mut stats = UsageStats::default();
         let mut tool_calls_map: BTreeMap<usize, (String, String, String, Option<Value>)> = BTreeMap::new();
         let mut stream_err: Option<(anyhow::Error, bool, bool, Option<u64>)> = None;
@@ -732,6 +743,8 @@ impl LlmClient {
             }
 
             if let Ok(json) = serde_json::from_str::<Value>(&event.data) {
+                let prev_bytes = full_response.len() + full_reasoning.len();
+                let prev_tc_bytes: usize = tool_calls_map.values().map(|e| e.1.len() + e.2.len()).sum();
                 if let Some(err_msg) = extract_stream_error(&json) {
                     stream_err = Some((anyhow::anyhow!("Stream error from LLM endpoint: {}", err_msg), !has_emitted, false, None));
                     break;
@@ -777,6 +790,15 @@ impl LlmClient {
                             accumulate_tool_calls(delta, &mut tool_calls_map);
                         }
                     }
+                }
+                let new_bytes = full_response.len() + full_reasoning.len();
+                let new_tc_bytes: usize = tool_calls_map.values().map(|e| e.1.len() + e.2.len()).sum();
+                if new_bytes > prev_bytes || new_tc_bytes > prev_tc_bytes {
+                    let now = std::time::Instant::now();
+                    if first_token_at.is_none() {
+                        first_token_at = Some(now);
+                    }
+                    last_token_at = Some(now);
                 }
             }
         }
@@ -842,6 +864,10 @@ impl LlmClient {
             )
         };
 
+        stats.decode_secs = match (first_token_at, last_token_at) {
+            (Some(f), Some(l)) if l > f => Some(l.duration_since(f).as_secs_f64()),
+            _ => first_token_at.map(|f| f.elapsed().as_secs_f64()),
+        };
         let opt_reasoning = if !full_reasoning.is_empty() { Some(full_reasoning) } else { None };
         Ok((full_response, opt_reasoning, tool_calls, stats))
     }
@@ -1224,5 +1250,20 @@ mod tests {
         let tcs = body["messages"][1]["tool_calls"].as_array().unwrap();
         assert_eq!(tcs[0]["function"]["arguments"], "{}");
         assert_eq!(body["messages"][2]["name"], "run_command");
+    }
+
+    #[test]
+    fn test_parse_usage_and_timings_captures_total_and_predicted_tps() {
+        let mut stats = UsageStats::default();
+        let payload = serde_json::json!({
+            "usage": { "prompt_tokens": 500, "completion_tokens": 20, "total_tokens": 720 },
+            "timings": { "cache_n": 100, "predicted_per_second": 94.5 }
+        });
+        parse_usage_and_timings(&payload, &mut stats);
+        assert_eq!(stats.prompt_tokens, 500);
+        assert_eq!(stats.completion_tokens, 20);
+        assert_eq!(stats.total_tokens, 720);
+        assert_eq!(stats.cached_tokens, 100);
+        assert_eq!(stats.predicted_tps, Some(94.5));
     }
 }
