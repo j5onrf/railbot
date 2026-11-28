@@ -671,6 +671,7 @@ const LIVE_THEMES = [
   { id:"noctalia", name:"Noctalia", source:"live", mode:"dark",  bg:"#09090b", panel:"#0f0f12", card:"#16161a", border:"#232329", text:"#ececef", muted:"#8e8e98", accent:"#1a73e8", cyan:"#669df6", active_bg:"#151923", active_border:"#28344d" }
 ];
 const CUSTOM_THEMES = [
+  { id:"custom:darkbot", name:"DarkBot", source:"custom", mode:"dark", bg:"#131314", panel:"#1e1f20", card:"#282a2c", border:"#3c4043", text:"#e3e3e3", muted:"#8e918f", accent:"#8ab4f8", cyan:"#c2e7ff", active_bg:"rgba(138, 180, 248, 0.14)", active_border:"rgba(138, 180, 248, 0.42)" },
   { id:"custom:eldritch", name:"Eldritch", source:"custom", mode:"dark", bg:"#1b1d2e", panel:"#23253a", card:"#2c2f48", border:"#3f4362", text:"#ebfafa", muted:"#a4b1cd", accent:"#37f499", cyan:"#04d1f9" }
 ];
 const NOC_CATALOG = [
@@ -1243,7 +1244,7 @@ function renderSettingsModal() {
       const card = document.createElement("div");
       card.className = "theme-card" + (demoThemeId === t.id ? " active" : "");
       const tag = t.source === "live" ? `live ${t.mode}` : `custom ${t.mode}`;
-      const delHtml = (t.source === "custom" && t.id !== "custom:eldritch") ? `<button type="button" class="theme-del" title="Delete theme">✕</button>` : "";
+      const delHtml = (t.source === "custom" && t.id !== "custom:eldritch" && t.id !== "custom:darkbot") ? `<button type="button" class="theme-del" title="Delete theme">✕</button>` : "";
       card.innerHTML = `<span class="theme-swatch" style="background:linear-gradient(135deg, ${esc(t.bg)} 50%, ${esc(t.accent)} 50%)"></span><span class="theme-meta"><span class="theme-name">${esc(t.name)}</span><span class="theme-tag">${esc(tag)}</span></span>${delHtml}`;
       card.onclick = () => { applyDemoTheme(t.id); renderSettingsModal(); };
       const db = card.querySelector(".theme-del");
