@@ -11,13 +11,12 @@
 </p>
 
 <p>
-  <strong>Native Rust desktop &amp; web UI built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> for local GGUF and cloud models.</strong><br />
-  Parallel railbots &nbsp;&middot;&nbsp; One-turn <code>/sub</code> agents &nbsp;&middot;&nbsp; Zero-trust sandbox &nbsp;&middot;&nbsp; Single binary
+  <strong>Rust desktop and web interface built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> for local GGUF and cloud models.</strong>
 </p>
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner.png" alt="RailBot — Parallel RailBots on High-Speed Rails" width="100%" />
+    <img src="assets/banner.png" alt="RailBot" width="100%" />
   </a>
 </p>
 
@@ -29,27 +28,41 @@
 
 ---
 
-## Highlights
+## Features
 
-- **Single Native Binary:** Web/desktop UI compiled right in (`ui.html`).
-- **Frameless Desktop App:** Opens via Chrome/Brave/Chromium `--app=` mode, Omarchy, or `railbot.desktop`.
-- **Concurrent Workspaces:** Run chats and `/task` loops across multiple projects simultaneously with live background status & Zero Trust gate indicators.
-- **Parallel RailBots (`/call`):** Consult peer railbots read-only via `/call`.
-- **One-Off Sub-Agents (`/sub`):** Injects `delegate_task` for one turn (`0t` overhead otherwise), clamped to dpt `1`.
-- **Zero-Trust Sandbox:** Composer shield toggles **Zero Trust** vs **Allow All** (`.env` locked).
-- **Themes & Desktop Sync:** Live Omarchy/Noctalia sync, `+ Noctalia` catalog browser, `+ VS Code` theme JSON import, and custom JSON palettes (`eldritch`, `darkbot`, `claude`).
-- **Built on [rs-agent](https://github.com/j5onrf/rs-agent):** Listens on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`); see [rs-agent](https://github.com/j5onrf/rs-agent) for core engine.
+- **Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
+- **Standalone Window:** Runs as an app window using Chromium `--app=` mode, Omarchy, or a desktop entry.
+- **Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators in the topbar and sidebar.
+- **Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
+- **Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
+- **Workspace Security:** Toggle between Zero Trust (prompts before file edits and shell commands) and Allow All. Reading or writing `.env` is blocked unconditionally.
+- **Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
+- **Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
+
+---
+
+## Hybrid Cloud Rescue
+
+When an agent stalls after two rounds of repeated errors or duplicate calls:
+
+- **1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
+- **Auto-Escalate:** Set to **Auto** in profile settings to trigger the diagnostic step automatically.
+- **Read-Only Diagnosis:** The cloud reviewer audits the workspace read-only and passes the fix back to the local model to continue.
+
+<p align="center">
+  <img src="assets/rescue-flow.svg" alt="RailBot Hybrid Cloud Rescue Workflow" width="100%" />
+</p>
 
 ---
 
 ## Quickstart
 
-**One-line install (Linux x86_64 prebuilt, or source fallback):**
+Install prebuilt binary (Linux x86_64) or build from source:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/j5onrf/railbot/main/setup.sh | bash
 ```
 
-**Or build from source:**
+Or clone and run the installer manually:
 ```bash
 git clone https://github.com/j5onrf/railbot.git ~/.config/railbot
 cd ~/.config/railbot
@@ -57,9 +70,9 @@ cd ~/.config/railbot
 ```
 
 Launch options:
-- `./launch.sh` — opens standalone frameless app window
-- `./launch.sh web` — opens in your default browser
-- `./launch.sh [path]` — opens workspace folder directly
+- `./launch.sh` opens the desktop app window
+- `./launch.sh web` opens in your default browser
+- `./launch.sh <path>` opens a specific workspace folder directly
 
 ---
 

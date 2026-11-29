@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 130" width="100%" height="130" fill="none">
+  <defs>
+    <style>
+      .txt-title { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 12px; font-weight: 600; fill: #e5e7eb; }
+      .txt-sub { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 11px; fill: #8e95a3; }
+      .txt-badge { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace; font-size: 10px; font-weight: 500; }
+    </style>
+  </defs>
+
+  <!-- Container -->
+  <rect x="1" y="1" width="798" height="128" rx="8" fill="#111215" stroke="#26282e" stroke-width="1.5"/>
+
+  <!-- Node 1: Local Agent (Stalled) -->
+  <rect x="24" y="24" width="210" height="82" rx="6" fill="#18191d" stroke="#26282e" stroke-width="1"/>
+  <circle cx="44" cy="48" r="4" fill="#fcd34d"/>
+  <text x="56" y="52" class="txt-title">Local Agent</text>
+  <text x="44" y="74" class="txt-sub">Local Agent (GGUF)</text>
+  <rect x="44" y="82" width="74" height="16" rx="3" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.4)" stroke-width="1"/>
+  <text x="50" y="94" class="txt-badge" fill="#fcd34d">stalled 2×</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="234" y1="65" x2="284" y2="65" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <polygon points="288,65 281,61 281,69" fill="#38bdf8"/>
+  <text x="242" y="55" class="txt-badge" fill="#38bdf8">rescue</text>
+
+  <!-- Node 2: Cloud Lifeline (Read-Only Audit) -->
+  <rect x="294" y="24" width="220" height="82" rx="6" fill="#18191d" stroke="#38bdf8" stroke-width="1.2"/>
+  <circle cx="314" cy="48" r="4" fill="#38bdf8"/>
+  <text x="326" y="52" class="txt-title">Cloud Peer Lifeline</text>
+  <text x="314" y="74" class="txt-sub">Large Cloud Model (Cloud Peer)</text>
+  <text x="314" y="92" class="txt-sub" fill="#38bdf8">read-only diagnostic fix</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="514" y1="65" x2="564" y2="65" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <polygon points="568,65 561,61 561,69" fill="#22c55e"/>
+  <text x="522" y="55" class="txt-badge" fill="#22c55e">apply</text>
+
+  <!-- Node 3: Autonomous Recovery -->
+  <rect x="574" y="24" width="202" height="82" rx="6" fill="#18191d" stroke="#26282e" stroke-width="1"/>
+  <circle cx="594" cy="48" r="4" fill="#22c55e"/>
+  <text x="606" y="52" class="txt-title">Task Complete</text>
+  <text x="594" y="74" class="txt-sub">Local bot applies diff</text>
+  <rect x="594" y="82" width="86" height="16" rx="3" fill="rgba(34,197,94,0.12)" stroke="rgba(34,197,94,0.4)" stroke-width="1"/>
+  <text x="600" y="94" class="txt-badge" fill="#86efac">100% resumed</text>
+</svg>
