@@ -28,23 +28,21 @@
 
 ---
 
-## Hybrid Cloud Rescue
+## Cloud Rescue
 
 When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 - **1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
+
 - **Auto-Escalate:** Set to **Auto** in profile settings to trigger the diagnostic step automatically.
+
 - **Read-Only Diagnosis:** The cloud reviewer audits the workspace read-only and passes the fix back to the local model to continue.
 
-<p align="center">
-  <img src="assets/rescue-flow.svg" alt="RailBot Hybrid Cloud Rescue Workflow" width="100%" />
-</p>
+
 
 ---
 
 ## Features
-
-<img src="assets/rescue-symbol.svg" alt="RailBot Features" align="right" width="42%" />
 
 - **Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
 
