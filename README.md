@@ -63,6 +63,12 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ---
 
+<p>
+  <a href="https://j5onrf.github.io/railbot/">
+    <img src="assets/railbot-5.jpeg" alt="RailBot" width="100%" />
+  </a>
+</p>
+
 ## Quickstart
 
 Install prebuilt binary (Linux x86_64) or build from source:
