@@ -21,7 +21,11 @@
   </a>
 </p>
 
-### <a href="https://j5onrf.github.io/railbot/">Launch Interactive Web Demo &rarr;</a>
+<div align="center">
+
+### [Launch Interactive Web Demo &rarr;](https://j5onrf.github.io/railbot/)
+
+</div>
 
 ---
 
@@ -40,11 +44,16 @@
 
 ## Quickstart
 
+**One-line install (Linux x86_64 prebuilt, or source fallback):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/j5onrf/railbot/main/setup.sh | bash
+```
+
+**Or build from source:**
 ```bash
 git clone https://github.com/j5onrf/railbot.git ~/.config/railbot
 cd ~/.config/railbot
-cargo build --release
-./launch.sh
+./setup.sh
 ```
 
 Launch options:

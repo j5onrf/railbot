@@ -33,7 +33,9 @@ DESKTOP
 fi
 
 BIN="${RAILBOT_BIN:-$APP_DIR/target/release/railbot}"
-if [ ! -x "$BIN" ] && command -v railbot >/dev/null 2>&1; then
+if [ ! -x "$BIN" ] && [ -x "$APP_DIR/railbot" ]; then
+    BIN="$APP_DIR/railbot"
+elif [ ! -x "$BIN" ] && command -v railbot >/dev/null 2>&1; then
     BIN="$(command -v railbot)"
 elif [ ! -x "$BIN" ] && [ -f "$APP_DIR/Cargo.toml" ]; then
     cargo build --release --manifest-path "$APP_DIR/Cargo.toml"
