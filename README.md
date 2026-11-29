@@ -28,19 +28,6 @@
 
 ---
 
-## Features
-
-- **Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
-- **Standalone Window:** Runs as an app window using Chromium `--app=` mode, Omarchy, or a desktop entry.
-- **Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators in the topbar and sidebar.
-- **Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
-- **Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
-- **Workspace Security:** Toggle between Zero Trust (prompts before file edits and shell commands) and Allow All. Reading or writing `.env` is blocked unconditionally.
-- **Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
-- **Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
-
----
-
 ## Hybrid Cloud Rescue
 
 When an agent stalls after two rounds of repeated errors or duplicate calls:
@@ -52,6 +39,19 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 <p align="center">
   <img src="assets/rescue-flow.svg" alt="RailBot Hybrid Cloud Rescue Workflow" width="100%" />
 </p>
+
+---
+
+## Features
+
+- **Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
+- **Standalone Window:** Runs as an app window using Chromium `--app=` mode, Omarchy, or a desktop entry.
+- **Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators in the topbar and sidebar.
+- **Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
+- **Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
+- **Workspace Security:** Toggle between Zero Trust (prompts before file edits and shell commands) and Allow All. Reading or writing `.env` is blocked unconditionally.
+- **Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
+- **Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
 
 ---
 
