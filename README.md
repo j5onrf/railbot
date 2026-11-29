@@ -12,12 +12,12 @@
 
 <p>
   <strong>Native Rust desktop &amp; web UI built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> for local GGUF and cloud models.</strong><br />
-  Parallel micro-bots &nbsp;&middot;&nbsp; One-turn <code>/sub</code> agents &nbsp;&middot;&nbsp; Zero-trust sandbox &nbsp;&middot;&nbsp; Single binary
+  Parallel railbots &nbsp;&middot;&nbsp; One-turn <code>/sub</code> agents &nbsp;&middot;&nbsp; Zero-trust sandbox &nbsp;&middot;&nbsp; Single binary
 </p>
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner.png" alt="RailBot — Parallel Micro-Bots on High-Speed Rails" width="100%" />
+    <img src="assets/banner.png" alt="RailBot — Parallel RailBots on High-Speed Rails" width="100%" />
   </a>
 </p>
 
@@ -34,7 +34,7 @@
 - **Single Native Binary:** Web/desktop UI compiled right in (`ui.html`).
 - **Frameless Desktop App:** Opens via Chrome/Brave/Chromium `--app=` mode, Omarchy, or `railbot.desktop`.
 - **Concurrent Workspaces:** Run chats and `/task` loops across multiple projects simultaneously with live background status & Zero Trust gate indicators.
-- **Parallel Micro-Bots (`/call`):** Consult peer micro-bots read-only via `/call`.
+- **Parallel RailBots (`/call`):** Consult peer railbots read-only via `/call`.
 - **One-Off Sub-Agents (`/sub`):** Injects `delegate_task` for one turn (`0t` overhead otherwise), clamped to dpt `1`.
 - **Zero-Trust Sandbox:** Composer shield toggles **Zero Trust** vs **Allow All** (`.env` locked).
 - **Themes & Desktop Sync:** Live Omarchy/Noctalia sync, `+ Noctalia` catalog browser, `+ VS Code` theme JSON import, and custom JSON palettes (`eldritch`, `darkbot`, `claude`).
