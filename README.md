@@ -1,5 +1,3 @@
-<div align="center">
-
 <h1>
   <img alt="RailBot Logo" src="assets/railbot.svg" width="38" height="38" align="absmiddle" />
   RailBot
@@ -24,8 +22,6 @@
 </p>
 
 ### <a href="https://j5onrf.github.io/railbot/">Launch Interactive Web Demo &rarr;</a>
-
-</div>
 
 ---
 
