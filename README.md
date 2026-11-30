@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.6.0.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.6.1.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -43,11 +43,11 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 ## Features
 
 - <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators in the topbar and sidebar.
+- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators and live per-round context/speed telemetry in the topbar.
 - <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
 - <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
-- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust, Auto-accept edits, Allow All (workspace), and Allow All (Global); `.env` remains blocked unconditionally.
-- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer Controls:** `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, and follow-up queueing while streaming.
+- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust, Auto-accept edits, Allow All (workspace), and Allow All (Global); `.env` remains blocked unconditionally, and `read_file` rejects binary or oversized (> 2 MB) files.
+- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing while streaming, collapsible read-only lookup groups, and responsive overlay drawers below 860px.
 - <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
 - <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
 

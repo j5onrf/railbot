@@ -23,6 +23,7 @@ use crate::config::{get_context_ceilings, ToolTier};
 use crate::security::SecurityBoundary;
 use serde_json::{json, Value};
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 use std::time::Duration;
 use tokio::time::timeout;
@@ -633,7 +634,31 @@ pub async fn execute_tool_with_auth(
                 return Err(format!("File not found: '{}'", path_str));
             }
 
-            let content = fs::read_to_string(&safe_path).map_err(|e| e.to_string())?;
+            const MAX_READ_BYTES: u64 = 2 * 1024 * 1024;
+            let meta = fs::metadata(&safe_path).map_err(|e| e.to_string())?;
+            if meta.len() > MAX_READ_BYTES {
+                return Err(format!(
+                    "File '{}' is too large to read directly ({} bytes, max 2 MB); use search_code or head/tail.",
+                    path_str,
+                    meta.len()
+                ));
+            }
+            if meta.len() > 0 {
+                let mut f = fs::File::open(&safe_path).map_err(|e| e.to_string())?;
+                let mut head = [0u8; 512];
+                let n = f.read(&mut head).map_err(|e| e.to_string())?;
+                if head[..n].contains(&0) {
+                    return Err(format!("Binary file '{}' ({} bytes); cannot read as text.", path_str, meta.len()));
+                }
+            }
+
+            let content = fs::read_to_string(&safe_path).map_err(|e| {
+                if e.kind() == std::io::ErrorKind::InvalidData {
+                    format!("Binary or non-UTF-8 file '{}' ({} bytes); cannot read as text.", path_str, meta.len())
+                } else {
+                    e.to_string()
+                }
+            })?;
             let lines: Vec<&str> = content.lines().collect();
             let total = lines.len();
 
@@ -1053,6 +1078,28 @@ mod tests {
             .await
             .unwrap_err();
         assert!(cmd_err.contains("zero-trust"));
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[tokio::test]
+    async fn test_read_file_blocks_binary_and_oversized() {
+        let tmp = std::env::temp_dir().join(format!("railbot_tools_bin_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+        let bnd = SecurityBoundary::new_headless(&tmp);
+
+        fs::write(tmp.join("blob.pyc"), b"\x00\x01\x02\x03binary").unwrap();
+        let bin_err = execute_tool_with_auth("read_file", r#"{"path":"blob.pyc"}"#, &tmp, &bnd, true)
+            .await
+            .unwrap_err();
+        assert!(bin_err.contains("Binary file"));
+
+        let f = fs::File::create(tmp.join("huge.log")).unwrap();
+        f.set_len(2 * 1024 * 1024 + 1).unwrap();
+        let big_err = execute_tool_with_auth("read_file", r#"{"path":"huge.log"}"#, &tmp, &bnd, true)
+            .await
+            .unwrap_err();
+        assert!(big_err.contains("too large"));
         let _ = fs::remove_dir_all(&tmp);
     }
 }

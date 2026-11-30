@@ -1,15 +1,17 @@
 # CODEBASE ARCHITECTURE MAP
 # Root: /home/j5/.config/railbot
 # Target: /home/j5/.config/railbot
-# Purpose: Native Rust desktop &amp; web UI built on rs-agent for local GGUF and cloud models.
+# Purpose: Rust desktop and web interface built on rs-agent for local GGUF and cloud models.
 # Dependencies: anyhow, dirs, eventsource-stream, futures-util, regex, reqwest, serde, serde_json, tokio
 # --------------------------------------------------
 
 # Active Architecture Tree:
 #   ├── Cargo.toml                       - name = "railbot"
-#   ├── README.md                        - Native Rust desktop &amp; web UI built on rs-agent for local GGUF and cloud mode
+#   ├── README.md                        - Rust desktop and web interface built on rs-agent for local GGUF and cloud models
 #   ├── assets/banner-eldritch.jpg
-#   ├── assets/banner.jpg
+#   ├── assets/railbot-2.jpeg
+#   ├── assets/railbot-3.jpeg
+#   ├── assets/railbot-g.jpeg
 #   ├── docs/assets/banner-eldritch.jpg
 #   ├── docs/assets/banner.jpg
 #   ├── docs/index.html                  - RailBot — Local-First Desktop &amp; Web AI Harness
@@ -41,12 +43,12 @@
 #   ├── projects/groot/.gitkeep
 #   ├── projects/inkling2/.gitkeep
 #   ├── projects/lfm3/.gitkeep
-#   ├── projects/ling-tiny/.gitkeep
 #   ├── projects/nemo/.gitkeep
 #   ├── projects/sage/.gitkeep
 #   ├── projects/surogate37/.gitkeep
 #   ├── projects/tokenlab/.gitkeep
 #   ├── railbot.desktop                  - [Desktop Entry]
+#   ├── setup.sh                         - #!/usr/bin/env bash
 #   ├── skills/ponytail.md               - Ponytail Architecture Directive for Rust
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
 #   ├── src/client.rs                    - types: UsageStats, ChatMessage, LlmClient
@@ -85,11 +87,11 @@
 
 ### `src/main.rs`
 ```rust
-  L076: impl Default for RailConfig {
-    L077: fn default() -> Self;
+  L084: impl Default for RailConfig {
+    L085: fn default() -> Self;
   }
-  L4973: async fn main() -> Result<()>;
-  L4993: mod tests;
+  L5321: async fn main() -> Result<()>;
+  L5341: mod tests;
 ```
 
 ### `src/adapter.rs`
@@ -245,5 +247,5 @@
   L311: pub fn is_task_complete(text: &str) -> bool;
   L349: pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result<String, String>; // 3-Stage Resilient Replacer (Exact -> Indent-Delta Whitespace -> Fuzzy)
   L489: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
-  L904: mod tests;
+  L949: mod tests;
 ```

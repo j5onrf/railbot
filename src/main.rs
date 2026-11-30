@@ -4788,6 +4788,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     elapsed_s: llm_elapsed,
                     tps,
                 });
+                if let Some(ref st) = last_stats {
+                    let _ = tx.send(emit("stats", json!(st)));
+                }
 
                 if !reply.is_empty() || opt_reasoning.is_some() {
                     let ms = think_ms.load(Ordering::Relaxed);
