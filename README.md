@@ -62,7 +62,7 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner-3.png" alt="RailBot" width="100%" />
+    <img src="assets/banner-2.png" alt="RailBot" width="100%" />
   </a>
 </p>
 
