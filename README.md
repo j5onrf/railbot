@@ -57,13 +57,12 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 - **Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
 
 - **Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
-<br clear="right" />
 
 ---
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner-2.png" alt="RailBot" width="100%" />
+    <img src="assets/banner-3.png" alt="RailBot" width="100%" />
   </a>
 </p>
 
