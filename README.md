@@ -32,11 +32,9 @@
 
 When an agent stalls after two rounds of repeated errors or duplicate calls:
 
-- **1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
-
-- **Auto-Escalate:** Set to **Auto** in profile settings to trigger the diagnostic step automatically.
-
-- **Read-Only Diagnosis:** The cloud reviewer audits the workspace read-only and passes the fix back to the local model to continue.
+- <img src="assets/icons/rescue-click.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
+- <img src="assets/icons/rescue-auto.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Auto-Escalate:** Set to **Auto** in profile settings to trigger the diagnostic step automatically.
+- <img src="assets/icons/rescue-read.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Read-Only Diagnosis:** The cloud reviewer audits the workspace read-only and passes the fix back to the local model to continue.
 
 
 
@@ -44,19 +42,14 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ## Features
 
-- **Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
-
-- **Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators in the topbar and sidebar.
-
-- **Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
-
-- **Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
-
-- **Workspace Security:** Toggle between Zero Trust (prompts before file edits and shell commands) and Allow All. Reading or writing `.env` is blocked unconditionally.
-
-- **Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
-
-- **Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
+- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
+- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators in the topbar and sidebar.
+- <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
+- <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
+- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust, Auto-accept edits, Allow All (workspace), and Allow All (Global); `.env` remains blocked unconditionally.
+- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer Controls:** `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, and follow-up queueing while streaming.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
+- <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
 
 ---
 

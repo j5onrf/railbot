@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#38bdf8">
+  <defs><mask id="m"><rect width="16" height="16" fill="#fff"/><path d="M4.1 6.5q1.7.7 3.1 1.9-2.1.6-3.1-1.9Zm7.8 0q-1.7.7-3.1 1.9 2.1.6 3.1-1.9Z" fill="#000"/></mask></defs>
+  <path d="M8 1.8 13.2 5.2l.4 8.6-2.4-2.2-1.8 2.2L8 12l-1.4 1.8-1.8-2.2-2.4 2.2.4-8.6Z" mask="url(#m)"/>
+</svg>
