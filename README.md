@@ -61,7 +61,7 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ## Quickstart
 
-Install prebuilt binary (Linux x86_64) or build from source:
+Install or update to the latest version (uses prebuilt release if published, or clones/pulls `main` and builds with `cargo`):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/j5onrf/railbot/main/setup.sh | bash
 ```
