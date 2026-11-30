@@ -74,9 +74,9 @@ cd ~/.config/railbot
 ```
 
 Launch options:
-- `./launch.sh` opens the desktop app window
-- `./launch.sh web` opens in your default browser
-- `./launch.sh <path>` opens a specific workspace folder directly
+- <img src="assets/icons/launch-app.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh` opens the desktop app window
+- <img src="assets/icons/launch-web.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh web` opens in your default browser
+- <img src="assets/icons/launch-path.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh <path>` opens a specific workspace folder directly
 
 ---
 
