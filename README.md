@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.6.1.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.6.3.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -40,6 +40,21 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ---
 
+## Footprint & Benchmarks
+
+Built in Rust with a single embedded `ui.html` (`~251 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
+
+| Metric | Measured Result |
+| :--- | :--- |
+| **Idle Memory (`VmRSS` / `RssAnon`)** | **`8.68 MB`** total RSS (`1.15 MB` private heap, `6` threads) |
+| **UI Serve (`GET /`, `251 KB`)** | **`0.4–0.7 ms`** over loopback (`0` external network requests) |
+| **Workspace State (`GET /api/state`)** | **`2.30 ms`** avg across `12` projects × `100` files (`30`-run avg) |
+| **Release Binary Size** | **`~7.0 MB`** self-contained executable |
+
+*Measured locally on Linux x86_64 against `target/release/railbot` in an isolated workspace.*
+
+---
+
 ## Features
 
 - <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
@@ -47,8 +62,9 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 - <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
 - <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
 - <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust, Auto-accept edits, Allow All (workspace), and Allow All (Global); `.env` remains blocked unconditionally, and `read_file` rejects binary or oversized (> 2 MB) files.
-- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing while streaming, collapsible read-only lookup groups, and responsive overlay drawers below 860px.
-- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON color schemes.
+- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing while streaming, collapsible read-only lookup groups, optional Auto-Fade scrollbars, pure-SVG micro-bots (`Vector` / `Plush`), and responsive overlay drawers below 860px.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes and Desktop Sync:** Sync with Omarchy and Noctalia desktop palettes, import VS Code theme JSON files, or use custom JSON themes (`Hydro`, `Eldritch`, `Claude`, `Pure Light`) with per-theme bubble radius and syntax overrides.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bot Packs & Model Logos:** Click the topbar icon and paste any pack or single-bot URL from [j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots) (setup guide and visual previews are in that repo) to load custom robots, pixel bots, or AI model logos.
 - <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
 
 ---
