@@ -43,7 +43,9 @@
 #   ├── projects/gem35/.gitkeep
 #   ├── projects/groot/.gitkeep
 #   ├── projects/inkling2/.gitkeep
-#   ├── projects/lfm3/.gitkeep
+#   ├── projects/lfm3/math_demo.py       - def is_prime(n):
+#   ├── projects/lfm3/math_utils.py      - def factorial(n):
+#   ├── projects/lfm3/test_calc.py       - def add(a, b):
 #   ├── projects/nemo/.gitkeep
 #   ├── projects/sage/.gitkeep
 #   ├── projects/surogate37/.gitkeep
@@ -66,10 +68,7 @@
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
 #   ├── themes/claude.json               - "name": "Claude",
 #   ├── themes/darkbot.json              - "name": "DarkBot",
-#   ├── themes/eldritch.json             - "accent": "#37f499",
-#   ├── themes/hydro.json                - "name": "Hydro",
-#   ├── themes/noctalia.json             - "name": "Noctalia",
-#   ├── themes/pure-light.json           - "name": "Pure Light",
+#   ├── themes/darkcelest.json           - "name": "Dark Celest",
 #   └── themes/t3dark.json               - "name": "T3 Dark",
 # --------------------------------------------------
 
