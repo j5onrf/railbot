@@ -69,7 +69,8 @@
 #   ├── themes/eldritch.json             - "accent": "#37f499",
 #   ├── themes/hydro.json                - "name": "Hydro",
 #   ├── themes/noctalia.json             - "name": "Noctalia",
-#   └── themes/pure-light.json           - "name": "Pure Light",
+#   ├── themes/pure-light.json           - "name": "Pure Light",
+#   └── themes/t3dark.json               - "name": "T3 Dark",
 # --------------------------------------------------
 
 ## Rust API Skeleton:
