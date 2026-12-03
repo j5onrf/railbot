@@ -67,7 +67,7 @@
 #   ├── themes/darkbot.json              - "name": "DarkBot",
 #   ├── themes/darkcelest.json           - "name": "Dark Celest",
 #   ├── themes/hydro.json                - "name": "Hydro",
-#   └── themes/t3dark.json               - "name": "T3 Dark",
+#   └── themes/abyss.json               - "name": "Abyss",
 # --------------------------------------------------
 
 ## Rust API Skeleton:
