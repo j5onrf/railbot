@@ -156,7 +156,7 @@
   .sb-top { justify-content: flex-start; padding-right: 10px; }
   .rs-bar { justify-content: flex-end; }
   .tb-l, .tb-r { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .c-btn { width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: .12s; flex-shrink: 0; }
+  .c-btn { width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--icon-color, var(--muted)); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: .12s; flex-shrink: 0; }
   .c-btn:hover { background: var(--hover); color: var(--text); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
   .c-btn.brand-bot { color: var(--accent); }
   .tele { position: relative; font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 1.2ch; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; cursor: default; user-select: none; }
@@ -261,7 +261,7 @@
 
   .msg-u { align-self: flex-end; background: var(--user-bg); border: 1px solid var(--user-border); color: var(--text); padding: 7px 11px; border-radius: 8px; max-width: 78%; width: fit-content; line-height: 1.48; font-size: 12.5px; }
   .msg-a { display: flex; flex-direction: column; gap: 7px; }
-  .stream.chat-mode .msg-a { align-self: flex-start; width: fit-content; max-width: 74%; background: var(--panel); border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px; }
+  .stream.chat-mode .msg-a { align-self: flex-start; width: fit-content; max-width: 76%; background: var(--chat-asst-bg, var(--panel)); border: var(--chat-asst-border, 1px solid var(--border)); padding: var(--chat-asst-pad, 10px 14px); border-radius: var(--chat-asst-radius, 8px); }
   .think summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); user-select: none; padding: 2px 6px; margin-left: -6px; border-radius: 6px; }
   .think summary:hover { background: var(--card); color: var(--text); }
   .think summary strong { color: var(--text); font-weight: 500; }
@@ -272,6 +272,7 @@
   .bullet { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); margin-top: 6px; flex-shrink: 0; }
   .stream.chat-mode .ans-row .bullet { display: none; }
 
+  .t-card, .peer-card { content-visibility: auto; contain-intrinsic-size: auto 110px; }
   .t-card { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; overflow: hidden; font-size: 11.5px; }
   .t-head { padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
   .t-head:hover { background: var(--hover); }
@@ -279,8 +280,9 @@
   .t-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .t-title .bullet { margin-top: 0; }
   .t-sum { color: var(--dim); padding: 0 10px 6px 23px; font-size: 11px; }
+  .diff-inner { width: max-content; min-width: 100%; display: flex; flex-direction: column; }
   .diff-box { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 75%, var(--panel)); padding: 4px 0; overflow-x: auto; font-size: 11px; font-family: var(--mono); }
-  .diff-line { display: flex; gap: 10px; padding: 0 10px 0 0; white-space: pre; border-left: 2px solid transparent; min-width: max-content; }
+  .diff-line { display: flex; gap: 10px; padding: 0 10px 0 0; white-space: pre; border-left: 2px solid transparent; }
   .diff-line.add { background: var(--add-bg); border-left-color: var(--add-text); }
   .diff-line.del { background: var(--del-bg); border-left-color: var(--del-text); }
   .diff-num { width: 42px; padding: 1px 6px; text-align: right; color: var(--dim); user-select: none; flex-shrink: 0; }
@@ -593,7 +595,7 @@
   <!-- Screen 1: Clean Banner Overview + Spec Bar -->
   <section class="overview-sec" id="overview">
     <nav>
-      <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.7.1</a></div>
+      <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.7.5</a></div>
       <a class="pill-link" href="https://github.com/j5onrf/railbot">GitHub ↗</a>
     </nav>
 
@@ -772,7 +774,7 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeTab = "providers", botPage = 0, activeProj = "chatbot";
 let rsTab = "acts", allowAll = false, compactSidebar = false, expandSteps = false;
-let badgeMode = "plush", iconStyle = "solid", botAnim = "large", showAttach = false, uiFont = "Geist", uiSize = 13, codeFont = "JetBrains Mono", codeSize = 12;
+let badgeMode = "plush", iconStyle = "solid", botAnim = "large", showAttach = false, uiFont = "Inter", uiSize = 14, codeFont = "JetBrains Mono", codeSize = 12;
 let activeBotPackKey = "bots", customBotPack = null, projectBotOverrides = {};
 let demoThemeId = "custom:eldritch", nocBrowse = false, nocMode = "dark", nocFilter = "";
 const LIVE_THEMES = [
@@ -801,7 +803,7 @@ function applyDemoTheme(id) {
   const fg = ((r*299 + g*587 + b*114)/1000 > 145) ? "#05140a" : "#ffffff";
   f.setProperty("--bg", t.bg); f.setProperty("--panel", t.panel); f.setProperty("--card", t.card);
   f.setProperty("--hover", `color-mix(in srgb, ${t.text} 6%, ${t.card})`);
-  f.setProperty("--border", t.border); f.setProperty("--text", t.text); f.setProperty("--muted", t.muted);
+  f.setProperty("--border", t.border); f.setProperty("--text", t.text); f.setProperty("--muted", t.muted); f.setProperty("--icon-color", t.icon_color || t.icon || t.muted);
   f.setProperty("--dim", `color-mix(in srgb, ${t.muted} 82%, ${t.bg})`);
   f.setProperty("--accent", t.accent); f.setProperty("--cyan", t.cyan); f.setProperty("--accent-fg", fg);
   f.setProperty("--user-bg", `color-mix(in srgb, ${t.accent} ${light?"20%":"22%"}, ${t.panel})`);
@@ -1478,24 +1480,34 @@ function renderSettingsModal() {
     CUSTOM_THEMES.forEach(t => thGrid.appendChild(buildCard(t)));
     pane.appendChild(thGrid);
 
-    const isDef = uiFont === "Geist" && uiSize === 13 && codeFont === "JetBrains Mono" && codeSize === 12 && iconStyle === "solid" && badgeMode === "plush" && botAnim === "large" && activeBotPackKey === "bots" && !compactSidebar && !expandSteps && !showAttach && demoThemeId === "custom:eldritch";
+    const isDef = uiFont === "Inter" && uiSize === 14 && codeFont === "JetBrains Mono" && codeSize === 12 && iconStyle === "solid" && badgeMode === "plush" && botAnim === "large" && activeBotPackKey === "bots" && !compactSidebar && !expandSteps && !showAttach && demoThemeId === "custom:eldritch";
     const ctrlHead = document.createElement("div");
     ctrlHead.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;";
     ctrlHead.innerHTML = `<div><div style="font-weight:600">Interface &amp; Layout</div><div class="s-sub">Fonts, logo, RailBot style, and sidebar density</div></div><button type="button" class="btn-xs" id="btn-ap-rst" ${isDef?"disabled":""}>↺ Reset defaults</button>`;
     pane.appendChild(ctrlHead);
     ctrlHead.querySelector("#btn-ap-rst").onclick = () => {
-      uiFont = "Geist"; uiSize = 13; codeFont = "JetBrains Mono"; codeSize = 12;
+      uiFont = "Inter"; uiSize = 14; codeFont = "JetBrains Mono"; codeSize = 12;
       iconStyle = "solid"; badgeMode = "plush"; botAnim = "large"; activeBotPackKey = "bots"; projectBotOverrides = {};
       compactSidebar = false; expandSteps = false; showAttach = false;
       const df = document.getElementById("demo-frame").style;
       document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); df.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
-      df.fontSize = "12px";
+      df.fontSize = `${Math.max(11, uiSize - 1)}px`;
       applyDemoTheme("custom:eldritch"); renderSettingsModal(); renderDemo();
     };
 
     const addRow = (html) => { const r = document.createElement("div"); r.className = "s-row"; r.innerHTML = html; pane.appendChild(r); return r; };
     const r1 = addRow(`<div><strong>Interface Font &amp; Size</strong><div class="s-sub">Labels, headings, and chat prose</div></div><div style="display:flex;gap:6px;"><select class="s-sel" id="ap-uf">${[["Geist","Geist (Modern)"],["Inter","Inter (Clean)"],["JetBrains Mono","JetBrains Mono"]].map(([v,l])=>`<option value="${v}" ${uiFont===v?"selected":""}>${l}</option>`).join("")}</select><select class="s-sel" id="ap-us">${[11,12,13,14,15,16].map(n=>`<option value="${n}" ${uiSize===n?"selected":""}>${n}px</option>`).join("")}</select></div>`);
-    r1.querySelector("#ap-uf").onchange = (e) => { uiFont = e.target.value; document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)"); renderSettingsModal(); };
+    const FONT_DEF_SZ = { "Inter": 14, "Geist": 13, "JetBrains Mono": 13 };
+    r1.querySelector("#ap-uf").onchange = (e) => {
+      const prevDef = FONT_DEF_SZ[uiFont] || 13;
+      uiFont = e.target.value;
+      if (uiSize === prevDef && FONT_DEF_SZ[uiFont]) uiSize = FONT_DEF_SZ[uiFont];
+      const dfEl = document.getElementById("demo-frame");
+      dfEl.classList.toggle("font-inter", uiFont === "Inter");
+      dfEl.style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
+      dfEl.style.fontSize = `${Math.max(11, uiSize - 1)}px`;
+      renderSettingsModal();
+    };
     r1.querySelector("#ap-us").onchange = (e) => { uiSize = +e.target.value; document.getElementById("demo-frame").style.fontSize = `${Math.max(11, uiSize - 1)}px`; };
 
     const r2 = addRow(`<div><strong>Code Font &amp; Size</strong><div class="s-sub">Code blocks, diffs, thinking, and tools (12px = 9pt)</div></div><div style="display:flex;gap:6px;"><select class="s-sel" id="ap-cf">${["JetBrains Mono","Fira Code","System Mono"].map(f=>`<option ${codeFont===f?"selected":""}>${f}</option>`).join("")}</select><select class="s-sel" id="ap-cs">${[9,10,11,12,13,14,15,16].map(n=>`<option value="${n}" ${codeSize===n?"selected":""}>${n}px</option>`).join("")}</select></div>`);
@@ -1706,7 +1718,7 @@ function renderRightBottom() {
     sendDemo();
   });
 }
-const diffHtml = (lines) => `<div class="diff-box">${lines.map(([num, kind, text]) => `<div class="diff-line ${kind}"><span class="diff-num">${num} ${kind==="add"?"+":kind==="del"?"-":" "}</span><span>${highlightCode(text)}</span></div>`).join("")}</div>`;
+const diffHtml = (lines) => `<div class="diff-box"><div class="diff-inner">${lines.map(([num, kind, text]) => `<div class="diff-line ${kind}"><span class="diff-num">${num} ${kind==="add"?"+":kind==="del"?"-":" "}</span><span>${highlightCode(text)}</span></div>`).join("")}</div></div>`;
 const peerCardHtml = (target, tag, brief, elapsed, bodyHtml, trace) => `<div class="peer-card" onclick="this.classList.toggle('open')"><div class="peer-head"><div class="peer-title">${botSvg(target,14)}<strong>${esc(target)}</strong><span class="peer-tag">${esc(tag)}</span><span class="peer-brief">${esc(brief)}</span></div><span style="color:var(--muted)">${esc(elapsed)}</span></div><div class="peer-body">${bodyHtml}</div><pre class="t-raw">${esc(trace)}</pre></div>`;
 
 function renderDemo() {
@@ -1967,7 +1979,7 @@ inp.addEventListener("input", () => { resizeInp(); if (!demoTimer) sendBtn.class
 inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendDemo(); } });
 sendBtn.onclick = () => { if (demoTimer) stopDemoStream(); else sendDemo(); };
 
-document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
+document.getElementById("demo-frame").style.fontSize = `${Math.max(11, uiSize - 1)}px`; document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
 applyDemoTheme("custom:eldritch");
 renderDemo();
 </script>

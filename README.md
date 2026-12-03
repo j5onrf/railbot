@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.7.1.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.7.5.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -40,12 +40,12 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ## Footprint & Benchmarks
 
-Built in Rust with a single embedded `ui.html` (`~241 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
+Built in Rust with a single embedded `ui.html` (`~249 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
 
 | Metric | Measured Result |
 | :--- | :--- |
 | **Idle Memory (`VmRSS` / `RssAnon`)** | **`8.68 MB`** total RSS (`1.15 MB` private heap, `6` threads) |
-| **UI Serve (`GET /`, `241 KB`)** | **`0.4–0.7 ms`** over loopback (`0` external network requests) |
+| **UI Serve (`GET /`, `249 KB`)** | **`0.4–0.7 ms`** over loopback (`0` external network requests) |
 | **Workspace State (`GET /api/state`)** | **`2.30 ms`** avg across `12` projects × `100` files (`30`-run avg) |
 | **Release Binary Size** | **`~7.1 MB`** self-contained executable |
 
@@ -55,14 +55,15 @@ Built in Rust with a single embedded `ui.html` (`~241 KB`, zero bundler, zero ex
 
 ## Features
 
-- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable.
+- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable (<1ms startup, zero external dependencies).
 - <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Concurrent Workspaces:** Run chats and autonomous task loops across multiple projects simultaneously, with background indicators and live per-round context/speed telemetry in the topbar.
+- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**T3-Style Diffs & Inspection:** Dedicated right-sidebar **Diffs** drawer (`0 diffs` / `N diffs`) with top-right corner delta pill (`+N -M`), stretch line alignment, and `⤢` center-modal popout for wide inspection. Toggle between `Sidebar` (default, keeping chat turns compact) and `Inline` diffs in Settings.
+- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** Overlaid composer with collapsible `⋯` controls, 60fps `requestAnimationFrame` token streaming with a dedicated `Stream Response` toggle (`On`/`Off`), zero-JS thread virtualization (`content-visibility: auto`), `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing, collapsible read-only lookup groups, soft `Edge Fade` overlays, and `Auto-Hide Scrollbars`.
 - <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
 - <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
 - <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust (`Ask`), Auto-accept edits (`Edits`), Allow All workspace (`Auto`), and Allow All global (`All`); `.env` remains blocked unconditionally, and `read_file` rejects binary or oversized (> 2 MB) files.
-- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** Full-height stream scrollbar with overlaid composer, collapsible `⋯` controls, `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing while streaming, collapsible read-only lookup groups, optional Auto-Fade scrollbars, pure-SVG micro-bots (`Vector` / `Plush`), and responsive overlay drawers below 860px.
-- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes & Palette Sync:** Built-in `Eldritch` default plus custom JSON themes (`Hydro`, `T3 Dark`, `Claude`, `DarkBot`) and Noctalia palette sync, with per-theme bubble/composer radii and syntax overrides.
-- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bot Packs & Model Logos:** Click the topbar icon and paste any pack or single-bot URL from [j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots) (setup guide and visual previews are in that repo) to load custom robots, pixel bots, or AI model logos.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes & AI Studio Typography:** Built-in `Eldritch` default plus custom JSON themes (`Hydro`, `T3 Dark`, `Claude`, `DarkBot`), Noctalia palette sync, per-theme flat chat styling (`chat_bubble: false`), pure-white icon overrides (`icon_color`), and typography tuned to `Inter 14px` (AI Studio optical features), `Geist`, or `JetBrains Mono`.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bot Packs & Mark Styles:** Install custom robot avatars, pixel bots, or AI model logos from any URL (e.g. [j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots)), with finishes ranging from `Vector` and `Plush` to text-only `Rail` (arrow) and thin `Bot` outline marks.
 - <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
 
 ---
