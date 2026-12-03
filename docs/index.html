@@ -236,7 +236,29 @@
   .rs-tab { background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 2px 7px; font-size: 11px; color: var(--dim); cursor: pointer; font-weight: 500; white-space: nowrap; }
   .rs-tab:hover { background: var(--hover); color: var(--text); }
   .rs-tab.active { background: var(--card); border-color: var(--border); color: var(--text); }
-  .rs-bot .rs-tab.active { background: var(--hover); border-color: transparent; }
+  .rs-top .rs-tab.active, .rs-bot .rs-tab.active { background: var(--hover); border-color: transparent; }
+  .sb-r:has(#d-diffs.open) { width: 320px; }
+  .diff-pane-list { flex: 1 1 0%; overflow-y: auto; padding: 4px 8px 10px; display: none; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent; }
+  .diff-pane-list::-webkit-scrollbar { width: 6px; height: 6px; }
+  .diff-pane-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 99px; }
+  .diff-pane-list.open { display: flex; }
+  .d-file { border: 1px solid var(--border); border-radius: 7px; background: var(--card); overflow: hidden; flex-shrink: 0; }
+  .d-head { padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; cursor: pointer; }
+  .d-head:hover { background: var(--hover); }
+  .d-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .d-stat { display: inline-flex; gap: 6px; flex-shrink: 0; font-size: 10.5px; }
+  .d-add { color: var(--add-text); } .d-del { color: var(--del-text); }
+  .d-pop { background: transparent; border: none; color: var(--muted); padding: 2px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: 0.7; }
+  .d-head:hover .d-pop { opacity: 1; }
+  .d-pop:hover { color: var(--text); background: var(--card); }
+  .d-file .diff-box { display: none; max-height: 260px; overflow-y: auto; }
+  .d-file.open .diff-box { display: block; }
+  .diff-pill { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; gap: 6px; cursor: pointer; display: none; }
+  .diff-pill:hover { background: var(--hover); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .app-main:has(#sb-r.hidden) #tb-diffs.has-diffs { display: inline-flex; }
+  body:not(.diff-sidebar) #rs-tab-diffs, body:not(.diff-sidebar) #tb-diffs { display: none !important; }
+  body.diff-sidebar .t-card[data-diff-file] .t-head { cursor: pointer; }
+  body.diff-sidebar .t-card[data-diff-file] .diff-box { display: none; }
   .act-row { padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; background: transparent; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-size: 11.5px; min-width: 0; transition: background .12s; }
   .act-row:hover { background: var(--hover); }
   .act-cmd { font-weight: 600; color: var(--text); display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; }
@@ -691,6 +713,7 @@
               <span class="tele" id="d-ch">99%<span class="ctx-tip"><span class="ctx-bar"><span class="ctx-fill" style="width:99%"></span></span><div><strong>8,110</strong> / 8,192 cached</div></span></span>
               <span class="tele" id="d-spd">67.5 t/s<span class="ctx-tip"><div><strong>188</strong> generated in <strong>2.8s</strong></div></span></span>
               <span class="tele" id="d-ctx-pill"><span id="d-ctx">28.3%</span><span class="ctx-tip" id="d-ctx-tip"></span></span>
+              <button type="button" class="tele diff-pill" id="tb-diffs" title="Open sidebar diffs"></button>
               <button type="button" class="c-btn" id="btn-sb-r" title="Show workspace panel"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="10" y1="2.5" x2="10" y2="13.5"/></svg></button>
             </div>
           </header>
@@ -732,13 +755,17 @@
           </div>
           <div class="rs-top">
             <div class="rs-head">
-              <span class="rs-lbl" id="d-files-lbl">2 files</span>
+              <div class="rs-tabs">
+                <button type="button" class="rs-tab active" id="rs-tab-files">2 files</button>
+                <button type="button" class="rs-tab" id="rs-tab-diffs">0 diffs</button>
+              </div>
               <div style="display:flex;gap:2px;">
                 <button type="button" class="btn-icon" id="btn-demo-reset" title="Reset session"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9L2.5 5.7"/><path d="M2.5 2.5v3.2h3.2"/></svg></button>
                 <button type="button" class="btn-icon" id="btn-demo-export" title="Export .md"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5"/><path d="M5 7l3 3 3-3"/><path d="M3 12.5h10"/></svg></button>
               </div>
             </div>
             <div class="file-list" id="d-files"></div>
+            <div class="diff-pane-list" id="d-diffs"></div>
           </div>
           <div class="rs-bot">
             <div class="rs-head">
@@ -773,7 +800,7 @@
 <script>
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeTab = "providers", botPage = 0, activeProj = "chatbot";
-let rsTab = "acts", allowAll = false, compactSidebar = false, expandSteps = false;
+let rsTab = "acts", rsTopTab = "diffs", diffView = "sidebar", allowAll = false, compactSidebar = false, expandSteps = false;
 let badgeMode = "plush", iconStyle = "solid", botAnim = "large", showAttach = false, uiFont = "Inter", uiSize = 14, codeFont = "JetBrains Mono", codeSize = 12;
 let activeBotPackKey = "bots", customBotPack = null, projectBotOverrides = {};
 let demoThemeId = "custom:eldritch", nocBrowse = false, nocMode = "dark", nocFilter = "";
@@ -1004,6 +1031,14 @@ function openFileModal(fname, rawOverride) {
   const box = document.getElementById("fm-box");
   box.classList.remove("wide");
   box.innerHTML = `<div class="fm-head"><span>${esc(fname)}</span><button type="button" class="btn-xs" id="fm-close">✕</button></div><div class="fm-body"><pre class="fm-pre">${highlightCode(rawOverride ?? SAMPLE_FILES[fname] ?? `// ${fname}\nprint("ready")`)}</pre></div>`;
+  box.querySelector("#fm-close").onclick = closeModal;
+  document.getElementById("frame-modal").classList.add("open");
+}
+
+function openDiffModal(d) {
+  const box = document.getElementById("fm-box");
+  box.classList.add("wide");
+  box.innerHTML = `<div class="fm-head"><span>${esc(d.path)} (+${d.adds} -${d.dels})</span><button type="button" class="btn-xs" id="fm-close">✕</button></div><div class="fm-body" style="padding:0;display:flex;flex-direction:column;">${diffHtml(d.lines)}</div>`;
   box.querySelector("#fm-close").onclick = closeModal;
   document.getElementById("frame-modal").classList.add("open");
 }
@@ -1480,7 +1515,7 @@ function renderSettingsModal() {
     CUSTOM_THEMES.forEach(t => thGrid.appendChild(buildCard(t)));
     pane.appendChild(thGrid);
 
-    const isDef = uiFont === "Inter" && uiSize === 14 && codeFont === "JetBrains Mono" && codeSize === 12 && iconStyle === "solid" && badgeMode === "plush" && botAnim === "large" && activeBotPackKey === "bots" && !compactSidebar && !expandSteps && !showAttach && demoThemeId === "custom:eldritch";
+    const isDef = uiFont === "Inter" && uiSize === 14 && codeFont === "JetBrains Mono" && codeSize === 12 && iconStyle === "solid" && badgeMode === "plush" && botAnim === "large" && activeBotPackKey === "bots" && diffView === "sidebar" && !compactSidebar && !expandSteps && !showAttach && demoThemeId === "custom:eldritch";
     const ctrlHead = document.createElement("div");
     ctrlHead.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;";
     ctrlHead.innerHTML = `<div><div style="font-weight:600">Interface &amp; Layout</div><div class="s-sub">Fonts, logo, RailBot style, and sidebar density</div></div><button type="button" class="btn-xs" id="btn-ap-rst" ${isDef?"disabled":""}>↺ Reset defaults</button>`;
@@ -1488,7 +1523,7 @@ function renderSettingsModal() {
     ctrlHead.querySelector("#btn-ap-rst").onclick = () => {
       uiFont = "Inter"; uiSize = 14; codeFont = "JetBrains Mono"; codeSize = 12;
       iconStyle = "solid"; badgeMode = "plush"; botAnim = "large"; activeBotPackKey = "bots"; projectBotOverrides = {};
-      compactSidebar = false; expandSteps = false; showAttach = false;
+      diffView = "sidebar"; compactSidebar = false; expandSteps = false; showAttach = false;
       const df = document.getElementById("demo-frame").style;
       document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); df.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
       df.fontSize = `${Math.max(11, uiSize - 1)}px`;
@@ -1529,6 +1564,9 @@ function renderSettingsModal() {
 
     addRow(`<div><strong>Sidebar Density</strong><div class="s-sub">Show descriptions with larger sidebar icons (custom notes always show)</div></div><button type="button" class="btn-xs">${compactSidebar?"Compact":"Detailed"}</button>`)
       .querySelector("button").onclick = () => { compactSidebar = !compactSidebar; renderSettingsModal(); renderDemo(); };
+
+    addRow(`<div><strong>Diff View</strong><div class="s-sub">Show session file diffs in right sidebar or inline on tool cards</div></div><div class="ap-tabs"><button type="button" class="ap-tab ${diffView==="sidebar"?"active":""}" data-dv="sidebar">Sidebar</button><button type="button" class="ap-tab ${diffView==="inline"?"active":""}" data-dv="inline">Inline</button></div>`)
+      .querySelectorAll("button").forEach(b => b.onclick = () => { diffView = b.dataset.dv; renderSettingsModal(); renderDemo(); });
 
     addRow(`<div><strong>Auto-Expand Steps</strong><div class="s-sub">Expand reasoning steps by default in RailBot</div></div><button type="button" class="btn-xs">${expandSteps?"Expanded":"Collapsed"}</button>`)
       .querySelector("button").onclick = () => { expandSteps = !expandSteps; renderSettingsModal(); renderDemo(); };
@@ -1721,8 +1759,75 @@ function renderRightBottom() {
 const diffHtml = (lines) => `<div class="diff-box"><div class="diff-inner">${lines.map(([num, kind, text]) => `<div class="diff-line ${kind}"><span class="diff-num">${num} ${kind==="add"?"+":kind==="del"?"-":" "}</span><span>${highlightCode(text)}</span></div>`).join("")}</div></div>`;
 const peerCardHtml = (target, tag, brief, elapsed, bodyHtml, trace) => `<div class="peer-card" onclick="this.classList.toggle('open')"><div class="peer-head"><div class="peer-title">${botSvg(target,14)}<strong>${esc(target)}</strong><span class="peer-tag">${esc(tag)}</span><span class="peer-brief">${esc(brief)}</span></div><span style="color:var(--muted)">${esc(elapsed)}</span></div><div class="peer-body">${bodyHtml}</div><pre class="t-raw">${esc(trace)}</pre></div>`;
 
+function getDemoDiffs(p, isEmpty) {
+  if (isEmpty || p.mode === "chat") return [];
+  const raw = p.name === "surogate37"
+    ? [{ path: "test_calc.py", lines: [[12,"add","def is_prime(n):"],[13,"add","    if n < 2:"],[14,"add","        return False"],[15,"add","    return True"]] }]
+    : [{ path: `projects/${p.name}/math_demo.py`, lines: [[1,"add","def is_prime(n):"],[2,"add",'    """Return True if n is a prime number, False otherwise."""'],[3,"add","    if n <= 1:"],[4,"add","        return False"],[5,"add","    if n <= 3:"],[6,"add","        return True"],[7,"add","    if n % 2 == 0 or n % 3 == 0:"],[8,"add","        return False"],[9,"add","    i = 5"],[10,"add","    while i * i <= n:"],[11,"add","        if n % i == 0 or n % (i + 2) == 0:"],[12,"add","            return False"]] }];
+  return raw.map(d => ({
+    ...d,
+    adds: d.lines.filter(l => l[1] === "add").length,
+    dels: d.lines.filter(l => l[1] === "del").length
+  }));
+}
+
+function switchRsTopTab(tab) {
+  rsTopTab = tab === "diffs" ? "diffs" : "files";
+  const isDiffs = rsTopTab === "diffs" && diffView === "sidebar";
+  document.getElementById("rs-tab-files")?.classList.toggle("active", !isDiffs);
+  document.getElementById("rs-tab-diffs")?.classList.toggle("active", isDiffs);
+  const fl = document.getElementById("d-files"), dl = document.getElementById("d-diffs");
+  if (fl) fl.style.display = isDiffs ? "none" : "flex";
+  if (dl) dl.classList.toggle("open", isDiffs);
+}
+
+function renderDiffsPane(diffs, focusPath = "") {
+  const tabBtn = document.getElementById("rs-tab-diffs");
+  const pill = document.getElementById("tb-diffs");
+  const list = document.getElementById("d-diffs");
+  if (diffView !== "sidebar") {
+    if (list) list.innerHTML = "";
+    if (pill) { pill.innerHTML = ""; pill.classList.remove("has-diffs"); }
+    switchRsTopTab("files");
+    return;
+  }
+  if (tabBtn) tabBtn.textContent = `${diffs.length} ${diffs.length === 1 ? "diff" : "diffs"}`;
+  const totA = diffs.reduce((a, d) => a + d.adds, 0);
+  const totD = diffs.reduce((a, d) => a + d.dels, 0);
+  if (pill) {
+    pill.innerHTML = diffs.length ? `<span class="d-add">+${totA}</span><span class="d-del">-${totD}</span>` : "";
+    pill.classList.toggle("has-diffs", diffs.length > 0);
+  }
+  if (!list) return;
+  list.innerHTML = "";
+  if (!diffs.length) {
+    list.innerHTML = `<div style="padding:4px 8px;font-size:11px;color:var(--dim);">No session diffs yet</div>`;
+    return;
+  }
+  for (const d of diffs) {
+    const card = document.createElement("div");
+    const isFocus = focusPath && d.path === focusPath;
+    card.className = "d-file" + ((isFocus || diffs.length === 1) ? " open" : "");
+    const shortName = d.path.split("/").pop() || d.path;
+    card.innerHTML = `<div class="d-head" title="${esc(d.path)}"><span class="d-name">${esc(shortName)}</span><span class="d-stat"><span class="d-add">+${d.adds}</span><span class="d-del">-${d.dels}</span><button type="button" class="d-pop" title="Open diff in center view" aria-label="Open diff in center view"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5L8.5 7.5"/><path d="M6.5 13.5h-4v-4"/><path d="M2.5 13.5l5-5"/></svg></button></span></div>${diffHtml(d.lines)}`;
+    card.querySelector(".d-head").onclick = () => card.classList.toggle("open");
+    card.querySelector(".d-pop").onclick = (e) => { e.stopPropagation(); openDiffModal(d); };
+    list.appendChild(card);
+  }
+}
+
+function openDiffInSidebar(fpath = "") {
+  if (diffView !== "sidebar") return;
+  document.getElementById("sb-r")?.classList.remove("hidden");
+  switchRsTopTab("diffs");
+  const p = curProj();
+  const isEmpty = (p.empty || p.cleared) && extraTurns.length === 0;
+  renderDiffsPane(getDemoDiffs(p, isEmpty), fpath);
+}
+
 function renderDemo() {
   const p = curProj(), isChat = p.mode === "chat", reason = document.getElementById("r-val").textContent;
+  document.body.classList.toggle("diff-sidebar", diffView === "sidebar");
   const slotObj = PROVIDERS.find(x => x.id === activeProvider), effectiveCloud = activeProvider !== "LOCAL" ? true : p.cloud;
   const shownModel = activeProvider !== "LOCAL" ? slotObj.model.split(",")[0].trim() : p.model;
   const shownEp = activeProvider !== "LOCAL" ? slotObj.ep : p.ep;
@@ -1780,7 +1885,7 @@ function renderDemo() {
   document.getElementById("pop-sec").innerHTML = [["zero","Zero Trust","Confirm edits & commands",!allowAll],["allow","Allow All","Autonomous (.env blocked)",allowAll]].map(([k,l,h,on]) => `<button type="button" data-s="${k}" class="${on?"on":""}"><span>${l}<div style="font-size:10px;color:var(--dim)">${h}</div></span><span>${on?"✓":""}</span></button>`).join("");
 
   document.getElementById("d-input").placeholder = isChat ? `Message ${p.name}. / commands, Enter to send` : `Ask ${p.name}. / commands, Enter to send`;
-  document.getElementById("d-files-lbl").textContent = `${p.files.length} ${p.files.length === 1 ? "file" : "files"}`;
+  document.getElementById("rs-tab-files").textContent = `${p.files.length} ${p.files.length === 1 ? "file" : "files"}`;
   const flist = document.getElementById("d-files");
   flist.innerHTML = "";
   if (!p.files.length) {
@@ -1806,6 +1911,9 @@ function renderDemo() {
       flist.appendChild(row);
     });
   }
+  const demoDiffs = getDemoDiffs(p, isEmpty);
+  renderDiffsPane(demoDiffs);
+  switchRsTopTab(diffView === "sidebar" && demoDiffs.length > 0 && rsTopTab === "diffs" ? "diffs" : "files");
   renderRightBottom();
 
   const stream = document.getElementById("stream"), wrap = document.getElementById("turn-wrap");
@@ -1828,13 +1936,13 @@ function renderDemo() {
       <details class="think"${op}><summary><strong>1 Step</strong> <span>25s ›</span></summary><div class="think-body">Calling gem35 read-only via call_bot to identify the missing function.</div></details>
       ${peerCardHtml("gem35", "auto · gemini · 2 read(s)", "Read test_calc.py and name the missing test function.", "27.9s", `<code>is_prime</code>`, "Model: gemini-3.5-flash-lite (gemini)\nread_file(test_calc.py) -> 24 line(s)\nread_file(math_demo.py) -> 32 line(s)")}
       <details class="think"${op}><summary><strong>2 Step</strong> <span>11s ›</span></summary><div class="think-body">Adding test_negative_edge_cases for is_prime inside test_calc.py.</div></details>
-      <div class="t-card"><div class="t-head"><span class="t-title"><span class="bullet"></span><span class="t-label"><strong>Edit</strong> <span style="color:var(--muted)">(test_calc.py)</span></span></span><span style="color:var(--muted)">0.0s</span></div><div class="t-sum">⎿ Updated test_calc.py (+6 -0)</div>${diffHtml([[12,"add","def is_prime(n):"],[13,"add","    if n < 2:"],[14,"add","        return False"],[15,"add","    return True"]])}</div>
+      <div class="t-card" data-diff-file="test_calc.py"><div class="t-head"><span class="t-title"><span class="bullet"></span><span class="t-label"><strong>Edit</strong> <span style="color:var(--muted)">(test_calc.py)</span></span></span><span style="color:var(--muted)">0.0s</span></div><div class="t-sum">⎿ Updated test_calc.py (+4 -0)</div>${diffHtml([[12,"add","def is_prime(n):"],[13,"add","    if n < 2:"],[14,"add","        return False"],[15,"add","    return True"]])}</div>
       <div class="ans-row"><span class="bullet"></span><div>Added missing <code>is_prime</code> coverage to <code>test_calc.py</code> after consulting <code>gem35</code>.</div></div>`;
   } else {
     wrap.innerHTML = `
       <div class="msg-u">Write a python script math_demo.py with a function to check if a number is prime, inspect the file, and run it with python3.</div>
       <details class="think"${op}><summary><strong>1 Step</strong> <span>15s ›</span></summary><div class="think-body">Creating math_demo.py via write_file using trial division up to sqrt(n).</div></details>
-      <div class="t-card"><div class="t-head"><span class="t-title"><span class="bullet"></span><span class="t-label"><strong>Write</strong> <span style="color:var(--muted)">(projects/${esc(p.name)}/math_demo.py)</span></span></span><span style="color:var(--muted)">0.0s</span></div><div class="t-sum">⎿ Updated projects/${esc(p.name)}/math_demo.py (+18 -0)</div>${diffHtml([[1,"add","def is_prime(n):"],[2,"add",'    """Return True if n is a prime number, False otherwise."""'],[3,"add","    if n <= 1:"],[4,"add","        return False"],[5,"add","    if n <= 3:"],[6,"add","        return True"],[7,"add","    if n % 2 == 0 or n % 3 == 0:"],[8,"add","        return False"],[9,"add","    i = 5"],[10,"add","    while i * i <= n:"],[11,"add","        if n % i == 0 or n % (i + 2) == 0:"],[12,"add","            return False"]])}</div>
+      <div class="t-card" data-diff-file="projects/${esc(p.name)}/math_demo.py"><div class="t-head"><span class="t-title"><span class="bullet"></span><span class="t-label"><strong>Write</strong> <span style="color:var(--muted)">(projects/${esc(p.name)}/math_demo.py)</span></span></span><span style="color:var(--muted)">0.0s</span></div><div class="t-sum">⎿ Updated projects/${esc(p.name)}/math_demo.py (+12 -0)</div>${diffHtml([[1,"add","def is_prime(n):"],[2,"add",'    """Return True if n is a prime number, False otherwise."""'],[3,"add","    if n <= 1:"],[4,"add","        return False"],[5,"add","    if n <= 3:"],[6,"add","        return True"],[7,"add","    if n % 2 == 0 or n % 3 == 0:"],[8,"add","        return False"],[9,"add","    i = 5"],[10,"add","    while i * i <= n:"],[11,"add","        if n % i == 0 or n % (i + 2) == 0:"],[12,"add","            return False"]])}</div>
       <details class="think"${op}><summary><strong>2 Step</strong> <span>5.4s ›</span></summary><div class="think-body">Running math_demo.py inside workspace sandbox.</div></details>
       <div class="t-card" onclick="this.classList.toggle('open')"><div class="t-head"><span class="t-title"><span class="bullet"></span><span class="t-label"><strong>Bash</strong> <span style="color:var(--muted)">(python3 projects/${esc(p.name)}/math_demo.py)</span></span></span><span style="color:var(--muted)">0.0s</span></div><div class="t-sum">⎿ 2 True · 15 False · 97 True · 100 False</div><pre class="t-raw">2 True\n15 False\n97 True\n100 False\nexit code 0</pre></div>
       <details class="think"${op}><summary><strong>3 Step</strong> <span>2.9s ›</span></summary><div class="think-body">All prime checks passed.</div></details>
@@ -1847,6 +1955,9 @@ function renderDemo() {
     else if (t.kind === "sub") wrap.insertAdjacentHTML("beforeend", `<div class="msg-u">${esc(t.u)}</div><div class="t-card" onclick="this.classList.toggle('open')"><div class="t-head"><span class="t-title"><span class="bullet"></span><span class="t-label"><strong>delegate_task</strong> <span style="color:var(--muted)">(${esc(t.goal)})</span></span></span><span style="color:var(--muted)">1.4s</span></div><div class="t-sum">⎿ ${t.gate?"Zero Trust confirmed · ":""}Sub-agent completed (depth 1, .env locked)</div><pre class="t-raw">SubagentDepthGuard: depth=1\nis_env_tool_blocked: active\nGoal: ${esc(t.goal)}</pre></div><div class="msg-a"><div class="ans-row"><span class="bullet"></span><div>${t.a}</div></div></div>`);
     else wrap.insertAdjacentHTML("beforeend", `<div class="msg-u">${esc(t.u)}</div><div class="msg-a"><div class="ans-row"><span class="bullet"></span><div>${t.a}</div></div></div>`);
   }
+  wrap.querySelectorAll(".t-card[data-diff-file] .t-head").forEach(h => {
+    h.onclick = () => openDiffInSidebar(h.closest(".t-card").dataset.diffFile);
+  });
   stream.scrollTop = stream.scrollHeight;
   renderProjects();
 }
@@ -1863,6 +1974,9 @@ document.getElementById("exp-set").onclick = () => openSettings("providers");
 document.getElementById("exp-call").onclick = () => openCallModal();
 document.getElementById("exp-mcp").onclick = () => openSettings("mcp");
 document.getElementById("btn-add-action").onclick = openManageActions;
+document.getElementById("rs-tab-files").onclick = () => switchRsTopTab("files");
+document.getElementById("rs-tab-diffs").onclick = () => switchRsTopTab("diffs");
+document.getElementById("tb-diffs").onclick = () => openDiffInSidebar();
 document.getElementById("rt-acts").onclick = () => { rsTab = "acts"; renderRightBottom(); };
 document.getElementById("rt-mem").onclick = () => { rsTab = "mem"; renderRightBottom(); };
 document.getElementById("btn-sb-l").onclick = () => document.getElementById("sb-l").classList.toggle("hidden");
