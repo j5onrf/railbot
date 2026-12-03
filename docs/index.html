@@ -148,6 +148,8 @@
   .stream, .proj-list, .file-list, .act-list, .modal-pane, .fm-body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent; }
 
   /* Embedded RailBot Frame (720px) */
+  #demo-frame.font-inter { font-optical-sizing: auto; font-feature-settings: "cv02", "cv03", "cv04", "cv05", "cv11"; letter-spacing: -0.008em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  #demo-frame.font-inter .ans-row, #demo-frame.font-inter .msg-u { line-height: 1.6; }
   .frame { position: relative; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: 0 28px 80px rgba(0,0,0,.5); overflow: hidden; font-family: var(--sans); font-size: 12px; height: 720px; display: flex; flex-direction: column; }
   .topbar, .sb-top, .rs-bar { height: 40px; min-height: 40px; background: var(--panel); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 6px; flex-shrink: 0; }
   .topbar { background: var(--bg); }
@@ -252,7 +254,6 @@
   .turn-wrap { max-width: 780px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; }
   .composer textarea { width: 100%; background: transparent; border: none; outline: none; resize: none; min-height: 34px; max-height: 180px; line-height: 1.45; color: var(--text); font-size: 12.5px; padding: 0; }
   .composer textarea::placeholder { color: var(--muted); opacity: 0.48; }
-  body:not([data-bot-icon="mono"]) .composer.streaming { border-color: rgba(239, 68, 68, 0.45); box-shadow: 0 0 16px rgba(239, 68, 68, 0.12); }
 
   .empty-state { margin: 80px auto 0; text-align: center; color: var(--muted); max-width: 520px; line-height: 1.55; }
   .empty-title { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
@@ -383,7 +384,10 @@
   .fm-pre { margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; font-size: 11.5px; line-height: 1.45; }
 
   .set-head { padding: 4px 10px 8px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
-  .set-top { padding: 12px 16px 0; display: flex; justify-content: flex-end; flex-shrink: 0; }
+  .set-top { position: relative; padding: 10px 14px 10px; display: flex; justify-content: flex-end; flex-shrink: 0; }
+  .set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  .set-top::after { content: ""; position: absolute; top: 100%; left: 0; right: 10px; height: 16px; background: linear-gradient(to bottom, var(--panel) 0%, color-mix(in srgb, var(--panel) 65%, transparent) 45%, transparent 100%); pointer-events: none; z-index: 5; }
+  .set-main::after { content: ""; position: absolute; bottom: 0; left: 0; right: 10px; height: 16px; background: linear-gradient(to top, var(--panel) 0%, color-mix(in srgb, var(--panel) 65%, transparent) 45%, transparent 100%); pointer-events: none; z-index: 5; }
   .modal-body { flex: 1 1 0%; display: flex; min-height: 0; }
   .modal-nav { width: 190px; padding: 10px 8px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; margin: 0; gap: 2px; background: color-mix(in srgb, var(--bg) 55%, var(--panel)); flex-shrink: 0; }
   .lbl-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -589,7 +593,7 @@
   <!-- Screen 1: Clean Banner Overview + Spec Bar -->
   <section class="overview-sec" id="overview">
     <nav>
-      <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.7.0</a></div>
+      <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.7.1</a></div>
       <a class="pill-link" href="https://github.com/j5onrf/railbot">GitHub ↗</a>
     </nav>
 
@@ -825,7 +829,7 @@ function packBots() {
   return Array.isArray(p?.bots) ? p.bots : [];
 }
 function showBotIcons() {
-  return packBots().length > 0 && badgeMode !== "none";
+  return packBots().length > 0 && badgeMode !== "rail" && badgeMode !== "bot" && badgeMode !== "none";
 }
 let maskUid = 0;
 function hashBotIdx(name, len) {
@@ -1173,7 +1177,7 @@ function renderBotPicker() {
   const curPreview = cur && iconsOn
     ? botSvgFromEntry(cur, 22, fill)
     : `<span style="font-size:11px;font-weight:600;color:var(--muted);">${esc(ap.name.slice(0,2).toUpperCase())}</span>`;
-  const subTxt = bots.length ? (iconsOn ? "Pick a unique RailBot" : "Icons hidden (style: None)") : "No bot pack installed (text-only)";
+  const subTxt = bots.length ? (iconsOn ? "Pick a unique RailBot" : "Icons hidden (text-only)") : "No bot pack installed (text-only)";
   const packLabel = pack ? `${pack.name} (${bots.length})` : "None installed";
   const packUrlVal = pack?.url || "https://github.com/j5onrf/railbot-bots";
   box.innerHTML = `
@@ -1260,7 +1264,7 @@ function renderSettingsModal() {
     { id:"profiles", label:"Profiles" }, { id:"skills", label:"Skills" }, { id:"mcp", label:"MCP / Plugins" },
     { group:"INTERFACE" }, { id:"commands", label:"Commands" }, { id:"appearance", label:"Appearance" }
   ];
-  box.innerHTML = `<div class="modal-body"><nav class="modal-nav"><div class="set-head"><span>Settings</span></div>${nav.map(n=>n.group?`<div class="nav-group">${n.group}</div>`:`<button type="button" class="nav-btn ${n.id===activeTab?"active":""}" data-tab="${n.id}">${n.label}</button>`).join("")}</nav><div style="flex:1;min-width:0;display:flex;flex-direction:column;"><div class="set-top"><button type="button" class="btn-xs" id="fm-close">✕</button></div><div class="modal-pane" id="sm-pane" style="padding-top:4px;"></div></div></div>`;
+  box.innerHTML = `<div class="modal-body"><nav class="modal-nav"><div class="set-head"><span>Settings</span></div>${nav.map(n=>n.group?`<div class="nav-group">${n.group}</div>`:`<button type="button" class="nav-btn ${n.id===activeTab?"active":""}" data-tab="${n.id}">${n.label}</button>`).join("")}</nav><div class="set-main"><div class="set-top"><button type="button" class="btn-xs" id="fm-close">✕</button></div><div class="modal-pane" id="sm-pane" style="padding-top:18px;padding-bottom:24px;"></div></div></div>`;
   box.querySelector("#fm-close").onclick = closeModal;
   box.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => { activeTab = b.dataset.tab; nocBrowse = false; renderSettingsModal(); });
   const pane = box.querySelector("#sm-pane"), ap = curProj();
@@ -1484,14 +1488,14 @@ function renderSettingsModal() {
       iconStyle = "solid"; badgeMode = "plush"; botAnim = "large"; activeBotPackKey = "bots"; projectBotOverrides = {};
       compactSidebar = false; expandSteps = false; showAttach = false;
       const df = document.getElementById("demo-frame").style;
-      df.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? "Inter,var(--sans)" : "var(--mono)");
+      document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); df.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
       df.fontSize = "12px";
       applyDemoTheme("custom:eldritch"); renderSettingsModal(); renderDemo();
     };
 
     const addRow = (html) => { const r = document.createElement("div"); r.className = "s-row"; r.innerHTML = html; pane.appendChild(r); return r; };
     const r1 = addRow(`<div><strong>Interface Font &amp; Size</strong><div class="s-sub">Labels, headings, and chat prose</div></div><div style="display:flex;gap:6px;"><select class="s-sel" id="ap-uf">${[["Geist","Geist (Modern)"],["Inter","Inter (Clean)"],["JetBrains Mono","JetBrains Mono"]].map(([v,l])=>`<option value="${v}" ${uiFont===v?"selected":""}>${l}</option>`).join("")}</select><select class="s-sel" id="ap-us">${[11,12,13,14,15,16].map(n=>`<option value="${n}" ${uiSize===n?"selected":""}>${n}px</option>`).join("")}</select></div>`);
-    r1.querySelector("#ap-uf").onchange = (e) => { uiFont = e.target.value; document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? "Inter,var(--sans)" : "var(--mono)"); renderSettingsModal(); };
+    r1.querySelector("#ap-uf").onchange = (e) => { uiFont = e.target.value; document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)"); renderSettingsModal(); };
     r1.querySelector("#ap-us").onchange = (e) => { uiSize = +e.target.value; document.getElementById("demo-frame").style.fontSize = `${Math.max(11, uiSize - 1)}px`; };
 
     const r2 = addRow(`<div><strong>Code Font &amp; Size</strong><div class="s-sub">Code blocks, diffs, thinking, and tools (12px = 9pt)</div></div><div style="display:flex;gap:6px;"><select class="s-sel" id="ap-cf">${["JetBrains Mono","Fira Code","System Mono"].map(f=>`<option ${codeFont===f?"selected":""}>${f}</option>`).join("")}</select><select class="s-sel" id="ap-cs">${[9,10,11,12,13,14,15,16].map(n=>`<option value="${n}" ${codeSize===n?"selected":""}>${n}px</option>`).join("")}</select></div>`);
@@ -1501,7 +1505,7 @@ function renderSettingsModal() {
     addRow(`<div><strong>Icon Color</strong><div class="s-sub">Accent brand icon &amp; streaming glow, or monochrome</div></div><div class="ap-tabs"><button type="button" class="ap-tab ${iconStyle==="solid"?"active":""}" data-i="solid">Accent</button><button type="button" class="ap-tab ${iconStyle==="mono"?"active":""}" data-i="mono">Mono</button></div>`)
       .querySelectorAll("button").forEach(b => b.onclick = () => { iconStyle = b.dataset.i; renderSettingsModal(); renderDemo(); });
 
-    addRow(`<div><strong>RailBot Style</strong><div class="s-sub">Icon finish for installed Bot Pack (or None for text-only)</div></div><div class="ap-tabs">${[["vector","Vector"],["plush","Plush"],["none","None"]].map(([k,l])=>`<button type="button" class="ap-tab ${badgeMode===k?"active":""}" data-b="${k}">${l}</button>`).join("")}</div>`)
+    addRow(`<div><strong>RailBot Style</strong><div class="s-sub">Bot Pack finish (Vector / Plush) or text-only mark (Rail / Bot)</div></div><div class="ap-tabs">${[["vector","Vector"],["plush","Plush"],["rail","Rail"],["bot","Bot"]].map(([k,l])=>`<button type="button" class="ap-tab ${badgeMode===k?"active":""}" data-b="${k}">${l}</button>`).join("")}</div>`)
       .querySelectorAll("button").forEach(b => b.onclick = () => { badgeMode = b.dataset.b; renderSettingsModal(); renderDemo(); });
 
     addRow(`<div><strong>Bot Pack <span style="opacity:.6;font-weight:400">(Demo)</span></strong><div class="s-sub">Choose Bot avatars, AI Model logos, or Pixel bots</div></div><div class="ap-tabs">${[["bots","Bots"],["models","Models"],["pixel","Pixel"]].map(([k,l])=>`<button type="button" class="ap-tab ${activeBotPackKey===k?"active":""}" data-pk="${k}">${l}</button>`).join("")}</div>`)
@@ -1545,12 +1549,11 @@ function renderProjects() {
 }
 
 function defaultActionsFor(p) {
-  const defs = [];
-  if (p.mode !== "chat") {
-    defs.push({ cmd: "/task", desc: "Start autonomous goal" });
-    defs.push({ cmd: "/sub", desc: "Delegate sub-task" });
-  }
-  defs.push({ cmd: "/call", desc: "Open peer bot picker" });
+  const defs = [
+    { cmd: "/task", desc: "Start autonomous goal" },
+    { cmd: "/sub", desc: "Delegate sub-task" },
+    { cmd: "/call", desc: "Open peer bot picker" },
+  ];
   for (const c of (p.collabs || [])) {
     const cmd = `/call ${c}`;
     if (!defs.some(a => a.cmd === cmd)) defs.push({ cmd, desc: "Ask peer" });
@@ -1717,7 +1720,7 @@ function renderDemo() {
   const attEl = document.getElementById("d-attach");
   if (attEl) attEl.style.display = showAttach ? "inline-flex" : "none";
   const bi = document.getElementById("d-brand-icon");
-  bi.innerHTML = showBotIcons() ? botSvg(p.name, 16) : `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M 7.2 3.5 L 12.7 8 L 7.2 12.5 L 3.7 12.5"/></svg>`;
+  bi.innerHTML = showBotIcons() ? botSvg(p.name, 16) : (badgeMode === "bot" ? `<svg width="16" height="16" viewBox="0 0 16 16" style="display:block;color:currentColor" aria-hidden="true"><path d="M4.7 11.9L2.2 9.4V5.0L5.4 1.8H10.6L13.8 5.0V9.4L11.3 11.9" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/><path fill="currentColor" d="M4.3 5.5Q5.7 5.9 6.8 6.5Q5.2 6.8 4.3 5.5ZM11.7 5.5Q10.3 5.9 9.2 6.5Q10.8 6.8 11.7 5.5Z"/><rect x="5.4" y="8.2" width="1.4" height="6.2" rx="0.2" fill="currentColor"/><rect x="9.2" y="8.2" width="1.4" height="6.2" rx="0.2" fill="currentColor"/></svg>` : `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M 7.2 3.5 L 12.7 8 L 7.2 12.5 L 3.7 12.5"/></svg>`);
   bi.style.color = iconStyle === "mono" ? "var(--text)" : "var(--accent)";
   const parts = p.hud.split(" ").filter(Boolean);
   if (p.mode === "agent" && (p.collabs.length || p.peerProv)) parts.push("rb");
@@ -1964,7 +1967,7 @@ inp.addEventListener("input", () => { resizeInp(); if (!demoTimer) sendBtn.class
 inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendDemo(); } });
 sendBtn.onclick = () => { if (demoTimer) stopDemoStream(); else sendDemo(); };
 
-document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? "Inter,var(--sans)" : "var(--mono)");
+document.getElementById("demo-frame").classList.toggle("font-inter", uiFont === "Inter"); document.getElementById("demo-frame").style.fontFamily = uiFont === "Geist" ? "var(--sans)" : (uiFont === "Inter" ? '"Inter Variable","Inter",var(--sans)' : "var(--mono)");
 applyDemoTheme("custom:eldritch");
 renderDemo();
 </script>
