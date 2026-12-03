@@ -25,6 +25,7 @@ pub struct UsageStats {
     pub total_tokens: usize,
     pub predicted_tps: Option<f64>,
     pub decode_secs: Option<f64>,
+    pub hit_length_limit: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1072,6 +1073,7 @@ impl LlmClient {
                     if let Some(fr) = choice.get("finish_reason").and_then(|f| f.as_str()) {
                         saw_finish = true;
                         if fr == "length" {
+                            stats.hit_length_limit = true;
                             eprintln!("\n[Notice: LLM generation reached token limit]");
                         }
                     }
