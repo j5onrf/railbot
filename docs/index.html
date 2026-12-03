@@ -281,7 +281,7 @@
   .empty-title { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
   .empty-sub { font-size: 12px; color: var(--muted); opacity: 0.72; margin-top: 6px; text-wrap: balance; }
 
-  .msg-u { align-self: flex-end; background: var(--user-bg); border: 1px solid var(--user-border); color: var(--text); padding: 7px 11px; border-radius: 8px; max-width: 78%; width: fit-content; line-height: 1.48; font-size: 12.5px; }
+  .msg-u { align-self: flex-end; background: var(--user-bg); border: 1px solid var(--user-border); color: var(--text); padding: var(--user-pad, 7px 11px); border-radius: var(--user-radius, 8px); max-width: 78%; width: fit-content; line-height: 1.48; font-size: 12.5px; }
   .msg-a { display: flex; flex-direction: column; gap: 7px; }
   .stream.chat-mode .msg-a { align-self: flex-start; width: fit-content; max-width: 76%; background: var(--chat-asst-bg, var(--panel)); border: var(--chat-asst-border, 1px solid var(--border)); padding: var(--chat-asst-pad, 10px 14px); border-radius: var(--chat-asst-radius, 8px); }
   .think summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); user-select: none; padding: 2px 6px; margin-left: -6px; border-radius: 6px; }
@@ -303,7 +303,7 @@
   .t-title .bullet { margin-top: 0; }
   .t-sum { color: var(--dim); padding: 0 10px 6px 23px; font-size: 11px; }
   .diff-inner { width: max-content; min-width: 100%; display: flex; flex-direction: column; }
-  .diff-box { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 75%, var(--panel)); padding: 4px 0; overflow-x: auto; font-size: 11px; font-family: var(--mono); }
+  .diff-box { border-top: 1px solid var(--border); background: var(--code-bg, color-mix(in srgb, var(--bg) 75%, var(--panel))); padding: 4px 0; overflow-x: auto; font-size: 11px; font-family: var(--mono); }
   .diff-line { display: flex; gap: 10px; padding: 0 10px 0 0; white-space: pre; border-left: 2px solid transparent; }
   .diff-line.add { background: var(--add-bg); border-left-color: var(--add-text); }
   .diff-line.del { background: var(--del-bg); border-left-color: var(--del-text); }
@@ -810,7 +810,8 @@ const LIVE_THEMES = [
 ];
 const CUSTOM_THEMES = [
   { id:"custom:darkbot", name:"DarkBot", source:"custom", mode:"dark", bg:"#131314", panel:"#1e1f20", card:"#282a2c", border:"#3c4043", text:"#e3e3e3", muted:"#8e918f", accent:"#8ab4f8", cyan:"#c2e7ff", active_bg:"rgba(138, 180, 248, 0.14)", active_border:"rgba(138, 180, 248, 0.42)" },
-  { id:"custom:eldritch", name:"Eldritch", source:"custom", mode:"dark", bg:"#212337", panel:"#292b40", card:"#323449", border:"#454759", text:"#ebfafa", muted:"#a4b1cd", accent:"#37f499", cyan:"#04d1f9" }
+  { id:"custom:eldritch", name:"Eldritch", source:"custom", mode:"dark", bg:"#212337", panel:"#292b40", card:"#323449", border:"#454759", text:"#ebfafa", muted:"#a4b1cd", accent:"#37f499", cyan:"#04d1f9" },
+  { id:"custom:t3dark", name:"T3 Dark", source:"custom", mode:"dark", bg:"#000000", panel:"#050404", card:"#111111", border:"#141414", text:"#f5f5f5", muted:"#818181", accent:"#346bf1", cyan:"#51a2ff", user_bg:"#141414", user_border:"rgba(255, 255, 255, 0.06)", user_radius:"12px", composer_radius:"14px", user_pad:"8px 14px", code_bg:"#111111", icon_color:"#ffffff", chat_bubble:false }
 ];
 const NOC_CATALOG = [
   { name:"Catppuccin",  dark:{ bg:"#1e1e2e", panel:"#272839", card:"#313244", border:"#585b70", text:"#cdd6f4", muted:"#a6adc8", accent:"#cba6f7", cyan:"#89b4fa" }, light:{ bg:"#eff1f5", panel:"#e6e9ef", card:"#ccd0da", border:"#9ca0b0", text:"#4c4f69", muted:"#6c6f85", accent:"#8839ef", cyan:"#1e66f5" } },
@@ -833,8 +834,20 @@ function applyDemoTheme(id) {
   f.setProperty("--border", t.border); f.setProperty("--text", t.text); f.setProperty("--muted", t.muted); f.setProperty("--icon-color", t.icon_color || t.icon || t.muted);
   f.setProperty("--dim", `color-mix(in srgb, ${t.muted} 82%, ${t.bg})`);
   f.setProperty("--accent", t.accent); f.setProperty("--cyan", t.cyan); f.setProperty("--accent-fg", fg);
-  f.setProperty("--user-bg", `color-mix(in srgb, ${t.accent} ${light?"20%":"22%"}, ${t.panel})`);
-  f.setProperty("--user-border", `color-mix(in srgb, ${t.accent} ${light?"34%":"42%"}, ${t.border})`);
+  f.setProperty("--user-bg", t.user_bg || `color-mix(in srgb, ${t.accent} ${light?"20%":"22%"}, ${t.panel})`);
+  f.setProperty("--user-border", t.user_border || `color-mix(in srgb, ${t.accent} ${light?"34%":"42%"}, ${t.border})`);
+  f.setProperty("--user-radius", t.user_radius || "8px");
+  f.setProperty("--user-pad", t.user_pad || "7px 11px");
+  f.setProperty("--comp-radius", t.composer_radius || "12px");
+  if (t.code_bg) f.setProperty("--code-bg", t.code_bg); else f.removeProperty("--code-bg");
+  if (t.chat_bubble === false) {
+    f.setProperty("--chat-asst-bg", "transparent");
+    f.setProperty("--chat-asst-border", "none");
+    f.setProperty("--chat-asst-pad", "2px 0");
+    f.setProperty("--chat-asst-radius", "0");
+  } else {
+    ["--chat-asst-bg", "--chat-asst-border", "--chat-asst-pad", "--chat-asst-radius"].forEach(k => f.removeProperty(k));
+  }
   f.setProperty("--active-bg", t.active_bg || `color-mix(in srgb, ${t.accent} 16%, ${t.panel})`);
   f.setProperty("--active-border", t.active_border || `color-mix(in srgb, ${t.accent} 48%, ${t.border})`);
   f.setProperty("--add-bg", light ? "rgba(22,163,74,0.12)" : "rgba(34,197,94,0.14)");
