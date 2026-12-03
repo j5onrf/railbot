@@ -255,7 +255,8 @@
   .d-file.open .diff-box { display: block; }
   .diff-pill { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; gap: 6px; cursor: pointer; display: none; }
   .diff-pill:hover { background: var(--hover); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
-  .app-main:has(#sb-r.hidden) #tb-diffs.has-diffs { display: inline-flex; }
+  .app-main:has(#sb-r.hidden) #tb-diffs.has-diffs, #rs-diffs-pill.has-diffs { display: inline-flex; }
+  body:not(.diff-sidebar) #rs-diffs-pill { display: none !important; }
   body:not(.diff-sidebar) #rs-tab-diffs, body:not(.diff-sidebar) #tb-diffs { display: none !important; }
   body.diff-sidebar .t-card[data-diff-file] .t-head { cursor: pointer; }
   body.diff-sidebar .t-card[data-diff-file] .diff-box { display: none; }
@@ -751,6 +752,7 @@
 
         <aside class="sb-r hidden" id="sb-r">
           <div class="rs-bar">
+            <button type="button" class="tele diff-pill" id="rs-diffs-pill" title="Toggle Diffs / Files"></button>
             <button type="button" class="c-btn" id="btn-close-task" title="Hide workspace panel"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="10" y1="2.5" x2="10" y2="13.5"/></svg></button>
           </div>
           <div class="rs-top">
@@ -1787,7 +1789,7 @@ function switchRsTopTab(tab) {
 
 function renderDiffsPane(diffs, focusPath = "") {
   const tabBtn = document.getElementById("rs-tab-diffs");
-  const pill = document.getElementById("tb-diffs");
+  const pills = [document.getElementById("tb-diffs"), document.getElementById("rs-diffs-pill")];
   const list = document.getElementById("d-diffs");
   if (diffView !== "sidebar") {
     if (list) list.innerHTML = "";
@@ -1798,9 +1800,12 @@ function renderDiffsPane(diffs, focusPath = "") {
   if (tabBtn) tabBtn.textContent = `${diffs.length} ${diffs.length === 1 ? "diff" : "diffs"}`;
   const totA = diffs.reduce((a, d) => a + d.adds, 0);
   const totD = diffs.reduce((a, d) => a + d.dels, 0);
-  if (pill) {
-    pill.innerHTML = diffs.length ? `<span class="d-add">+${totA}</span><span class="d-del">-${totD}</span>` : "";
-    pill.classList.toggle("has-diffs", diffs.length > 0);
+  const pillHtml = diffs.length ? `<span class="d-add">+${totA}</span><span class="d-del">-${totD}</span>` : "";
+  for (const p of pills) {
+    if (p) {
+      p.innerHTML = pillHtml;
+      p.classList.toggle("has-diffs", diffs.length > 0);
+    }
   }
   if (!list) return;
   list.innerHTML = "";
@@ -1981,6 +1986,13 @@ document.getElementById("btn-add-action").onclick = openManageActions;
 document.getElementById("rs-tab-files").onclick = () => switchRsTopTab("files");
 document.getElementById("rs-tab-diffs").onclick = () => switchRsTopTab("diffs");
 document.getElementById("tb-diffs").onclick = () => openDiffInSidebar();
+const rdp = document.getElementById("rs-diffs-pill");
+if (rdp) {
+  rdp.onclick = () => {
+    if (document.getElementById("rs-tab-diffs")?.classList.contains("active")) switchRsTopTab("files");
+    else { switchRsTopTab("diffs"); renderDiffsPane(getDemoDiffs(curProj(), false)); }
+  };
+}
 document.getElementById("rt-acts").onclick = () => { rsTab = "acts"; renderRightBottom(); };
 document.getElementById("rt-mem").onclick = () => { rsTab = "mem"; renderRightBottom(); };
 document.getElementById("btn-sb-l").onclick = () => document.getElementById("sb-l").classList.toggle("hidden");
