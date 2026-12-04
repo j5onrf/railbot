@@ -89,6 +89,8 @@ cd ~/.config/railbot
 ./setup.sh
 ```
 
+**Providers (`.env` & UI):** Add one or more `*_API_KEY` entries in `~/.config/railbot/.env` (copy a `CUSTOM1`..`CUSTOM9` block for extra OpenAI-compatible endpoints). Enable or disable keys anytime in **Settings → Providers**, and pick which provider each project uses in **Settings → Projects** (or turn all cloud keys off for local `llama-server` on `:8080`).
+
 Launch options:
 - <img src="assets/icons/launch-app.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh` opens the desktop app window
 - <img src="assets/icons/launch-web.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh web` opens in your default browser
