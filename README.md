@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.7.5.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.7.6.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -61,9 +61,10 @@ Built in Rust with a single embedded `ui.html` (`~249 KB`, zero bundler, zero ex
 - <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** Overlaid composer with collapsible `⋯` controls, 60fps `requestAnimationFrame` token streaming with a dedicated `Stream Response` toggle (`On`/`Off`), zero-JS thread virtualization (`content-visibility: auto`), `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing, collapsible read-only lookup groups, soft `Edge Fade` overlays, and `Auto-Hide Scrollbars`.
 - <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
 - <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
-- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust (`Ask`), Auto-accept edits (`Edits`), Allow All workspace (`Auto`), and Allow All global (`All`); `.env` remains blocked unconditionally, and `read_file` rejects binary or oversized (> 2 MB) files.
+- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust (`Ask`), Auto-accept edits (`Edits`), Allow All workspace (`Auto`), and Allow All global (`All`), or grant scoped **Extra Folders…** access (`extra_roots`); `.env` remains blocked unconditionally, and `read_file` rejects binary or oversized (> 2 MB) files.
 - <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Themes & AI Studio Typography:** Built-in `Eldritch` default plus custom JSON themes (`Hydro`, `T3 Dark`, `Claude`, `DarkBot`), Noctalia palette sync, per-theme flat chat styling (`chat_bubble: false`), pure-white icon overrides (`icon_color`), and typography tuned to `Inter 14px` (AI Studio optical features), `Geist`, or `JetBrains Mono`.
 - <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bot Packs & Mark Styles:** Install custom robot avatars, pixel bots, or AI model logos from any URL (e.g. [j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots)), with finishes ranging from `Vector` and `Plush` to text-only `Rail` (arrow) and thin `Bot` outline marks.
+- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Multi-Key Providers & Resilience:** Toggle multiple cloud provider slots independently (or `Disable All`), route projects to dedicated slots, abort connect/retry waits in `<30ms`, and stream `↳ <model>` fallback transitions with attempted-model error summaries.
 - <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
 
 ---

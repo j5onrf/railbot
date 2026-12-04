@@ -24,9 +24,9 @@
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
 #   ├── profiles/chat.md                 - Adaptive Conversation
-#   ├── profiles/flint.md                - Recursive Flint 40B-A2.5B Autonomous Systems Architect
+#   ├── profiles/flint11.md              - Recursive Flint v1.1 40B-A2.5B Autonomous Systems Architect
 #   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
-#   ├── profiles/gem4.md                 - Google Gemini 4 Hydrogen High-Speed Systems & Coding Engineer
+#   ├── profiles/gem4.md                 - Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering
 #   ├── profiles/groot/groot.md          - Groot-19B-A3B Autonomous Systems Engineer
 #   ├── profiles/groot/groot2.md         - Groot-19B-A3B Autonomous Systems Engineer
 #   ├── profiles/inkling2.md             - Inkling-2-Mini 26B-A3.4B Autonomous Systems Agent
@@ -63,11 +63,12 @@
 #   ├── src/tools.rs                     - fn: is_env_tool_blocked, is_read_only_tool, get_tools_schema
 #   ├── src/ui.html                      - --bg: #0c0c0e;
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
+#   ├── themes/abyss.json                - "name": "Abyss",
 #   ├── themes/claude.json               - "name": "Claude",
 #   ├── themes/darkbot.json              - "name": "DarkBot",
 #   ├── themes/darkcelest.json           - "name": "Dark Celest",
 #   ├── themes/hydro.json                - "name": "Hydro",
-#   └── themes/abyss.json               - "name": "Abyss",
+#   └── themes/noctalia.json             - "name": "Noctalia",
 # --------------------------------------------------
 
 ## Rust API Skeleton:
@@ -87,11 +88,11 @@
 
 ### `src/main.rs`
 ```rust
-  L084: impl Default for RailConfig {
-    L085: fn default() -> Self;
+  L086: impl Default for RailConfig {
+    L087: fn default() -> Self;
   }
-  L5598: async fn main() -> Result<()>;
-  L5619: mod tests;
+  L5747: async fn main() -> Result<()>;
+  L5768: mod tests;
 ```
 
 ### `src/adapter.rs`
@@ -105,27 +106,27 @@
 
 ### `src/client.rs`
 ```rust
-  L019: pub struct UsageStats { pub prompt_tokens: usize, pub completion_tokens: usize, pub reasoning_tokens: usize, ... (7 fields) }
-  L030: pub struct ChatMessage { pub role: String, pub content: Value, pub reasoning_content: Option<String>, ... (5 fields) }
-  L042: impl ChatMessage {
-    L043: pub fn system(content: impl Into<String>) -> Self;
-    L053: pub fn user(content: impl Into<String>) -> Self;
-    L063: pub fn assistant(content: impl Into<String>) -> Self;
-    L073: pub fn assistant_with_reasoning(content: impl Into<String>, reasoning: Option<String>) -> Self;
-    L083: pub fn tool_response(tool_call_id: String, content: String) -> Self;
-    L093: pub fn content_as_str(&self) -> &str;
+  L019: pub struct UsageStats { pub prompt_tokens: usize, pub completion_tokens: usize, pub reasoning_tokens: usize, ... (8 fields) }
+  L031: pub struct ChatMessage { pub role: String, pub content: Value, pub reasoning_content: Option<String>, ... (5 fields) }
+  L043: impl ChatMessage {
+    L044: pub fn system(content: impl Into<String>) -> Self;
+    L054: pub fn user(content: impl Into<String>) -> Self;
+    L064: pub fn assistant(content: impl Into<String>) -> Self;
+    L074: pub fn assistant_with_reasoning(content: impl Into<String>, reasoning: Option<String>) -> Self;
+    L084: pub fn tool_response(tool_call_id: String, content: String) -> Self;
+    L094: pub fn content_as_str(&self) -> &str;
   }
-  L206: pub struct LlmClient
-  L214: pub fn is_local_endpoint(url: &str) -> bool;
-  L227: pub fn format_endpoint(base_url: &str) -> String;
-  L660: impl LlmClient {
-    L661: pub fn set_reasoning(&self, setting: Option<ReasoningSetting>);
-    L671: pub fn last_model(&self) -> String;
-    L675: pub fn new(config: ProviderConfig) -> Self;
-    L1194: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
-    L1249: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+  L207: pub struct LlmClient
+  L215: pub fn is_local_endpoint(url: &str) -> bool;
+  L228: pub fn format_endpoint(base_url: &str) -> String;
+  L661: impl LlmClient {
+    L662: pub fn set_reasoning(&self, setting: Option<ReasoningSetting>);
+    L672: pub fn last_model(&self) -> String;
+    L676: pub fn new(config: ProviderConfig) -> Self;
+    L1211: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+    L1270: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
   }
-  L1325: mod tests;
+  L1346: mod tests;
 ```
 
 ### `src/config.rs`
@@ -195,17 +196,18 @@
 
 ### `src/security.rs`
 ```rust
-  L161: pub struct SecurityBoundary { pub root: PathBuf, pub headless: bool }
-  L166: impl SecurityBoundary {
-    L167: pub fn new<P: AsRef<Path>>(workspace: P) -> Self;
-    L172: pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self;
-    L178: pub fn child<P: AsRef<Path>>(&self, workspace: P) -> Self;
-    L184: pub fn resolve_path(&self, target: &str) -> PathBuf;
-    L195: pub fn is_outside(&self, path: &Path) -> bool; // Walk up to closest existing ancestor to canonicalize.
-    L297: pub fn check_command(&self, cmd: &str) -> Option<&'static str>;
-    L379: pub fn authorize(&self, _violation: &str) -> bool;
+  L161: pub struct SecurityBoundary { pub root: PathBuf, pub extra_roots: Vec<PathBuf>, pub headless: bool }
+  L167: impl SecurityBoundary {
+    L168: pub fn new<P: AsRef<Path>>(workspace: P) -> Self;
+    L173: pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self;
+    L179: pub fn child<P: AsRef<Path>>(&self, workspace: P) -> Self;
+    L186: pub fn with_extra_roots(mut self, roots: Vec<PathBuf>) -> Self;
+    L198: pub fn resolve_path(&self, target: &str) -> PathBuf;
+    L209: pub fn is_outside(&self, path: &Path) -> bool; // Walk up to closest existing ancestor to canonicalize.
+    L311: pub fn check_command(&self, cmd: &str) -> Option<&'static str>;
+    L393: pub fn authorize(&self, _violation: &str) -> bool;
   }
-  L385: mod tests;
+  L399: mod tests;
 ```
 
 ### `src/skill.rs`
@@ -247,5 +249,5 @@
   L328: pub fn is_task_complete(text: &str) -> bool;
   L366: pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result<String, String>; // 3-Stage Resilient Replacer (Exact -> Indent-Delta Whitespace -> Fuzzy)
   L506: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
-  L1056: mod tests;
+  L1061: mod tests;
 ```
