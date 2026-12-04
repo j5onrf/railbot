@@ -2610,14 +2610,13 @@ fn count_workspace_files(dir: &Path, count: &mut usize) {
             if s.starts_with('.') || s == "target" || s == "node_modules" {
                 continue;
             }
-            let p = ent.path();
-            let Ok(meta) = fs::symlink_metadata(&p) else { continue };
-            if meta.file_type().is_symlink() {
+            let Ok(ft) = ent.file_type() else { continue };
+            if ft.is_symlink() {
                 continue;
             }
-            if meta.is_dir() {
-                count_workspace_files(&p, count);
-            } else if meta.is_file() {
+            if ft.is_dir() {
+                count_workspace_files(&ent.path(), count);
+            } else if ft.is_file() {
                 *count += 1;
             }
         }
@@ -2641,14 +2640,14 @@ fn list_workspace_files(dir: &Path, root: &Path, include_rs: bool, out: &mut Vec
             if (!keep_dot && s.starts_with('.')) || s == "target" || s == "node_modules" {
                 continue;
             }
-            let p = ent.path();
-            let Ok(meta) = fs::symlink_metadata(&p) else { continue };
-            if meta.file_type().is_symlink() {
+            let Ok(ft) = ent.file_type() else { continue };
+            if ft.is_symlink() {
                 continue;
             }
-            if meta.is_dir() {
-                list_workspace_files(&p, root, include_rs, out);
-            } else if meta.is_file() {
+            if ft.is_dir() {
+                list_workspace_files(&ent.path(), root, include_rs, out);
+            } else if ft.is_file() {
+                let p = ent.path();
                 if let Ok(rel) = p.strip_prefix(root) {
                     out.push(rel.to_string_lossy().into_owned());
                 }
@@ -3904,6 +3903,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             let mut prof_cache: HashMap<String, Option<Profile>> = HashMap::new();
             let mut proj_entries = Vec::new();
             let mut active_files = Vec::new();
+            let mut inbound_call_linked = false;
 
             for (name, p, is_external) in list_all_project_dirs(&root_c, &rail_cfg) {
                 let cfg = resolve_project_cfg(&profiles_dir, &p, &name);
@@ -3934,6 +3934,15 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     count_workspace_files(&p, &mut cnt);
                     cnt
                 };
+                if rail_cfg.bot_mode && !inbound_call_linked && name != sess_proj && name != "chat" {
+                    let hit = match rail_cfg.project_collabs.get(&name) {
+                        Some(cols) => cols.iter().any(|c| c == &sess_proj),
+                        None => raw_opt.as_deref().is_some_and(|r| parse_profile_collab_raw(r, &name).0.iter().any(|c| c == &sess_proj)),
+                    };
+                    if hit {
+                        inbound_call_linked = true;
+                    }
+                }
                 let peer_prov = match rail_cfg.project_providers.get(&name).map(String::as_str) {
                     Some("DEFAULT") => String::new(),
                     Some(s) if !s.is_empty() => s.to_string(),
@@ -4005,7 +4014,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     "reasoning": r_str,
                     "profile_reasoning": pr_str,
                     "collaborators": collaborators,
-                    "inbound_call_linked": rail_cfg.bot_mode && is_inbound_call_linked(&root_c, &rail_cfg, &sess_proj),
+                    "inbound_call_linked": inbound_call_linked,
                     "active_skills": active_skills,
                     "history": ui_history,
                     "last_stats": last_stats
