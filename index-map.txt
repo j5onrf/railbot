@@ -17,35 +17,32 @@
 #   ├── docs/assets/banner.jpg
 #   ├── docs/index.html                  - RailBot — Local-First Desktop &amp; Web AI Harness
 #   ├── launch.sh                        - #!/usr/bin/env bash
-#   ├── plugins/mcp/Readme.md            - # Model Context Protocol (MCP) Integration: `plugins/mcp/`
+#   ├── plugins/mcp/Readme.md            - # MCP plugins (`plugins/mcp/`)
+#   ├── plugins/mcp/browser/Cargo.toml   - name = "browser-mcp"
+#   ├── plugins/mcp/browser/src/main.rs  - CLI Entrypoint & Runtime Loop
 #   ├── plugins/mcp/photocraft/Readme.md - Headless and live-bridge image editing engine for `railbot` via the Model Contex
 #   ├── plugins/mcp/photocraft/mcp-bridge.sh - #!/usr/bin/env bash
 #   ├── plugins/mcp/servers.json         - "servers": {
+#   ├── plugins/mcp/web/Cargo.toml       - name = "web-mcp"
+#   ├── plugins/mcp/web/src/main.rs      - CLI Entrypoint & Runtime Loop
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
 #   ├── profiles/chat.md                 - Adaptive Conversation
 #   ├── profiles/flint11.md              - Recursive Flint v1.1 40B-A2.5B Autonomous Systems Architect
 #   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
 #   ├── profiles/gem4.md                 - Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering
-#   ├── profiles/groot/groot.md          - Groot-19B-A3B Autonomous Systems Engineer
-#   ├── profiles/groot/groot2.md         - Groot-19B-A3B Autonomous Systems Engineer
 #   ├── profiles/inkling2.md             - Inkling-2-Mini 26B-A3.4B Autonomous Systems Agent
 #   ├── profiles/lfm3.md                 - Liquid-lora AI LFM3-1.7B Ultra-Fast Edge Systems Engineer
 #   ├── profiles/lingtiny.md             - Ling-3.0-tiny Autonomous Systems Engineer
 #   ├── profiles/nemo.md                 - NVIDIA Nemotron Ultra & Lightning Autonomous Systems Architect
 #   ├── profiles/purebash.md             - Pure Bash LFM Minimalist Shell Agent
-#   ├── profiles/qwen38.md               - Qwen3.8-35B-Distill (Local)
-#   ├── profiles/sage.md                 - InternScience Sage-A1.5 35B Autonomous Systems Architect & Verification Agent
-#   ├── profiles/surogate37.md           - Surogate 3.7 35B-A3B Autonomous Systems Agent
+#   ├── profiles/qwen4.md                - Qwen4 35B-A3B Autonomous Systems Engineer
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
 #   ├── projects/chat/.gitkeep
 #   ├── projects/flint/.gitkeep
 #   ├── projects/gem35/.gitkeep
-#   ├── projects/groot/.gitkeep
 #   ├── projects/inkling2/.gitkeep
 #   ├── projects/nemo/.gitkeep
-#   ├── projects/sage/.gitkeep
-#   ├── projects/surogate37/.gitkeep
 #   ├── projects/tokenlab/.gitkeep
 #   ├── railbot.desktop                  - [Desktop Entry]
 #   ├── setup.sh                         - #!/usr/bin/env bash
@@ -73,6 +70,21 @@
 
 ## Rust API Skeleton:
 
+### `plugins/mcp/browser/src/main.rs`
+```rust
+  L197: impl Drop for BrowserSession {
+    L198: fn drop(&mut self);
+  }
+  L544: async fn main();
+  L600: mod tests;
+```
+
+### `plugins/mcp/web/src/main.rs`
+```rust
+  L301: async fn main();
+  L389: mod tests;
+```
+
 ### `src/lib.rs`
 ```rust
   L001: pub mod adapter;
@@ -88,11 +100,12 @@
 
 ### `src/main.rs`
 ```rust
-  L086: impl Default for RailConfig {
-    L087: fn default() -> Self;
+  L088: impl Default for RailConfig {
+    L089: fn default() -> Self;
   }
-  L5747: async fn main() -> Result<()>;
-  L5768: mod tests;
+  L6273: async fn main() -> Result<()>;
+  L6294: mod tests;
+  L7441: mod voice_tests;
 ```
 
 ### `src/adapter.rs`
@@ -124,9 +137,9 @@
     L672: pub fn last_model(&self) -> String;
     L676: pub fn new(config: ProviderConfig) -> Self;
     L1211: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
-    L1270: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+    L1294: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
   }
-  L1346: mod tests;
+  L1406: mod tests;
 ```
 
 ### `src/config.rs`
