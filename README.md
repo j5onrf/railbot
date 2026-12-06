@@ -20,15 +20,9 @@
   </a>
 </p>
 
-<div align="center">
-
-### [Launch Interactive Web Demo &rarr;](https://j5onrf.github.io/railbot/)
-
-</div>
-
 ---
 
-## Cloud Rescue
+## Rescue on Stall
 
 When an agent stalls after two rounds of repeated errors or duplicate calls:
 
