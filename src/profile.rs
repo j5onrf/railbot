@@ -332,7 +332,7 @@ impl Profile {
                                 if sub_path.extension().and_then(|e| e.to_str()) == Some("md") {
                                     if let Some(stem) = sub_path.file_stem().and_then(|s| s.to_str()) {
                                         let id = format!("{}/{}", dir_name, stem);
-                                        if stem != "chat" && seen.insert(id.clone()) {
+                                        if seen.insert(id.clone()) {
                                             list.push(id);
                                         }
                                     }
@@ -341,7 +341,7 @@ impl Profile {
                         }
                     } else if path.extension().and_then(|e| e.to_str()) == Some("md") {
                         if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-                            if stem != "chat" && seen.insert(stem.to_string()) {
+                            if seen.insert(stem.to_string()) {
                                 list.push(stem.to_string());
                             }
                         }
