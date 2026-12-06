@@ -86,6 +86,14 @@ pub struct Profile {
     pub ctx: Option<usize>,
 }
 
+fn parse_list(val: &str) -> Vec<String> {
+    val.trim_matches('[').trim_matches(']').trim().split(',')
+        .map(|i| i.trim().trim_matches('"').trim_matches('\'').trim())
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect()
+}
+
 impl Profile {
     pub fn parse(raw_content: &str) -> Self {
         let mut reasoning_budget = None;
@@ -144,15 +152,7 @@ impl Profile {
                         "delegate" | "subagent" | "subagents" => {
                             delegate = val.eq_ignore_ascii_case("true");
                         }
-                        "mcp" => {
-                            let clean = val.trim_matches('[').trim_matches(']').trim();
-                            for item in clean.split(',') {
-                                let s = item.trim().trim_matches('"').trim_matches('\'').trim();
-                                if !s.is_empty() {
-                                    mcp_servers.push(s.to_string());
-                                }
-                            }
-                        }
+                        "mcp" => mcp_servers.extend(parse_list(val)),
                         "ctx" | "context_size" => {
                             let s = val.trim_matches(['"', '\'']).trim();
                             let n = s.parse::<usize>().ok()
@@ -162,15 +162,7 @@ impl Profile {
                                 ctx = Some(x);
                             }
                         }
-                        "mcp_tools" => {
-                            let clean = val.trim_matches('[').trim_matches(']').trim();
-                            for item in clean.split(',') {
-                                let s = item.trim().trim_matches('"').trim_matches('\'').trim();
-                                if !s.is_empty() {
-                                    mcp_tools.push(s.to_string());
-                                }
-                            }
-                        }
+                        "mcp_tools" => mcp_tools.extend(parse_list(val)),
                         _ => {}
                     }
                 }
@@ -243,6 +235,9 @@ impl Profile {
     }
 
     pub fn load(profile_name: &str) -> Option<Self> {
+        if profile_name.starts_with('/') || profile_name.split('/').any(|c| c == "..") {
+            return None;
+        }
         let norm_target = profile_name.replace(['-', '_'], "").to_lowercase();
         let target_stem = profile_name.split('/').next_back().unwrap_or(profile_name);
         let target_stem_norm = target_stem.replace(['-', '_'], "").to_lowercase();
@@ -500,4 +495,16 @@ mod tests {
         assert_eq!(Profile::parse("---\nctx: 1m\n---\nhi").ctx, Some(1048576));
     }
 
+}
+
+#[cfg(test)]
+mod list_parse_tests {
+    use super::*;
+
+    #[test]
+    fn mcp_and_mcp_tools_lists_parse() {
+        let p = Profile::parse("---\nmcp: [\"a\", 'b']\nmcp_tools: x, y\nmcp: c\n---\nhi");
+        assert_eq!(p.mcp_servers, ["a", "b", "c"]);
+        assert_eq!(p.mcp_tools, ["x", "y"]);
+    }
 }
