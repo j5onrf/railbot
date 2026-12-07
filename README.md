@@ -34,14 +34,14 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ## Footprint & Benchmarks
 
-Built in Rust with a single embedded `ui.html` (`~271 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
+Built in Rust with a single embedded `ui.html` (`~282 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
 
 | Metric | Measured Result |
 | :--- | :--- |
-| **Idle Memory (`VmRSS` / `RssAnon`)** | **`7.94 MiB`** total RSS (`0.66 MiB` private heap, `5` threads) |
-| **UI Serve (`GET /`, `271 KB`)** | **`0.27–0.40 ms`** (`0.29 ms` avg over loopback, `0` external network requests) |
-| **Workspace State (`GET /api/state`)** | **`1.24 ms`** avg across `12` projects × `100` files (`30`-run avg) |
-| **Release Binary Size** | **`~7.3 MiB`** self-contained executable |
+| **Idle Memory (`VmRSS` / `RssAnon`)** | **`6.71 MiB`** total RSS (`0.66 MiB` private heap, `5` threads) |
+| **UI Serve (`GET /`, `282 KB`)** | **`0.26–0.37 ms`** (`0.27 ms` avg over loopback, `0` external network requests) |
+| **Workspace State (`GET /api/state`)** | **`0.98 ms`** avg across `12` projects × `100` files (`30`-run avg) |
+| **Release Binary Size** | **`~7.4 MiB`** self-contained executable |
 
 *Measured locally on Linux x86_64 against `target/release/railbot` in an isolated workspace.*
 
