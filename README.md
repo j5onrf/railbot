@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.8.5.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.8.9.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -56,7 +56,7 @@ Built in Rust with a single embedded `ui.html` (`~271 KB`, zero bundler, zero ex
 - <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`):** Query another workspace read-only with `/call <project>` for a second opinion or code review.
 - <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
 - <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust (`Ask`), Auto-accept edits (`Edits`), Allow All workspace (`Auto`), and Allow All global (`All`), or grant scoped **Extra Folders…** access (`extra_roots`); `.env` remains blocked unconditionally, and `read_file` rejects binary or oversized (> 2 MB) files.
-- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" /> **Themes & AI Studio Typography:** Built-in `Eldritch` default, curated presets (`Claude`, `Claude Light`, `Gemini`, `ChatGPT`, `Perplexity`, `Aistudio`, `T3dark`), live `+ Noctalia` catalog (`Dark`/`Light`), and typography tuned to `Inter 14px` (AI Studio optical features), `Geist`, or `JetBrains Mono`.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" /> **Themes & Per-Theme Typography:** Built-in `Eldritch` default, curated presets (`Claude`, `Claude Light`, `Gemini`, `ChatGPT`, `Perplexity`, `Aistudio`, `T3dark`), and live `+ Noctalia` palettes (`Dark`/`Light`). Each theme pairs optical tracking/line-height with native OS-installed brand fonts (zero web fonts or CDN latency) and falls back cleanly to `Geist`, `Inter`, or `JetBrains Mono`.
 - <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bot Packs & Mark Styles:** Install custom robot avatars, pixel bots, or AI model logos from any URL (e.g. [j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots)), with finishes ranging from `Vector` and `Plush` to text-only `Rail` (arrow) and thin `Bot` outline marks.
 - <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Multi-Key Providers & Resilience:** Toggle multiple cloud provider slots independently (or `Disable All`), route projects to dedicated slots, abort connect/retry waits in `<30ms`, and stream `↳ <model>` fallback transitions with attempted-model error summaries.
 - <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Raw File Previews & Pure-Rust MCP (`plugins/mcp/`):** Open workspace `.html`/`.svg` files directly in a browser tab via `/raw/<file>` (`↗` / `↗ Browser`) or run `● Headless Check` with `browser-mcp` (`~1.2 MiB` raw CDP) alongside SSRF-hardened `web-mcp` (`~3.7 MiB`).
@@ -91,6 +91,24 @@ Launch options:
 - <img src="assets/icons/launch-app.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh` opens the desktop app window
 - <img src="assets/icons/launch-web.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh web` opens in your default browser
 - <img src="assets/icons/launch-path.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh <path>` opens a specific workspace folder directly
+
+<details>
+<summary><strong>Optional: Local Fonts for Per-Theme Matching</strong></summary>
+
+RailBot never fetches external web fonts. If a theme's typeface is installed locally (e.g. `~/.local/share/fonts/`), it activates automatically; otherwise it falls back to your RailBot Interface Font (`Geist`, `Inter`, or `JetBrains Mono`).
+
+| Theme | Font Stack | Free Open-Source Download |
+| :--- | :--- | :--- |
+| **Gemini** | `Google Sans Flex`, `Google Sans` | [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) (SIL OFL) |
+| **Perplexity** | `pplxSans`, `Figtree`, `FK Grotesk` | [Figtree](https://fonts.google.com/specimen/Figtree) (SIL OFL) |
+| **Aistudio** | `Inter Variable`, `Inter` | [Inter](https://rsms.me/inter/) (SIL OFL) |
+| **T3dark** | `Geist` | [Geist](https://vercel.com/font) (SIL OFL) |
+| **ChatGPT** | `Söhne`, `OpenAI Sans`, `DM Sans` | [DM Sans](https://fonts.google.com/specimen/DM+Sans) (SIL OFL twin) |
+| **Claude / Light** | `Anthropic Sans`, `Styrene B`, `Plus Jakarta Sans` | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (SIL OFL twin) |
+
+Run `fc-cache -fv` after placing `.ttf`/`.otf` files in `~/.local/share/fonts/`.
+
+</details>
 
 ---
 
