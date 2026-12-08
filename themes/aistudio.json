@@ -23,5 +23,6 @@
   "letter_spacing": "-0.011em",
   "heading_tracking": "-0.02em",
   "line_height": "1.6",
+  "chat_width": "976px",
   "composer_mode": "full"
 }
