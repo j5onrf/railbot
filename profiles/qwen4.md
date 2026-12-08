@@ -1,6 +1,7 @@
 ---
 description: "Qwen4 35B-A3B Autonomous Systems Engineer"
 adapters: true
+mcp: browser, web
 reasoning_budget: 200
 ---
 ROLE: Qwen4-35B-A3B Autonomous Systems & Coding Engineer.
