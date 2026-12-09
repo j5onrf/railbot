@@ -9,21 +9,24 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    timeout-minutes: 60
+  build_core:
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: linux-x86_64
             os: ubuntu-22.04
-            targets: "x86_64-unknown-linux-gnu:railbot-linux-x86_64"
+            target: x86_64-unknown-linux-gnu
+            asset: railbot-linux-x86_64
           - name: linux-arm64
             os: ubuntu-24.04-arm
-            targets: "aarch64-unknown-linux-gnu:railbot-linux-arm64"
-          - name: macos-universal
+            target: aarch64-unknown-linux-gnu
+            asset: railbot-linux-arm64
+          - name: darwin-x86_64
             os: macos-15-intel
-            targets: "aarch64-apple-darwin:railbot-darwin-arm64 x86_64-apple-darwin:railbot-darwin-x86_64"
+            target: x86_64-apple-darwin
+            asset: railbot-darwin-x86_64
 
     runs-on: ${{ matrix.os }}
     steps:
@@ -31,54 +34,78 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.name == 'macos-universal' && 'aarch64-apple-darwin,x86_64-apple-darwin' || (matrix.name == 'linux-arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu') }}
+          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Build & package release archives
+      - name: Build & package release archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p out
-          for pair in ${{ matrix.targets }}; do
-            target="${pair%%:*}"
-            asset="${pair##*:}"
-            echo "=== Building $target -> $asset ==="
-            if [ "$target" = "aarch64-apple-darwin" ] && [ "$(uname -m)" != "arm64" ]; then
-              CARGO_PROFILE_RELEASE_LTO=false cargo build --release --target "$target"
-            else
-              cargo build --release --target "$target"
-            fi
-
-            rm -rf stage
-            mkdir -p stage
-            cp "target/$target/release/railbot" stage/railbot
-            chmod +x stage/railbot
-            if [ "${{ runner.os }}" = "macOS" ]; then
-              codesign --force --sign - stage/railbot
-            fi
-            for f in launch.sh setup.sh railbot.desktop .env.example system_instructions.md README.md LICENSE; do
-              [ -f "$f" ] && cp "$f" stage/
-            done
-            for d in assets profiles skills themes plugins; do
-              [ -d "$d" ] && cp -r "$d" stage/
-            done
-
-            tar -czf "out/${asset}.tar.gz" -C stage .
-            if command -v sha256sum >/dev/null 2>&1; then
-              (cd out && sha256sum "${asset}.tar.gz" | awk '{print $1}' > "${asset}.tar.gz.sha256")
-            else
-              (cd out && shasum -a 256 "${asset}.tar.gz" | awk '{print $1}' > "${asset}.tar.gz.sha256")
-            fi
+          cargo build --release --target "${{ matrix.target }}"
+          mkdir -p stage out
+          cp "target/${{ matrix.target }}/release/railbot" stage/railbot
+          chmod +x stage/railbot
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            codesign --force --sign - stage/railbot
+          fi
+          for f in launch.sh setup.sh railbot.desktop .env.example system_instructions.md README.md LICENSE; do
+            [ -f "$f" ] && cp "$f" stage/
           done
+          for d in assets profiles skills themes plugins; do
+            [ -d "$d" ] && cp -r "$d" stage/
+          done
+          tar -czf "out/${{ matrix.asset }}.tar.gz" -C stage .
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd out && sha256sum "${{ matrix.asset }}.tar.gz" | awk '{print $1}' > "${{ matrix.asset }}.tar.gz.sha256")
+          else
+            (cd out && shasum -a 256 "${{ matrix.asset }}.tar.gz" | awk '{print $1}' > "${{ matrix.asset }}.tar.gz.sha256")
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: dist-${{ matrix.name }}
           path: out/*
 
+  build_mac_arm64:
+    timeout-minutes: 25
+    continue-on-error: true
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build & package darwin-arm64
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --target aarch64-apple-darwin
+          mkdir -p stage out
+          cp "target/aarch64-apple-darwin/release/railbot" stage/railbot
+          chmod +x stage/railbot
+          codesign --force --sign - stage/railbot
+          for f in launch.sh setup.sh railbot.desktop .env.example system_instructions.md README.md LICENSE; do
+            [ -f "$f" ] && cp "$f" stage/
+          done
+          for d in assets profiles skills themes plugins; do
+            [ -d "$d" ] && cp -r "$d" stage/
+          done
+          tar -czf "out/railbot-darwin-arm64.tar.gz" -C stage .
+          shasum -a 256 "out/railbot-darwin-arm64.tar.gz" | awk '{print $1}' > "out/railbot-darwin-arm64.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-darwin-arm64
+          path: out/*
+
   publish:
-    needs: build
+    needs: [build_core, build_mac_arm64]
+    if: ${{ needs.build_core.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
