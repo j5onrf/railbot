@@ -47,10 +47,17 @@ else
     OS="$(uname -s)"
     ARCH="$(uname -m)"
     GOT_PREBUILT=0
-    if [ "$OS" = "Linux" ] && [ "$ARCH" = "x86_64" ]; then
+    ASSET_NAME=""
+    case "$OS:$ARCH" in
+        Linux:x86_64) ASSET_NAME="railbot-linux-x86_64.tar.gz" ;;
+        Linux:aarch64|Linux:arm64) ASSET_NAME="railbot-linux-arm64.tar.gz" ;;
+        Darwin:arm64|Darwin:aarch64) ASSET_NAME="railbot-darwin-arm64.tar.gz" ;;
+        Darwin:x86_64) ASSET_NAME="railbot-darwin-x86_64.tar.gz" ;;
+    esac
+    if [ -n "$ASSET_NAME" ]; then
         TMP_DIR="$(mktemp -d)"
-        if curl -fsSL "$REPO_URL/releases/latest/download/railbot-linux-x86_64.tar.gz" -o "$TMP_DIR/railbot.tar.gz" 2>/dev/null; then
-            echo "Installing prebuilt RailBot (Linux x86_64)..."
+        if curl -fsSL "$REPO_URL/releases/latest/download/$ASSET_NAME" -o "$TMP_DIR/railbot.tar.gz" 2>/dev/null; then
+            echo "Installing prebuilt RailBot ($ASSET_NAME)..."
             tar -xzf "$TMP_DIR/railbot.tar.gz" -C "$TMP_DIR"
             sync_runtime_tree "$TMP_DIR"
             GOT_PREBUILT=1

@@ -26,6 +26,805 @@ use railbot::tools;
 
 const UI_HTML: &str = include_str!("ui.html");
 
+static ACTIVE_RUN_COUNT: AtomicUsize = AtomicUsize::new(0);
+
+struct ActiveRunGuard;
+
+impl ActiveRunGuard {
+    fn enter() -> Self {
+        ACTIVE_RUN_COUNT.fetch_add(1, Ordering::SeqCst);
+        Self
+    }
+}
+
+impl Drop for ActiveRunGuard {
+    fn drop(&mut self) {
+        ACTIVE_RUN_COUNT.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+mod self_updater {
+    use super::*;
+    use std::io::Read as _;
+    use std::process::{Command, Stdio};
+    use std::sync::OnceLock;
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    #[cfg(unix)]
+    use std::os::unix::fs::PermissionsExt;
+    #[cfg(unix)]
+    use std::os::unix::process::CommandExt;
+
+    const GITHUB_REPO: &str = "j5onrf/railbot";
+
+    #[derive(Clone, Serialize)]
+    pub struct UpdateStatus {
+        pub phase: String,
+        pub detail: String,
+        pub error: Option<String>,
+        pub target_version: Option<String>,
+        pub restarting: bool,
+    }
+
+    impl Default for UpdateStatus {
+        fn default() -> Self {
+            Self {
+                phase: "idle".into(),
+                detail: String::new(),
+                error: None,
+                target_version: None,
+                restarting: false,
+            }
+        }
+    }
+
+    struct UpdateManager {
+        status: Mutex<UpdateStatus>,
+        applying: AtomicBool,
+        cache: Mutex<Option<(Instant, Value)>>,
+    }
+
+    static MANAGER: OnceLock<UpdateManager> = OnceLock::new();
+
+    fn mgr() -> &'static UpdateManager {
+        MANAGER.get_or_init(|| UpdateManager {
+            status: Mutex::new(UpdateStatus::default()),
+            applying: AtomicBool::new(false),
+            cache: Mutex::new(None),
+        })
+    }
+
+    async fn set_status(phase: &str, detail: impl Into<String>, error: Option<String>, target_version: Option<String>, restarting: bool) {
+        let mut s = mgr().status.lock().await;
+        s.phase = phase.into();
+        s.detail = detail.into();
+        s.error = error;
+        if target_version.is_some() {
+            s.target_version = target_version;
+        }
+        s.restarting = restarting;
+    }
+
+    pub async fn get_status() -> UpdateStatus {
+        mgr().status.lock().await.clone()
+    }
+
+    pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
+        let cleaned = raw.trim().trim_start_matches(['v', 'V']);
+        let core = cleaned.split(['-', '+']).next()?.trim();
+        let mut it = core.split('.');
+        let maj = it.next()?.parse::<u64>().ok()?;
+        let min = it.next()?.parse::<u64>().ok()?;
+        let pat = it.next().unwrap_or("0").parse::<u64>().ok()?;
+        Some((maj, min, pat))
+    }
+
+    pub fn is_newer_version(candidate: &str, current: &str) -> bool {
+        match (parse_semver(candidate), parse_semver(current)) {
+            (Some(c), Some(cur)) => c > cur,
+            _ => false,
+        }
+    }
+
+    pub fn release_asset_name_for(os: &str, arch: &str) -> Option<&'static str> {
+        match (os, arch) {
+            ("linux", "x86_64") => Some("railbot-linux-x86_64.tar.gz"),
+            ("linux", "aarch64") => Some("railbot-linux-arm64.tar.gz"),
+            ("macos", "aarch64") => Some("railbot-darwin-arm64.tar.gz"),
+            ("macos", "x86_64") => Some("railbot-darwin-x86_64.tar.gz"),
+            _ => None,
+        }
+    }
+
+    pub fn sha256_hex(data: &[u8]) -> String {
+        const K: [u32; 64] = [
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+        ];
+        let mut h: [u32; 8] = [
+            0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+            0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+        ];
+        let bit_len = (data.len() as u64).wrapping_mul(8);
+        let mut msg = data.to_vec();
+        msg.push(0x80);
+        while (msg.len() % 64) != 56 {
+            msg.push(0);
+        }
+        msg.extend_from_slice(&bit_len.to_be_bytes());
+        for chunk in msg.chunks_exact(64) {
+            let mut w = [0u32; 64];
+            for i in 0..16 {
+                w[i] = u32::from_be_bytes([chunk[i * 4], chunk[i * 4 + 1], chunk[i * 4 + 2], chunk[i * 4 + 3]]);
+            }
+            for i in 16..64 {
+                let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+                let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+                w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+            }
+            let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
+            for i in 0..64 {
+                let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+                let ch = (e & f) ^ ((!e) & g);
+                let temp1 = hh.wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+                let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+                let maj = (a & b) ^ (a & c) ^ (b & c);
+                let temp2 = s0.wrapping_add(maj);
+                hh = g;
+                g = f;
+                f = e;
+                e = d.wrapping_add(temp1);
+                d = c;
+                c = b;
+                b = a;
+                a = temp1.wrapping_add(temp2);
+            }
+            h[0] = h[0].wrapping_add(a);
+            h[1] = h[1].wrapping_add(b);
+            h[2] = h[2].wrapping_add(c);
+            h[3] = h[3].wrapping_add(d);
+            h[4] = h[4].wrapping_add(e);
+            h[5] = h[5].wrapping_add(f);
+            h[6] = h[6].wrapping_add(g);
+            h[7] = h[7].wrapping_add(hh);
+        }
+        let mut out = String::with_capacity(64);
+        for word in h {
+            use std::fmt::Write as _;
+            let _ = write!(&mut out, "{word:08x}");
+        }
+        out
+    }
+
+    fn current_exe_canonical() -> Result<PathBuf, String> {
+        let p = std::env::current_exe().map_err(|e| format!("current_exe failed: {e}"))?;
+        Ok(fs::canonicalize(&p).unwrap_or(p))
+    }
+
+    fn is_package_managed(exe: &Path) -> bool {
+        let s = exe.to_string_lossy();
+        s.starts_with("/usr/bin/")
+            || s.starts_with("/usr/lib/")
+            || s.starts_with("/opt/homebrew/")
+            || s.starts_with("/usr/local/Cellar/")
+    }
+
+    fn detect_repo_root(app_root: &Path, exe: &Path) -> Option<PathBuf> {
+        if let Some(p1) = exe.parent() {
+            if let Some(p2) = p1.parent() {
+                if let Some(p3) = p2.parent() {
+                    if (p1.file_name().is_some_and(|n| n == "release" || n == "debug"))
+                        && p2.file_name().is_some_and(|n| n == "target")
+                        && p3.join("Cargo.toml").is_file()
+                    {
+                        return Some(p3.to_path_buf());
+                    }
+                }
+            }
+        }
+        if app_root.join("Cargo.toml").is_file() {
+            Some(app_root.to_path_buf())
+        } else {
+            None
+        }
+    }
+
+    fn tool_exists(name: &str) -> bool {
+        Command::new(name)
+            .arg("--version")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    }
+
+    async fn run_cmd(prog: &str, args: &[&str], cwd: Option<&Path>, git_non_interactive: bool) -> Result<String, String> {
+        let mut cmd = tokio::process::Command::new(prog);
+        cmd.args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        if let Some(d) = cwd {
+            cmd.current_dir(d);
+        }
+        if git_non_interactive {
+            cmd.env("GIT_TERMINAL_PROMPT", "0");
+        }
+        let out = tokio::time::timeout(Duration::from_secs(300), cmd.output())
+            .await
+            .map_err(|_| format!("{prog} timed out"))?
+            .map_err(|e| format!("Failed to run {prog}: {e}"))?;
+        if out.status.success() {
+            Ok(String::from_utf8_lossy(&out.stdout).to_string())
+        } else {
+            let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+            let stdout_err = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            Err(if err.is_empty() { stdout_err } else { err })
+        }
+    }
+
+    #[derive(Clone)]
+    struct ReleaseInfo {
+        tag: String,
+        version: String,
+        notes: String,
+        asset_url: Option<String>,
+        sha_url: Option<String>,
+        asset_name: Option<String>,
+    }
+
+    async fn fetch_latest_release(http: &reqwest::Client) -> Result<Option<ReleaseInfo>, String> {
+        let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
+        let resp = http
+            .get(&url)
+            .header("Accept", "application/vnd.github+json")
+            .send()
+            .await
+            .map_err(|e| format!("GitHub check failed: {e}"))?;
+        if resp.status() == reqwest::StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+        if !resp.status().is_success() {
+            return Err(format!("GitHub API HTTP {}", resp.status().as_u16()));
+        }
+        let j: Value = resp.json().await.map_err(|e| format!("Invalid release JSON: {e}"))?;
+        let tag = j.get("tag_name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        if tag.is_empty() {
+            return Ok(None);
+        }
+        let version = tag.trim_start_matches(['v', 'V']).to_string();
+        let notes = j.get("body").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        let wanted = release_asset_name_for(std::env::consts::OS, std::env::consts::ARCH);
+        let mut asset_url = None;
+        let mut sha_url = None;
+        let mut asset_name = None;
+        if let (Some(w), Some(assets)) = (wanted, j.get("assets").and_then(|v| v.as_array())) {
+            let sha_wanted = format!("{w}.sha256");
+            for a in assets {
+                let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                let dl = a.get("browser_download_url").and_then(|v| v.as_str()).unwrap_or("");
+                if name == w && !dl.is_empty() {
+                    asset_url = Some(dl.to_string());
+                    asset_name = Some(name.to_string());
+                } else if name == sha_wanted && !dl.is_empty() {
+                    sha_url = Some(dl.to_string());
+                }
+            }
+        }
+        Ok(Some(ReleaseInfo {
+            tag,
+            version,
+            notes,
+            asset_url,
+            sha_url,
+            asset_name,
+        }))
+    }
+
+    struct GitInfo {
+        repo_root: PathBuf,
+        branch: String,
+        upstream: String,
+        ahead: usize,
+        dirty: bool,
+        commits_summary: String,
+    }
+
+    async fn check_git_state(repo_root: &Path) -> Result<GitInfo, String> {
+        let branch = run_cmd("git", &["rev-parse", "--abbrev-ref", "HEAD"], Some(repo_root), true)
+            .await
+            .unwrap_or_else(|_| "main".into())
+            .trim()
+            .to_string();
+        let upstream = run_cmd("git", &["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], Some(repo_root), true)
+            .await
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "origin/main".into());
+        let remote = upstream.split('/').next().unwrap_or("origin");
+        let remote_branch = upstream.split_once('/').map(|x| x.1).unwrap_or("main");
+        run_cmd("git", &["fetch", remote, remote_branch, "--quiet"], Some(repo_root), true).await?;
+
+        let cnt_str = run_cmd("git", &["rev-list", "--count", &format!("HEAD..{upstream}")], Some(repo_root), true).await?;
+        let ahead = cnt_str.trim().parse::<usize>().unwrap_or(0);
+        let st = run_cmd("git", &["status", "--porcelain", "--untracked-files=no"], Some(repo_root), true).await?;
+        let dirty = !st.trim().is_empty();
+        let commits_summary = if ahead > 0 {
+            run_cmd("git", &["log", "--format=- %s", "-n", "5", &format!("HEAD..{upstream}")], Some(repo_root), true)
+                .await
+                .unwrap_or_default()
+                .trim()
+                .to_string()
+        } else {
+            String::new()
+        };
+        Ok(GitInfo {
+            repo_root: repo_root.to_path_buf(),
+            branch,
+            upstream,
+            ahead,
+            dirty,
+            commits_summary,
+        })
+    }
+
+    pub async fn check(app_root: &Path, http: &reqwest::Client, force: bool) -> Value {
+        if !force {
+            let guard = mgr().cache.lock().await;
+            if let Some((at, cached)) = guard.as_ref() {
+                if at.elapsed() < Duration::from_secs(300) {
+                    let mut v = cached.clone();
+                    v["active_runs"] = json!(ACTIVE_RUN_COUNT.load(Ordering::SeqCst));
+                    return v;
+                }
+            }
+        }
+
+        let current_ver = env!("CARGO_PKG_VERSION").to_string();
+        let exe = current_exe_canonical().unwrap_or_else(|_| app_root.join("target/release/railbot"));
+        let pkg_managed = is_package_managed(&exe);
+        let repo_root = detect_repo_root(app_root, &exe);
+        let has_git = repo_root.as_ref().is_some_and(|r| r.join(".git").exists()) && tool_exists("git");
+        let has_cargo = repo_root.as_ref().is_some_and(|r| r.join("Cargo.toml").is_file()) && tool_exists("cargo");
+
+        let rel_res = fetch_latest_release(http).await;
+        let git_res = if has_git {
+            Some(check_git_state(repo_root.as_deref().unwrap()).await)
+        } else {
+            None
+        };
+
+        let mut latest_ver: Option<String> = None;
+        let mut release_newer = false;
+        let mut release_notes = String::new();
+        let mut release_asset_url = None;
+        let mut release_sha_url = None;
+        let mut release_asset_name = None;
+        let mut check_err: Option<String> = None;
+
+        match rel_res {
+            Ok(Some(rel)) => {
+                release_newer = is_newer_version(&rel.version, &current_ver);
+                latest_ver = Some(rel.version);
+                release_notes = rel.notes;
+                release_asset_url = rel.asset_url;
+                release_sha_url = rel.sha_url;
+                release_asset_name = rel.asset_name;
+            }
+            Ok(None) => {}
+            Err(e) => check_err = Some(e),
+        }
+
+        let mut ahead = 0usize;
+        let mut dirty = false;
+        let mut git_notes = String::new();
+        let mut git_branch = String::new();
+        if let Some(res) = git_res {
+            match res {
+                Ok(g) => {
+                    ahead = g.ahead;
+                    dirty = g.dirty;
+                    git_notes = g.commits_summary;
+                    git_branch = g.branch;
+                    check_err = None;
+                }
+                Err(e) => {
+                    if check_err.is_none() {
+                        check_err = Some(e);
+                    }
+                }
+            }
+        }
+
+        let mode = if pkg_managed {
+            "package_manager"
+        } else if release_newer && release_asset_url.is_some() && (!has_git || !has_cargo) {
+            "release"
+        } else if release_newer && release_asset_url.is_some() && !dirty {
+            "release"
+        } else if has_git && has_cargo && ahead > 0 {
+            "git_cargo"
+        } else if release_newer && release_asset_url.is_some() {
+            "release"
+        } else if has_git && has_cargo {
+            "git_cargo"
+        } else {
+            "release"
+        };
+
+        let available = (release_newer && (release_asset_url.is_some() || (has_git && has_cargo)))
+            || (has_git && has_cargo && ahead > 0);
+        let can_apply = available && !pkg_managed && !(mode == "git_cargo" && dirty);
+
+        let summary = if !release_notes.is_empty() && release_newer {
+            release_notes.lines().take(6).collect::<Vec<_>>().join("\n")
+        } else {
+            git_notes
+        };
+
+        let val = json!({
+            "supported": true,
+            "current_version": current_ver,
+            "latest_version": latest_ver,
+            "available": available,
+            "can_apply": can_apply,
+            "mode": mode,
+            "ahead": ahead,
+            "branch": git_branch,
+            "dirty": dirty,
+            "package_managed": pkg_managed,
+            "asset": release_asset_name,
+            "has_asset_url": release_asset_url.is_some(),
+            "has_sha": release_sha_url.is_some(),
+            "summary": summary,
+            "error": check_err,
+            "active_runs": ACTIVE_RUN_COUNT.load(Ordering::SeqCst),
+        });
+
+        let mut guard = mgr().cache.lock().await;
+        *guard = Some((Instant::now(), val.clone()));
+        val
+    }
+
+    fn verify_binary_file(bin: &Path) -> Result<String, String> {
+        let mut f = fs::File::open(bin).map_err(|e| format!("Cannot open new binary: {e}"))?;
+        let meta = f.metadata().map_err(|e| format!("Stat failed: {e}"))?;
+        if meta.len() < 512 * 1024 {
+            return Err("Downloaded binary is unexpectedly small".into());
+        }
+        let mut magic = [0u8; 4];
+        f.read_exact(&mut magic).map_err(|e| format!("Read magic failed: {e}"))?;
+        let ok_magic = if cfg!(target_os = "linux") {
+            magic == [0x7f, b'E', b'L', b'F']
+        } else if cfg!(target_os = "macos") {
+            matches!(
+                magic,
+                [0xcf, 0xfa, 0xed, 0xfe]
+                    | [0xfe, 0xed, 0xfa, 0xcf]
+                    | [0xca, 0xfe, 0xba, 0xbe]
+                    | [0xbe, 0xba, 0xfe, 0xca]
+            )
+        } else {
+            true
+        };
+        if !ok_magic {
+            return Err("Invalid executable format for this OS".into());
+        }
+        #[cfg(unix)]
+        {
+            let mut perms = meta.permissions();
+            perms.set_mode(0o755);
+            let _ = fs::set_permissions(bin, perms);
+        }
+        let out = Command::new(bin)
+            .arg("--version")
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| format!("Failed executing new binary --version: {e}"))?;
+        if !out.status.success() {
+            return Err("New binary --version check failed".into());
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    }
+
+    fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+        fs::create_dir_all(dst).map_err(|e| format!("mkdir {}: {e}", dst.display()))?;
+        let rd = fs::read_dir(src).map_err(|e| format!("readdir {}: {e}", src.display()))?;
+        for ent in rd.flatten() {
+            let sp = ent.path();
+            let dp = dst.join(ent.file_name());
+            if sp.is_dir() {
+                copy_dir_recursive(&sp, &dp)?;
+            } else if sp.is_file() {
+                fs::copy(&sp, &dp).map_err(|e| format!("copy {}: {e}", dp.display()))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn sync_runtime_assets(src_dir: &Path, data_dir: &Path) -> Result<(), String> {
+        for f in ["launch.sh", "setup.sh", "railbot.desktop", "system_instructions.md", "README.md", "LICENSE"] {
+            let sp = src_dir.join(f);
+            if sp.is_file() {
+                let dp = data_dir.join(f);
+                fs::copy(&sp, &dp).map_err(|e| format!("Failed updating {f}: {e}"))?;
+                #[cfg(unix)]
+                if f.ends_with(".sh") {
+                    if let Ok(m) = fs::metadata(&dp) {
+                        let mut p = m.permissions();
+                        p.set_mode(0o755);
+                        let _ = fs::set_permissions(&dp, p);
+                    }
+                }
+            }
+        }
+        for d in ["assets", "profiles", "skills", "themes", "plugins"] {
+            let sp = src_dir.join(d);
+            if sp.is_dir() {
+                copy_dir_recursive(&sp, &data_dir.join(d))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn swap_binary(new_bin: &Path, target_exe: &Path) -> Result<(), String> {
+        let parent = target_exe.parent().ok_or("Missing executable parent dir")?;
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+        let staged = parent.join(format!(".railbot.new.{nonce}"));
+        let backup = parent.join("railbot.bak");
+
+        fs::copy(new_bin, &staged).map_err(|e| format!("Failed staging binary: {e}"))?;
+        #[cfg(unix)]
+        if let Ok(m) = fs::metadata(&staged) {
+            let mut p = m.permissions();
+            p.set_mode(0o755);
+            let _ = fs::set_permissions(&staged, p);
+        }
+        if target_exe.exists() {
+            let _ = fs::copy(target_exe, &backup);
+        }
+        fs::rename(&staged, target_exe).map_err(|e| {
+            let _ = fs::remove_file(&staged);
+            format!("Atomic rename failed: {e}")
+        })?;
+        Ok(())
+    }
+
+    fn find_extracted_root(dir: &Path) -> PathBuf {
+        if dir.join("railbot").is_file() {
+            return dir.to_path_buf();
+        }
+        if let Ok(rd) = fs::read_dir(dir) {
+            for ent in rd.flatten() {
+                let p = ent.path();
+                if p.is_dir() && p.join("railbot").is_file() {
+                    return p;
+                }
+            }
+        }
+        dir.to_path_buf()
+    }
+
+    async fn apply_inner(app: Arc<AppRuntime>, force: bool) -> Result<(), String> {
+        let exe = current_exe_canonical()?;
+        if is_package_managed(&exe) {
+            return Err("Managed by system package manager (yay/brew); update via package manager.".into());
+        }
+        let active_runs = ACTIVE_RUN_COUNT.load(Ordering::SeqCst);
+        if active_runs > 0 && !force {
+            return Err(format!("{active_runs} active run(s) in progress"));
+        }
+
+        set_status("checking", "Checking latest version…", None, None, false).await;
+        let info = check(&app.root, &app.http, true).await;
+        if !info["available"].as_bool().unwrap_or(false) {
+            set_status("idle", "Already up to date.", None, None, false).await;
+            return Ok(());
+        }
+
+        let mode = info["mode"].as_str().unwrap_or("release");
+        let repo_root = detect_repo_root(&app.root, &exe);
+        let has_git = repo_root.as_ref().is_some_and(|r| r.join(".git").exists()) && tool_exists("git");
+        let mut target_ver = info["latest_version"].as_str().map(ToString::to_string);
+
+        if mode == "release" {
+            let dl_http = reqwest::Client::builder()
+                .timeout(Duration::from_secs(120))
+                .user_agent("railbot")
+                .build()
+                .map_err(|e| format!("HTTP client error: {e}"))?;
+            let rel = fetch_latest_release(&dl_http)
+                .await?
+                .ok_or_else(|| "No release found on GitHub".to_string())?;
+            let asset_url = rel.asset_url.ok_or_else(|| "No prebuilt archive for this OS/arch".to_string())?;
+            target_ver = Some(rel.version.clone());
+
+            set_status("downloading", format!("Downloading v{}…", rel.version), None, target_ver.clone(), false).await;
+            let bytes = dl_http
+                .get(&asset_url)
+                .send()
+                .await
+                .map_err(|e| format!("Download failed: {e}"))?
+                .error_for_status()
+                .map_err(|e| format!("Download HTTP error: {e}"))?
+                .bytes()
+                .await
+                .map_err(|e| format!("Download read failed: {e}"))?;
+
+            if let Some(sha_url) = rel.sha_url {
+                set_status("verifying", "Verifying SHA-256 checksum…", None, target_ver.clone(), false).await;
+                let sha_txt = dl_http
+                    .get(&sha_url)
+                    .send()
+                    .await
+                    .map_err(|e| format!("Checksum download failed: {e}"))?
+                    .error_for_status()
+                    .map_err(|e| format!("Checksum HTTP error: {e}"))?
+                    .text()
+                    .await
+                    .map_err(|e| format!("Checksum read failed: {e}"))?;
+                let expected = sha_txt.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
+                if expected.len() != 64 {
+                    return Err("Malformed SHA-256 checksum file".into());
+                }
+                let actual = sha256_hex(&bytes);
+                if actual != expected {
+                    return Err(format!("Checksum mismatch (expected {expected}, got {actual})"));
+                }
+            }
+
+            let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+            let tmp_dir = std::env::temp_dir().join(format!("railbot-upd-{}-{nonce}", std::process::id()));
+            fs::create_dir_all(&tmp_dir).map_err(|e| format!("Temp dir failed: {e}"))?;
+            let tgz = tmp_dir.join("release.tar.gz");
+            fs::write(&tgz, &bytes).map_err(|e| format!("Write archive failed: {e}"))?;
+
+            let extract_dir = tmp_dir.join("extracted");
+            fs::create_dir_all(&extract_dir).map_err(|e| format!("Extract dir failed: {e}"))?;
+            let tgz_str = tgz.to_string_lossy().to_string();
+            let ext_str = extract_dir.to_string_lossy().to_string();
+            let tar_res = run_cmd("tar", &["-xzf", &tgz_str, "-C", &ext_str], None, false).await;
+            if let Err(e) = tar_res {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(format!("Archive extract failed: {e}"));
+            }
+
+            let root_in_tar = find_extracted_root(&extract_dir);
+            let new_bin = root_in_tar.join("railbot");
+            if !new_bin.is_file() {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err("Release archive did not contain railbot binary".into());
+            }
+
+            set_status("verifying", "Verifying extracted binary…", None, target_ver.clone(), false).await;
+            if let Err(e) = verify_binary_file(&new_bin) {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
+            }
+
+            if has_git {
+                if let Some(r) = repo_root.as_deref() {
+                    let _ = run_cmd("git", &["pull", "--ff-only"], Some(r), true).await;
+                }
+            }
+
+            set_status("swapping", "Installing files…", None, target_ver.clone(), false).await;
+            if let Err(e) = sync_runtime_assets(&root_in_tar, &app.root) {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
+            }
+            if let Err(e) = swap_binary(&new_bin, &exe) {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
+            }
+            let _ = fs::remove_dir_all(&tmp_dir);
+        } else {
+            let repo = repo_root.ok_or_else(|| "Git/Cargo workspace not found".to_string())?;
+            let st = run_cmd("git", &["status", "--porcelain", "--untracked-files=no"], Some(&repo), true).await?;
+            if !st.trim().is_empty() {
+                return Err("Tracked files modified locally; commit or stash before updating.".into());
+            }
+
+            set_status("pulling", "Pulling latest commits…", None, target_ver.clone(), false).await;
+            run_cmd("git", &["pull", "--ff-only"], Some(&repo), true).await?;
+
+            set_status("building", "Building release binary (cargo)…", None, target_ver.clone(), false).await;
+            let manifest = repo.join("Cargo.toml");
+            let manifest_str = manifest.to_string_lossy().to_string();
+            run_cmd("cargo", &["build", "--release", "--manifest-path", &manifest_str], Some(&repo), false).await?;
+
+            let built = repo.join("target/release/railbot");
+            if !built.is_file() {
+                return Err("Built binary missing at target/release/railbot".into());
+            }
+            let ver_out = verify_binary_file(&built)?;
+            if let Some(v) = ver_out.split_whitespace().nth(1) {
+                target_ver = Some(v.to_string());
+            }
+            if built != exe {
+                set_status("swapping", "Updating binary…", None, target_ver.clone(), false).await;
+                swap_binary(&built, &exe)?;
+            }
+        }
+
+        // Cancel active streams & persist all loaded sessions cleanly before restart
+        {
+            let lock = app.sessions.lock().await;
+            for sess in lock.values() {
+                sess.cancel_flag.store(true, Ordering::SeqCst);
+                save_rail_session(sess);
+            }
+        }
+
+        set_status("restarting", "Restarting RailBot…", None, target_ver, true).await;
+        {
+            let mut guard = mgr().cache.lock().await;
+            *guard = None;
+        }
+
+        spawn_restart_helper(&exe)?;
+        tokio::spawn(async {
+            tokio::time::sleep(Duration::from_millis(180)).await;
+            std::process::exit(0);
+        });
+        Ok(())
+    }
+
+    fn spawn_restart_helper(exe: &Path) -> Result<(), String> {
+        let pid = std::process::id().to_string();
+        let bin = exe.to_string_lossy().to_string();
+        let log_dir = std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/tmp".into());
+        let orig_args: Vec<String> = std::env::args().skip(1).collect();
+        let script = r#"pid="$1"; bin="$2"; logdir="$3"; shift 3; i=0; while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 120 ]; do sleep 0.05; i=$((i + 1)); done; log="$logdir/railbot-$(id -u).log"; exec "$bin" "$@" >>"$log" 2>&1 </dev/null"#;
+
+        let mut cmd = Command::new("sh");
+        cmd.arg("-c")
+            .arg(script)
+            .arg("railbot-restart")
+            .arg(&pid)
+            .arg(&bin)
+            .arg(&log_dir)
+            .args(&orig_args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        #[cfg(unix)]
+        cmd.process_group(0);
+
+        cmd.spawn().map_err(|e| format!("Failed spawning restart helper: {e}"))?;
+        Ok(())
+    }
+
+    pub async fn start_apply(app: Arc<AppRuntime>, force: bool) -> (u16, Value) {
+        if mgr().applying.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+            return (409, json!({ "ok": false, "error": "Update already in progress" }));
+        }
+        let active_runs = ACTIVE_RUN_COUNT.load(Ordering::SeqCst);
+        if active_runs > 0 && !force {
+            mgr().applying.store(false, Ordering::SeqCst);
+            return (409, json!({ "ok": false, "needs_force": true, "active_runs": active_runs, "error": format!("{active_runs} active run(s) in progress") }));
+        }
+
+        set_status("checking", "Starting update…", None, None, false).await;
+        tokio::spawn(async move {
+            let res = apply_inner(app, force).await;
+            if let Err(e) = res {
+                set_status("error", "Update failed", Some(e), None, false).await;
+                mgr().applying.store(false, Ordering::SeqCst);
+            }
+        });
+        (200, json!({ "ok": true, "started": true }))
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -4131,7 +4930,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "GET" && path == "/api/health" {
-        return write_http_json(&mut stream, 200, &json!({ "status": "ok" })).await;
+        return write_http_json(&mut stream, 200, &json!({
+            "status": "ok",
+            "version": env!("CARGO_PKG_VERSION"),
+            "pid": std::process::id(),
+        })).await;
     }
 
     if method == "GET" && path == "/voice" {
@@ -4676,6 +5479,17 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         return write_http_json(&mut stream, 200, &body).await;
     }
 
+    if method == "GET" && path == "/api/update/check" {
+        let force = query_param(query, "force").as_deref() == Some("1");
+        let info = self_updater::check(&app.root, &app.http, force).await;
+        return write_http_json(&mut stream, 200, &info).await;
+    }
+
+    if method == "GET" && path == "/api/update/status" {
+        let st = self_updater::get_status().await;
+        return write_http_json(&mut stream, 200, &json!(st)).await;
+    }
+
     if method == "POST" && !body.is_empty() && !is_json_ct {
         return write_http_err(&mut stream, 415, "Content-Type must be application/json").await;
     }
@@ -4876,6 +5690,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             std::process::exit(0);
         });
         return Ok(());
+    }
+
+    if method == "POST" && path == "/api/update/apply" {
+        let force = payload.get("force").and_then(|v| v.as_bool()).unwrap_or(false);
+        let (code, body_val) = self_updater::start_apply(Arc::clone(&app), force).await;
+        return write_http_json(&mut stream, code, &body_val).await;
     }
 
     if method == "POST" && path == "/api/reset" {
@@ -5497,6 +6317,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/bot/call" {
+        let _active_run = ActiveRunGuard::enter();
         let target = payload.get("target").and_then(|v| v.as_str()).unwrap_or("").trim();
         let mode = match payload.get("mode").and_then(|v| v.as_str()).unwrap_or("last_turn") {
             "full" => "full",
@@ -5607,6 +6428,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/chat" {
+        let _active_run = ActiveRunGuard::enter();
         let raw_msg = payload.get("message").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
         let images: Vec<String> = payload
             .get("images")
@@ -6446,6 +7268,10 @@ fn resolve_railbot_port(default_port: &str) -> String {
 
 #[tokio::main(worker_threads = 4)]
 async fn main() -> Result<()> {
+    if std::env::args().nth(1).is_some_and(|a| a == "--version" || a == "-V") {
+        println!("railbot {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let port = resolve_railbot_port("24244");
     let addr = format!("127.0.0.1:{port}");
     let listener = TcpListener::bind(&addr).await?;
@@ -6462,6 +7288,35 @@ async fn main() -> Result<()> {
         tokio::spawn(async move {
             let _ = handle_client(socket, app_ref).await;
         });
+    }
+}
+
+#[cfg(test)]
+mod updater_tests {
+    use super::self_updater;
+
+    #[test]
+    fn semver_ordering_handles_double_digits() {
+        assert!(self_updater::is_newer_version("v0.9.0", "0.8.95"));
+        assert!(self_updater::is_newer_version("v0.10.0", "0.9.9"));
+        assert!(!self_updater::is_newer_version("v0.8.0", "0.8.95"));
+        assert!(!self_updater::is_newer_version("0.9.0", "0.9.0"));
+    }
+
+    #[test]
+    fn sha256_matches_standard_vector() {
+        assert_eq!(
+            self_updater::sha256_hex(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    #[test]
+    fn release_asset_mapping_covers_linux_and_macos() {
+        assert_eq!(self_updater::release_asset_name_for("linux", "x86_64"), Some("railbot-linux-x86_64.tar.gz"));
+        assert_eq!(self_updater::release_asset_name_for("linux", "aarch64"), Some("railbot-linux-arm64.tar.gz"));
+        assert_eq!(self_updater::release_asset_name_for("macos", "aarch64"), Some("railbot-darwin-arm64.tar.gz"));
+        assert_eq!(self_updater::release_asset_name_for("macos", "x86_64"), Some("railbot-darwin-x86_64.tar.gz"));
     }
 }
 
