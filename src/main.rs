@@ -272,7 +272,6 @@ mod self_updater {
 
     #[derive(Clone)]
     struct ReleaseInfo {
-        tag: String,
         version: String,
         notes: String,
         asset_url: Option<String>,
@@ -319,7 +318,6 @@ mod self_updater {
             }
         }
         Ok(Some(ReleaseInfo {
-            tag,
             version,
             notes,
             asset_url,
@@ -329,9 +327,7 @@ mod self_updater {
     }
 
     struct GitInfo {
-        repo_root: PathBuf,
         branch: String,
-        upstream: String,
         ahead: usize,
         dirty: bool,
         commits_summary: String,
@@ -367,9 +363,7 @@ mod self_updater {
             String::new()
         };
         Ok(GitInfo {
-            repo_root: repo_root.to_path_buf(),
             branch,
-            upstream,
             ahead,
             dirty,
             commits_summary,
