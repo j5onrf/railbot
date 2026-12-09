@@ -44,7 +44,11 @@ jobs:
             target="${pair%%:*}"
             asset="${pair##*:}"
             echo "=== Building $target -> $asset ==="
-            cargo build --release --target "$target"
+            if [ "$target" = "aarch64-apple-darwin" ] && [ "$(uname -m)" != "arm64" ]; then
+              CARGO_PROFILE_RELEASE_LTO=false cargo build --release --target "$target"
+            else
+              cargo build --release --target "$target"
+            fi
 
             rm -rf stage
             mkdir -p stage
