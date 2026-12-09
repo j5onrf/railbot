@@ -9,7 +9,6 @@
 #   ├── Cargo.toml                       - name = "railbot"
 #   ├── README.md                        - Rust desktop and web interface built on rs-agent for local GGUF and cloud models
 #   ├── assets/banner-eldritch.jpg
-#   ├── assets/railbot-2.jpeg
 #   ├── assets/railbot-3.jpeg
 #   ├── assets/railbot-g.jpeg
 #   ├── botpack.json                     - "crest": "",
@@ -39,6 +38,7 @@
 #   ├── profiles/qwen4.md                - Qwen4 35B-A3B Autonomous Systems Engineer
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
 #   ├── projects/chat/.gitkeep
+#   ├── projects/chat2/.gitkeep
 #   ├── projects/flint/.gitkeep
 #   ├── projects/gem35/.gitkeep
 #   ├── projects/inkling2/.gitkeep
@@ -59,13 +59,17 @@
 #   ├── src/state.rs                     - types: CompactCmd, WorkspaceSession
 #   ├── src/tools.rs                     - fn: is_env_tool_blocked, is_read_only_tool, get_tools_schema
 #   ├── src/ui.html                      - --bg: #0c0c0e;
+#   ├── src/ui.html.floating_blob        - --bg: #0c0c0e;
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
-#   ├── themes/abyss.json                - "name": "Abyss",
+#   ├── themes/aistudio.json             - "name": "Aistudio",
+#   ├── themes/chatgpt.json              - "name": "ChatGPT",
 #   ├── themes/claude.json               - "name": "Claude",
-#   ├── themes/darkbot.json              - "name": "DarkBot",
-#   ├── themes/darkcelest.json           - "name": "Dark Celest",
-#   ├── themes/hydro.json                - "name": "Hydro",
-#   └── themes/noctalia.json             - "name": "Noctalia",
+#   ├── themes/claudelight.json          - "name": "Claude Light",
+#   ├── themes/eldritch.json             - "name": "Eldritch",
+#   ├── themes/gemini.json               - "name": "Gemini",
+#   ├── themes/noctalia.json             - "name": "Noctalia",
+#   ├── themes/perplexity.json           - "name": "Perplexity",
+#   └── themes/t3dark.json               - "name": "T3dark",
 # --------------------------------------------------
 
 ## Rust API Skeleton:
@@ -75,14 +79,14 @@
   L197: impl Drop for BrowserSession {
     L198: fn drop(&mut self);
   }
-  L544: async fn main();
-  L600: mod tests;
+  L546: async fn main();
+  L602: mod tests;
 ```
 
 ### `plugins/mcp/web/src/main.rs`
 ```rust
-  L301: async fn main();
-  L389: mod tests;
+  L309: async fn main();
+  L397: mod tests;
 ```
 
 ### `src/lib.rs`
@@ -103,9 +107,15 @@
   L088: impl Default for RailConfig {
     L089: fn default() -> Self;
   }
-  L6273: async fn main() -> Result<()>;
-  L6294: mod tests;
-  L7441: mod voice_tests;
+  L6447: async fn main() -> Result<()>;
+  L6468: mod tests;
+  L7669: mod voice_tests;
+  L7827: mod reasoning_resolve_tests;
+  L7840: mod chat_cfg_tests;
+  L7883: mod atomic_perm_tests;
+  L7950: mod profile_route_tests;
+  L7989: mod noctalia_theme_tests;
+  L8017: mod theme_passthrough_tests;
 ```
 
 ### `src/adapter.rs`
@@ -139,7 +149,7 @@
     L1211: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
     L1294: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
   }
-  L1406: mod tests;
+  L1440: mod tests;
 ```
 
 ### `src/config.rs`
@@ -195,43 +205,46 @@
     L039: pub fn to_cloud_tier(&self, is_google: bool, model: &str) -> String;
   }
   L076: pub struct Profile { pub reasoning_budget: Option<ReasoningSetting>, pub tier: ToolTier, pub adapters: bool, ... (9 fields) }
-  L089: impl Profile {
-    L090: pub fn parse(raw_content: &str) -> Self;
-    L196: pub fn hud_summary(&self, is_agent: bool) -> String;
-    L236: pub fn profile_dirs() -> Vec<PathBuf>;
-    L245: pub fn load(profile_name: &str) -> Option<Self>;
-    L316: pub fn list_available() -> Vec<String>;
-    L366: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
+  L097: impl Profile {
+    L098: pub fn parse(raw_content: &str) -> Self;
+    L188: pub fn hud_summary(&self, is_agent: bool) -> String;
+    L228: pub fn profile_dirs() -> Vec<PathBuf>;
+    L237: pub fn load(profile_name: &str) -> Option<Self>;
+    L311: pub fn list_available() -> Vec<String>;
+    L361: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
   }
-  L395: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String]) -> String;
-  L425: mod tests;
+  L390: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String]) -> String;
+  L420: mod tests;
+  L500: mod list_parse_tests;
 ```
 
 ### `src/security.rs`
 ```rust
-  L161: pub struct SecurityBoundary { pub root: PathBuf, pub extra_roots: Vec<PathBuf>, pub headless: bool }
-  L167: impl SecurityBoundary {
-    L168: pub fn new<P: AsRef<Path>>(workspace: P) -> Self;
-    L173: pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self;
-    L179: pub fn child<P: AsRef<Path>>(&self, workspace: P) -> Self;
-    L186: pub fn with_extra_roots(mut self, roots: Vec<PathBuf>) -> Self;
-    L198: pub fn resolve_path(&self, target: &str) -> PathBuf;
-    L209: pub fn is_outside(&self, path: &Path) -> bool; // Walk up to closest existing ancestor to canonicalize.
-    L311: pub fn check_command(&self, cmd: &str) -> Option<&'static str>;
-    L393: pub fn authorize(&self, _violation: &str) -> bool;
+  L165: pub struct SecurityBoundary { pub root: PathBuf, pub extra_roots: Vec<PathBuf>, pub headless: bool }
+  L171: impl SecurityBoundary {
+    L172: pub fn new<P: AsRef<Path>>(workspace: P) -> Self;
+    L177: pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self;
+    L183: pub fn child<P: AsRef<Path>>(&self, workspace: P) -> Self;
+    L190: pub fn with_extra_roots(mut self, roots: Vec<PathBuf>) -> Self;
+    L202: pub fn resolve_path(&self, target: &str) -> PathBuf;
+    L213: pub fn is_outside(&self, path: &Path) -> bool; // Walk up to closest existing ancestor to canonicalize.
+    L315: pub fn check_command(&self, cmd: &str) -> Option<&'static str>;
+    L397: pub fn authorize(&self, _violation: &str) -> bool;
   }
-  L399: mod tests;
+  L403: mod tests;
+  L477: mod hardening_tests;
 ```
 
 ### `src/skill.rs`
 ```rust
   L004: pub struct Skill { pub name: String, pub content: String }
-  L010: impl Skill {
-    L011: pub fn parse(name: &str, raw_content: &str) -> Self;
-    L023: pub fn skill_dirs() -> Vec<PathBuf>;
-    L032: pub fn list_available() -> Vec<String>;
-    L058: pub fn load(skill_name: &str) -> Option<Self>;
+  L034: impl Skill {
+    L035: pub fn parse(name: &str, raw_content: &str) -> Self;
+    L047: pub fn skill_dirs() -> Vec<PathBuf>;
+    L072: pub fn list_available() -> Vec<String>;
+    L116: pub fn load(skill_name: &str) -> Option<Self>;
   }
+  L120: mod nested_skill_tests;
 ```
 
 ### `src/state.rs`
@@ -244,9 +257,10 @@
   L109: pub fn load_workspace_session(workspace: &Path) -> WorkspaceSession;
   L116: pub fn save_workspace_session(workspace: &Path, session: &WorkspaceSession);
   L122: pub fn clear_workspace_session(workspace: &Path);
-  L435: pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>, keep_turns: usize) -> usize;
-  L544: pub fn auto_compact_if_needed(workspace: &Path, history: &mut Vec<ChatMessage>, used_tokens: usize, max_ctx: usize ,) -> usize;
-  L556: mod tests;
+  L442: pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>, keep_turns: usize) -> usize;
+  L551: pub fn auto_compact_if_needed(workspace: &Path, history: &mut Vec<ChatMessage>, used_tokens: usize, max_ctx: usize ,) -> usize;
+  L563: mod tests;
+  L702: mod history_perm_tests;
 ```
 
 ### `src/tools.rs`
@@ -260,7 +274,8 @@
   }
   L313: pub fn read_task_spec(target_dir: &Path) -> Option<String>;
   L328: pub fn is_task_complete(text: &str) -> bool;
-  L366: pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result<String, String>; // 3-Stage Resilient Replacer (Exact -> Indent-Delta Whitespace -> Fuzzy)
+  L362: pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result<String, String>; // 3-Stage Resilient Replacer (Exact -> Indent-Delta Whitespace -> Fuzzy)
   L506: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
-  L1061: mod tests;
+  L1059: mod tests;
+  L1232: mod hardening_tests;
 ```

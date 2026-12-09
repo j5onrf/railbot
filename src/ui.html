@@ -5400,7 +5400,6 @@ function renderUpdateButton(statusObj) {
     btn.className = "upd-btn busy";
     const labels = {
       checking: "Checking…",
-      pulling: "Pulling…",
       downloading: "Downloading…",
       verifying: "Verifying…",
       building: "Building…",
@@ -5413,7 +5412,7 @@ function renderUpdateButton(statusObj) {
     return;
   }
 
-  if (!UPD_INFO || !UPD_INFO.supported || !UPD_INFO.available) {
+  if (!UPD_INFO || !UPD_INFO.supported || !UPD_INFO.available || !UPD_INFO.latest_version) {
     wrap.classList.remove("visible");
     tip.className = "upd-tip";
     return;
@@ -5422,21 +5421,13 @@ function renderUpdateButton(statusObj) {
   wrap.classList.add("visible");
   btn.disabled = !UPD_INFO.can_apply;
   btn.className = UPD_INFO.can_apply ? "upd-btn" : "upd-btn muted";
+  btn.innerHTML = `<span class="upd-dot"></span><span>Update v${escUpd(UPD_INFO.latest_version)}</span>`;
 
-  const targetLbl = UPD_INFO.latest_version && UPD_INFO.mode === "release"
-    ? `v${UPD_INFO.latest_version}`
-    : (UPD_INFO.ahead > 0 ? `${UPD_INFO.ahead} new` : "update");
-  btn.innerHTML = `<span class="upd-dot"></span><span>Update ${escUpd(targetLbl)}</span>`;
-
-  const title = UPD_INFO.mode === "release" && UPD_INFO.latest_version
-    ? `Update v${UPD_INFO.current_version} → v${UPD_INFO.latest_version}`
-    : `Update available (${UPD_INFO.ahead} commit${UPD_INFO.ahead === 1 ? "" : "s"} behind)`;
-  let sub = UPD_INFO.summary || (UPD_INFO.mode === "release" ? "Prebuilt binary ready." : "Pulls main and rebuilds release binary.");
+  const title = `Update v${UPD_INFO.current_version} → v${UPD_INFO.latest_version}`;
+  const sub = UPD_INFO.summary || (UPD_INFO.mode === "release" ? "Prebuilt release ready to install." : `Builds release v${UPD_INFO.latest_version} and restarts.`);
   let warn = "";
   if (UPD_INFO.package_managed) {
     warn = "Managed by system package manager (yay/brew). Update there.";
-  } else if (UPD_INFO.dirty && UPD_INFO.mode === "git_cargo") {
-    warn = "Tracked local changes detected; commit or stash to update.";
   } else if ((UPD_INFO.active_runs || 0) > 0 || LIVE_STREAMS.size > 0) {
     const n = Math.max(UPD_INFO.active_runs || 0, LIVE_STREAMS.size);
     warn = `${n} active chat${n === 1 ? "" : "s"} will be stopped on restart.`;
@@ -5455,9 +5446,9 @@ async function checkForUpdates(force = false) {
   } catch {}
   try {
     const res = await fetch(force ? "/api/update/check?force=1" : "/api/update/check", { cache: "no-store" });
-    if (!res.ok) return;
+    if (!res.ok) return null;
     const data = await res.json();
-    if (!data || !data.supported) return;
+    if (!data || !data.supported) return null;
     UPD_INFO = data;
     renderUpdateButton(null);
     return data;
@@ -5552,7 +5543,6 @@ if ($("btn-update")) $("btn-update").onclick = async () => {
     }
   }
 };
-
 loadState(params.get("project") || "").then(async () => {
   if (STATE?.ui_prefs && STATE.ui_prefs.bot_mode !== isBotMode()) {
     try {

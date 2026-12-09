@@ -94,7 +94,13 @@ mod self_updater {
         })
     }
 
-    async fn set_status(phase: &str, detail: impl Into<String>, error: Option<String>, target_version: Option<String>, restarting: bool) {
+    async fn set_status(
+        phase: &str,
+        detail: impl Into<String>,
+        error: Option<String>,
+        target_version: Option<String>,
+        restarting: bool,
+    ) {
         let mut s = mgr().status.lock().await;
         s.phase = phase.into();
         s.detail = detail.into();
@@ -215,26 +221,6 @@ mod self_updater {
             || s.starts_with("/usr/local/Cellar/")
     }
 
-    fn detect_repo_root(app_root: &Path, exe: &Path) -> Option<PathBuf> {
-        if let Some(p1) = exe.parent() {
-            if let Some(p2) = p1.parent() {
-                if let Some(p3) = p2.parent() {
-                    if (p1.file_name().is_some_and(|n| n == "release" || n == "debug"))
-                        && p2.file_name().is_some_and(|n| n == "target")
-                        && p3.join("Cargo.toml").is_file()
-                    {
-                        return Some(p3.to_path_buf());
-                    }
-                }
-            }
-        }
-        if app_root.join("Cargo.toml").is_file() {
-            Some(app_root.to_path_buf())
-        } else {
-            None
-        }
-    }
-
     fn tool_exists(name: &str) -> bool {
         Command::new(name)
             .arg("--version")
@@ -272,6 +258,7 @@ mod self_updater {
 
     #[derive(Clone)]
     struct ReleaseInfo {
+        tag: String,
         version: String,
         notes: String,
         asset_url: Option<String>,
@@ -279,98 +266,104 @@ mod self_updater {
         asset_name: Option<String>,
     }
 
-    async fn fetch_latest_release(http: &reqwest::Client) -> Result<Option<ReleaseInfo>, String> {
-        let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
-        let resp = http
-            .get(&url)
-            .header("Accept", "application/vnd.github+json")
+    async fn fetch_latest_via_redirect() -> Result<Option<ReleaseInfo>, String> {
+        let no_redir = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(12))
+            .user_agent("railbot")
+            .build()
+            .map_err(|e| format!("HTTP client error: {e}"))?;
+        let url = format!("https://github.com/{GITHUB_REPO}/releases/latest");
+        let resp = no_redir
+            .head(&url)
             .send()
             .await
-            .map_err(|e| format!("GitHub check failed: {e}"))?;
-        if resp.status() == reqwest::StatusCode::NOT_FOUND {
-            return Ok(None);
-        }
-        if !resp.status().is_success() {
-            return Err(format!("GitHub API HTTP {}", resp.status().as_u16()));
-        }
-        let j: Value = resp.json().await.map_err(|e| format!("Invalid release JSON: {e}"))?;
-        let tag = j.get("tag_name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
-        if tag.is_empty() {
+            .map_err(|e| format!("GitHub redirect check failed: {e}"))?;
+        let loc = resp
+            .headers()
+            .get(reqwest::header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        let tag = loc.rsplit('/').next().unwrap_or("").trim().to_string();
+        if tag.is_empty() || !tag.starts_with(['v', 'V']) {
             return Ok(None);
         }
         let version = tag.trim_start_matches(['v', 'V']).to_string();
-        let notes = j.get("body").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
         let wanted = release_asset_name_for(std::env::consts::OS, std::env::consts::ARCH);
         let mut asset_url = None;
         let mut sha_url = None;
         let mut asset_name = None;
-        if let (Some(w), Some(assets)) = (wanted, j.get("assets").and_then(|v| v.as_array())) {
-            let sha_wanted = format!("{w}.sha256");
-            for a in assets {
-                let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
-                let dl = a.get("browser_download_url").and_then(|v| v.as_str()).unwrap_or("");
-                if name == w && !dl.is_empty() {
-                    asset_url = Some(dl.to_string());
-                    asset_name = Some(name.to_string());
-                } else if name == sha_wanted && !dl.is_empty() {
-                    sha_url = Some(dl.to_string());
-                }
+        if let Some(w) = wanted {
+            let dl = format!("https://github.com/{GITHUB_REPO}/releases/download/{tag}/{w}");
+            let probe = no_redir.head(&dl).send().await;
+            if probe.is_ok_and(|r| r.status().is_redirection() || r.status().is_success()) {
+                asset_url = Some(dl.clone());
+                sha_url = Some(format!("{dl}.sha256"));
+                asset_name = Some(w.to_string());
             }
         }
         Ok(Some(ReleaseInfo {
+            tag,
             version,
-            notes,
+            notes: String::new(),
             asset_url,
             sha_url,
             asset_name,
         }))
     }
 
-    struct GitInfo {
-        branch: String,
-        ahead: usize,
-        dirty: bool,
-        commits_summary: String,
+    async fn fetch_latest_release(http: &reqwest::Client) -> Result<Option<ReleaseInfo>, String> {
+        let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
+        let api_res = http
+            .get(&url)
+            .header("Accept", "application/vnd.github+json")
+            .send()
+            .await;
+
+        if let Ok(resp) = api_res {
+            if resp.status() == reqwest::StatusCode::NOT_FOUND {
+                return Ok(None);
+            }
+            if resp.status().is_success() {
+                if let Ok(j) = resp.json::<Value>().await {
+                    let tag = j.get("tag_name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+                    if tag.is_empty() {
+                        return Ok(None);
+                    }
+                    let version = tag.trim_start_matches(['v', 'V']).to_string();
+                    let notes = j.get("body").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+                    let wanted = release_asset_name_for(std::env::consts::OS, std::env::consts::ARCH);
+                    let mut asset_url = None;
+                    let mut sha_url = None;
+                    let mut asset_name = None;
+                    if let (Some(w), Some(assets)) = (wanted, j.get("assets").and_then(|v| v.as_array())) {
+                        let sha_wanted = format!("{w}.sha256");
+                        for a in assets {
+                            let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                            let dl = a.get("browser_download_url").and_then(|v| v.as_str()).unwrap_or("");
+                            if name == w && !dl.is_empty() {
+                                asset_url = Some(dl.to_string());
+                                asset_name = Some(name.to_string());
+                            } else if name == sha_wanted && !dl.is_empty() {
+                                sha_url = Some(dl.to_string());
+                            }
+                        }
+                    }
+                    return Ok(Some(ReleaseInfo {
+                        tag,
+                        version,
+                        notes,
+                        asset_url,
+                        sha_url,
+                        asset_name,
+                    }));
+                }
+            }
+        }
+        fetch_latest_via_redirect().await
     }
 
-    async fn check_git_state(repo_root: &Path) -> Result<GitInfo, String> {
-        let branch = run_cmd("git", &["rev-parse", "--abbrev-ref", "HEAD"], Some(repo_root), true)
-            .await
-            .unwrap_or_else(|_| "main".into())
-            .trim()
-            .to_string();
-        let upstream = run_cmd("git", &["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], Some(repo_root), true)
-            .await
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| "origin/main".into());
-        let remote = upstream.split('/').next().unwrap_or("origin");
-        let remote_branch = upstream.split_once('/').map(|x| x.1).unwrap_or("main");
-        run_cmd("git", &["fetch", remote, remote_branch, "--quiet"], Some(repo_root), true).await?;
-
-        let cnt_str = run_cmd("git", &["rev-list", "--count", &format!("HEAD..{upstream}")], Some(repo_root), true).await?;
-        let ahead = cnt_str.trim().parse::<usize>().unwrap_or(0);
-        let st = run_cmd("git", &["status", "--porcelain", "--untracked-files=no"], Some(repo_root), true).await?;
-        let dirty = !st.trim().is_empty();
-        let commits_summary = if ahead > 0 {
-            run_cmd("git", &["log", "--format=- %s", "-n", "5", &format!("HEAD..{upstream}")], Some(repo_root), true)
-                .await
-                .unwrap_or_default()
-                .trim()
-                .to_string()
-        } else {
-            String::new()
-        };
-        Ok(GitInfo {
-            branch,
-            ahead,
-            dirty,
-            commits_summary,
-        })
-    }
-
-    pub async fn check(app_root: &Path, http: &reqwest::Client, force: bool) -> Value {
+    pub async fn check(_app_root: &Path, http: &reqwest::Client, force: bool) -> Value {
         if !force {
             let guard = mgr().cache.lock().await;
             if let Some((at, cached)) = guard.as_ref() {
@@ -383,18 +376,9 @@ mod self_updater {
         }
 
         let current_ver = env!("CARGO_PKG_VERSION").to_string();
-        let exe = current_exe_canonical().unwrap_or_else(|_| app_root.join("target/release/railbot"));
+        let exe = current_exe_canonical().unwrap_or_else(|_| PathBuf::from("railbot"));
         let pkg_managed = is_package_managed(&exe);
-        let repo_root = detect_repo_root(app_root, &exe);
-        let has_git = repo_root.as_ref().is_some_and(|r| r.join(".git").exists()) && tool_exists("git");
-        let has_cargo = repo_root.as_ref().is_some_and(|r| r.join("Cargo.toml").is_file()) && tool_exists("cargo");
-
-        let rel_res = fetch_latest_release(http).await;
-        let git_res = if has_git {
-            Some(check_git_state(repo_root.as_deref().unwrap()).await)
-        } else {
-            None
-        };
+        let can_tag_build = tool_exists("git") && tool_exists("cargo");
 
         let mut latest_ver: Option<String> = None;
         let mut release_newer = false;
@@ -404,7 +388,7 @@ mod self_updater {
         let mut release_asset_name = None;
         let mut check_err: Option<String> = None;
 
-        match rel_res {
+        match fetch_latest_release(http).await {
             Ok(Some(rel)) => {
                 release_newer = is_newer_version(&rel.version, &current_ver);
                 latest_ver = Some(rel.version);
@@ -417,51 +401,22 @@ mod self_updater {
             Err(e) => check_err = Some(e),
         }
 
-        let mut ahead = 0usize;
-        let mut dirty = false;
-        let mut git_notes = String::new();
-        let mut git_branch = String::new();
-        if let Some(res) = git_res {
-            match res {
-                Ok(g) => {
-                    ahead = g.ahead;
-                    dirty = g.dirty;
-                    git_notes = g.commits_summary;
-                    git_branch = g.branch;
-                    check_err = None;
-                }
-                Err(e) => {
-                    if check_err.is_none() {
-                        check_err = Some(e);
-                    }
-                }
-            }
-        }
-
         let mode = if pkg_managed {
             "package_manager"
-        } else if release_newer && release_asset_url.is_some() && (!has_git || !has_cargo) {
+        } else if release_asset_url.is_some() {
             "release"
-        } else if release_newer && release_asset_url.is_some() && !dirty {
-            "release"
-        } else if has_git && has_cargo && ahead > 0 {
-            "git_cargo"
-        } else if release_newer && release_asset_url.is_some() {
-            "release"
-        } else if has_git && has_cargo {
-            "git_cargo"
+        } else if can_tag_build {
+            "tag_cargo"
         } else {
             "release"
         };
 
-        let available = (release_newer && (release_asset_url.is_some() || (has_git && has_cargo)))
-            || (has_git && has_cargo && ahead > 0);
-        let can_apply = available && !pkg_managed && !(mode == "git_cargo" && dirty);
-
-        let summary = if !release_notes.is_empty() && release_newer {
+        let available = release_newer && (release_asset_url.is_some() || can_tag_build);
+        let can_apply = available && !pkg_managed;
+        let summary = if release_newer {
             release_notes.lines().take(6).collect::<Vec<_>>().join("\n")
         } else {
-            git_notes
+            String::new()
         };
 
         let val = json!({
@@ -471,9 +426,6 @@ mod self_updater {
             "available": available,
             "can_apply": can_apply,
             "mode": mode,
-            "ahead": ahead,
-            "branch": git_branch,
-            "dirty": dirty,
             "package_managed": pkg_managed,
             "asset": release_asset_name,
             "has_asset_url": release_asset_url.is_some(),
@@ -617,76 +569,64 @@ mod self_updater {
             return Err(format!("{active_runs} active run(s) in progress"));
         }
 
-        set_status("checking", "Checking latest version…", None, None, false).await;
-        let info = check(&app.root, &app.http, true).await;
-        if !info["available"].as_bool().unwrap_or(false) {
-            set_status("idle", "Already up to date.", None, None, false).await;
+        set_status("checking", "Checking latest release…", None, None, false).await;
+        let rel = fetch_latest_release(&app.http)
+            .await?
+            .ok_or_else(|| "No release found on GitHub".to_string())?;
+        let current_ver = env!("CARGO_PKG_VERSION");
+        if !is_newer_version(&rel.version, current_ver) {
+            set_status("idle", "Already on latest release.", None, None, false).await;
             return Ok(());
         }
 
-        let mode = info["mode"].as_str().unwrap_or("release");
-        let repo_root = detect_repo_root(&app.root, &exe);
-        let has_git = repo_root.as_ref().is_some_and(|r| r.join(".git").exists()) && tool_exists("git");
-        let mut target_ver = info["latest_version"].as_str().map(ToString::to_string);
+        let target_ver = Some(rel.version.clone());
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+        let tmp_dir = std::env::temp_dir().join(format!("railbot-upd-{}-{nonce}", std::process::id()));
+        fs::create_dir_all(&tmp_dir).map_err(|e| format!("Temp dir failed: {e}"))?;
 
-        if mode == "release" {
+        if let Some(asset_url) = rel.asset_url {
             let dl_http = reqwest::Client::builder()
                 .timeout(Duration::from_secs(120))
                 .user_agent("railbot")
                 .build()
                 .map_err(|e| format!("HTTP client error: {e}"))?;
-            let rel = fetch_latest_release(&dl_http)
-                .await?
-                .ok_or_else(|| "No release found on GitHub".to_string())?;
-            let asset_url = rel.asset_url.ok_or_else(|| "No prebuilt archive for this OS/arch".to_string())?;
-            target_ver = Some(rel.version.clone());
 
             set_status("downloading", format!("Downloading v{}…", rel.version), None, target_ver.clone(), false).await;
-            let bytes = dl_http
-                .get(&asset_url)
-                .send()
-                .await
-                .map_err(|e| format!("Download failed: {e}"))?
-                .error_for_status()
-                .map_err(|e| format!("Download HTTP error: {e}"))?
-                .bytes()
-                .await
-                .map_err(|e| format!("Download read failed: {e}"))?;
+            let bytes = match dl_http.get(&asset_url).send().await.and_then(|r| r.error_for_status()) {
+                Ok(resp) => resp.bytes().await.map_err(|e| format!("Download read failed: {e}"))?,
+                Err(e) => {
+                    let _ = fs::remove_dir_all(&tmp_dir);
+                    return Err(format!("Download failed: {e}"));
+                }
+            };
 
             if let Some(sha_url) = rel.sha_url {
                 set_status("verifying", "Verifying SHA-256 checksum…", None, target_ver.clone(), false).await;
-                let sha_txt = dl_http
-                    .get(&sha_url)
-                    .send()
-                    .await
-                    .map_err(|e| format!("Checksum download failed: {e}"))?
-                    .error_for_status()
-                    .map_err(|e| format!("Checksum HTTP error: {e}"))?
-                    .text()
-                    .await
-                    .map_err(|e| format!("Checksum read failed: {e}"))?;
-                let expected = sha_txt.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
-                if expected.len() != 64 {
-                    return Err("Malformed SHA-256 checksum file".into());
-                }
-                let actual = sha256_hex(&bytes);
-                if actual != expected {
-                    return Err(format!("Checksum mismatch (expected {expected}, got {actual})"));
+                if let Ok(resp) = dl_http.get(&sha_url).send().await.and_then(|r| r.error_for_status()) {
+                    if let Ok(sha_txt) = resp.text().await {
+                        let expected = sha_txt.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
+                        if expected.len() == 64 {
+                            let actual = sha256_hex(&bytes);
+                            if actual != expected {
+                                let _ = fs::remove_dir_all(&tmp_dir);
+                                return Err(format!("Checksum mismatch (expected {expected}, got {actual})"));
+                            }
+                        }
+                    }
                 }
             }
 
-            let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
-            let tmp_dir = std::env::temp_dir().join(format!("railbot-upd-{}-{nonce}", std::process::id()));
-            fs::create_dir_all(&tmp_dir).map_err(|e| format!("Temp dir failed: {e}"))?;
             let tgz = tmp_dir.join("release.tar.gz");
-            fs::write(&tgz, &bytes).map_err(|e| format!("Write archive failed: {e}"))?;
+            if let Err(e) = fs::write(&tgz, &bytes) {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(format!("Write archive failed: {e}"));
+            }
 
             let extract_dir = tmp_dir.join("extracted");
-            fs::create_dir_all(&extract_dir).map_err(|e| format!("Extract dir failed: {e}"))?;
+            let _ = fs::create_dir_all(&extract_dir);
             let tgz_str = tgz.to_string_lossy().to_string();
             let ext_str = extract_dir.to_string_lossy().to_string();
-            let tar_res = run_cmd("tar", &["-xzf", &tgz_str, "-C", &ext_str], None, false).await;
-            if let Err(e) = tar_res {
+            if let Err(e) = run_cmd("tar", &["-xzf", &tgz_str, "-C", &ext_str], None, false).await {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(format!("Archive extract failed: {e}"));
             }
@@ -704,13 +644,7 @@ mod self_updater {
                 return Err(e);
             }
 
-            if has_git {
-                if let Some(r) = repo_root.as_deref() {
-                    let _ = run_cmd("git", &["pull", "--ff-only"], Some(r), true).await;
-                }
-            }
-
-            set_status("swapping", "Installing files…", None, target_ver.clone(), false).await;
+            set_status("swapping", "Installing release files…", None, target_ver.clone(), false).await;
             if let Err(e) = sync_runtime_assets(&root_in_tar, &app.root) {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
@@ -719,37 +653,43 @@ mod self_updater {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
             }
-            let _ = fs::remove_dir_all(&tmp_dir);
-        } else {
-            let repo = repo_root.ok_or_else(|| "Git/Cargo workspace not found".to_string())?;
-            let st = run_cmd("git", &["status", "--porcelain", "--untracked-files=no"], Some(&repo), true).await?;
-            if !st.trim().is_empty() {
-                return Err("Tracked files modified locally; commit or stash before updating.".into());
+        } else if tool_exists("git") && tool_exists("cargo") {
+            let repo_url = format!("https://github.com/{GITHUB_REPO}.git");
+            let src_dir = tmp_dir.join("src");
+            let src_str = src_dir.to_string_lossy().to_string();
+
+            set_status("downloading", format!("Fetching {}…", rel.tag), None, target_ver.clone(), false).await;
+            if let Err(e) = run_cmd("git", &["clone", "--depth", "1", "--branch", &rel.tag, &repo_url, &src_str], None, true).await {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
             }
 
-            set_status("pulling", "Pulling latest commits…", None, target_ver.clone(), false).await;
-            run_cmd("git", &["pull", "--ff-only"], Some(&repo), true).await?;
-
-            set_status("building", "Building release binary (cargo)…", None, target_ver.clone(), false).await;
-            let manifest = repo.join("Cargo.toml");
+            set_status("building", format!("Building v{} (cargo)…", rel.version), None, target_ver.clone(), false).await;
+            let manifest = src_dir.join("Cargo.toml");
             let manifest_str = manifest.to_string_lossy().to_string();
-            run_cmd("cargo", &["build", "--release", "--manifest-path", &manifest_str], Some(&repo), false).await?;
+            if let Err(e) = run_cmd("cargo", &["build", "--release", "--manifest-path", &manifest_str], Some(&src_dir), false).await {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
+            }
 
-            let built = repo.join("target/release/railbot");
-            if !built.is_file() {
-                return Err("Built binary missing at target/release/railbot".into());
+            let new_bin = src_dir.join("target/release/railbot");
+            if let Err(e) = verify_binary_file(&new_bin) {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
             }
-            let ver_out = verify_binary_file(&built)?;
-            if let Some(v) = ver_out.split_whitespace().nth(1) {
-                target_ver = Some(v.to_string());
+            set_status("swapping", "Installing release files…", None, target_ver.clone(), false).await;
+            let _ = sync_runtime_assets(&src_dir, &app.root);
+            if let Err(e) = swap_binary(&new_bin, &exe) {
+                let _ = fs::remove_dir_all(&tmp_dir);
+                return Err(e);
             }
-            if built != exe {
-                set_status("swapping", "Updating binary…", None, target_ver.clone(), false).await;
-                swap_binary(&built, &exe)?;
-            }
+        } else {
+            let _ = fs::remove_dir_all(&tmp_dir);
+            return Err("No prebuilt release binary for this platform and git/cargo unavailable.".into());
         }
 
-        // Cancel active streams & persist all loaded sessions cleanly before restart
+        let _ = fs::remove_dir_all(&tmp_dir);
+
         {
             let lock = app.sessions.lock().await;
             for sess in lock.values() {
