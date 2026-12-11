@@ -207,6 +207,7 @@ fn resolve_local_reasoning_effort(setting: &ReasoningSetting, levels: &[String])
 pub struct LlmClient {
     reasoning: std::sync::Mutex<Option<ReasoningSetting>>,
     last_model: std::sync::Mutex<String>,
+    last_fallback_model: std::sync::Mutex<Option<String>>,
     props_cache: std::sync::Mutex<Option<(String, String, Vec<String>)>>,
     http: Client,
     config: ProviderConfig,
@@ -673,6 +674,10 @@ impl LlmClient {
         self.last_model.lock().map(|g| g.clone()).unwrap_or_else(|_| self.config.model.clone())
     }
 
+    pub fn last_fallback_model(&self) -> Option<String> {
+        self.last_fallback_model.lock().ok().and_then(|g| g.clone())
+    }
+
     pub fn new(config: ProviderConfig) -> Self {
         let initial_model = config.model.clone();
         let http = Client::builder()
@@ -686,6 +691,7 @@ impl LlmClient {
         Self {
             reasoning: std::sync::Mutex::new(None),
             last_model: std::sync::Mutex::new(initial_model),
+            last_fallback_model: std::sync::Mutex::new(None),
             props_cache: std::sync::Mutex::new(None),
             http,
             config,
@@ -1223,6 +1229,9 @@ impl LlmClient {
             .chain(self.config.fallback_models.iter().map(String::as_str))
             .collect();
 
+        if let Ok(mut g) = self.last_fallback_model.lock() {
+            *g = None;
+        }
         let mut last_err = anyhow::anyhow!("No model configured");
         let mut attempts: Vec<String> = Vec::new();
         for (idx, model) in candidates.iter().enumerate() {
@@ -1255,7 +1264,14 @@ impl LlmClient {
                     )
                     .await
                 {
-                    Ok(res) => return Ok(res),
+                    Ok(res) => {
+                        if idx > 0 {
+                            if let Ok(mut g) = self.last_fallback_model.lock() {
+                                *g = Some((*model).to_string());
+                            }
+                        }
+                        return Ok(res);
+                    }
                     Err((err, retryable, can_retry_same, retry_after)) => {
                         let reason = summarize_attempt_error(&err);
                         last_err = err;
@@ -2025,6 +2041,7 @@ mod tests {
         let (ans, _, _, _) = client.stream_chat_raw(&[ChatMessage::user("ping")], None, None, |_, _| {}).await.unwrap();
         assert_eq!(ans, "hi");
         assert_eq!(client.last_model(), "gemini-3.8-flash-202612");
+        assert_eq!(client.last_fallback_model(), None);
     }
 
     #[tokio::test]
@@ -2105,6 +2122,7 @@ mod tests {
         assert_eq!(reply, "ok");
         assert_eq!(streamed, "\n↳ gemini-3.8-flash\nok");
         assert_eq!(client.last_model(), "gemini-3.8-flash");
+        assert_eq!(client.last_fallback_model().as_deref(), Some("gemini-3.8-flash"));
     }
 
     #[tokio::test]

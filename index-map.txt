@@ -41,7 +41,8 @@
 #   ├── projects/chat2/.gitkeep
 #   ├── projects/flint/.gitkeep
 #   ├── projects/gem35/.gitkeep
-#   ├── projects/inkling2/.gitkeep
+#   ├── projects/inkling2a/.gitkeep
+#   ├── projects/inkling2b/.gitkeep
 #   ├── projects/nemo/.gitkeep
 #   ├── projects/tokenlab/.gitkeep
 #   ├── railbot.desktop                  - [Desktop Entry]
@@ -59,7 +60,6 @@
 #   ├── src/state.rs                     - types: CompactCmd, WorkspaceSession
 #   ├── src/tools.rs                     - fn: is_env_tool_blocked, is_read_only_tool, get_tools_schema
 #   ├── src/ui.html                      - --bg: #0c0c0e;
-#   ├── src/ui.html.floating_blob        - --bg: #0c0c0e;
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
 #   ├── themes/aistudio.json             - "name": "Aistudio",
 #   ├── themes/chatgpt.json              - "name": "ChatGPT",
@@ -104,18 +104,34 @@
 
 ### `src/main.rs`
 ```rust
-  L088: impl Default for RailConfig {
-    L089: fn default() -> Self;
+  L040: impl Drop for ActiveRunGuard {
+    L041: fn drop(&mut self);
   }
-  L6447: async fn main() -> Result<()>;
-  L6468: mod tests;
-  L7669: mod voice_tests;
-  L7827: mod reasoning_resolve_tests;
-  L7840: mod chat_cfg_tests;
-  L7883: mod atomic_perm_tests;
-  L7950: mod profile_route_tests;
-  L7989: mod noctalia_theme_tests;
-  L8017: mod theme_passthrough_tests;
+  L046: mod self_updater;
+  L060: pub struct UpdateStatus { pub phase: String, pub detail: String, pub error: Option<String>, ... (5 fields) }
+  L069: impl Default for UpdateStatus {
+    L070: fn default() -> Self;
+  }
+  L114: pub async fn get_status() -> UpdateStatus;
+  L118: pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)>;
+  L128: pub fn is_newer_version(candidate: &str, current: &str) -> bool;
+  L135: pub fn release_asset_name_for(os: &str, arch: &str) -> Option<&'static str>;
+  L145: pub fn sha256_hex(data: &[u8]) -> String;
+  L366: pub async fn check(_app_root: &Path, http: &reqwest :: Client, force: bool) -> Value;
+  L740: pub async fn start_apply(app: Arc<AppRuntime>, force: bool) ->(u16, Value);
+  L821: impl Default for RailConfig {
+    L822: fn default() -> Self;
+  }
+  L7237: async fn main() -> Result<()>;
+  L7262: mod updater_tests;
+  L7291: mod tests;
+  L8507: mod voice_tests;
+  L8665: mod reasoning_resolve_tests;
+  L8678: mod chat_cfg_tests;
+  L8721: mod atomic_perm_tests;
+  L8788: mod profile_route_tests;
+  L8827: mod noctalia_theme_tests;
+  L8855: mod theme_passthrough_tests;
 ```
 
 ### `src/adapter.rs`
@@ -140,16 +156,17 @@
     L094: pub fn content_as_str(&self) -> &str;
   }
   L207: pub struct LlmClient
-  L215: pub fn is_local_endpoint(url: &str) -> bool;
-  L228: pub fn format_endpoint(base_url: &str) -> String;
-  L661: impl LlmClient {
-    L662: pub fn set_reasoning(&self, setting: Option<ReasoningSetting>);
-    L672: pub fn last_model(&self) -> String;
-    L676: pub fn new(config: ProviderConfig) -> Self;
-    L1211: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
-    L1294: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+  L216: pub fn is_local_endpoint(url: &str) -> bool;
+  L229: pub fn format_endpoint(base_url: &str) -> String;
+  L662: impl LlmClient {
+    L663: pub fn set_reasoning(&self, setting: Option<ReasoningSetting>);
+    L673: pub fn last_model(&self) -> String;
+    L677: pub fn last_fallback_model(&self) -> Option<String>;
+    L681: pub fn new(config: ProviderConfig) -> Self;
+    L1217: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+    L1310: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
   }
-  L1440: mod tests;
+  L1456: mod tests;
 ```
 
 ### `src/config.rs`
@@ -275,7 +292,7 @@
   L313: pub fn read_task_spec(target_dir: &Path) -> Option<String>;
   L328: pub fn is_task_complete(text: &str) -> bool;
   L362: pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result<String, String>; // 3-Stage Resilient Replacer (Exact -> Indent-Delta Whitespace -> Fuzzy)
-  L506: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
-  L1059: mod tests;
-  L1232: mod hardening_tests;
+  L551: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
+  L1101: mod tests;
+  L1314: mod hardening_tests;
 ```

@@ -503,6 +503,51 @@ pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result
     Err("Target 'old_str' not found in file (even with whitespace tolerance and fuzzy matching). Use read_file to inspect exact lines.".into())
 }
 
+fn has_bwrap() -> bool {
+    static OK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OK.get_or_init(|| {
+        std::process::Command::new("bwrap")
+            .args(["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--", "true"])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    })
+}
+
+fn sandboxed_shell_command(cmd: &str, workspace: &Path, boundary: &SecurityBoundary) -> tokio::process::Command {
+    let ws = workspace.canonicalize().unwrap_or_else(|_| workspace.to_path_buf());
+    if !cfg!(target_os = "linux") || !has_bwrap() {
+        let mut c = tokio::process::Command::new("sh");
+        c.arg("-c").arg(cmd).current_dir(&ws);
+        return c;
+    }
+    let mut c = tokio::process::Command::new("bwrap");
+    c.args(["--die-with-parent", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]);
+    if let Some(home) = dirs::home_dir().map(|h| h.canonicalize().unwrap_or(h)) {
+        c.arg("--tmpfs").arg(&home);
+        // shortcut: binds only rustup/cargo caches from $HOME; add extra $HOME toolchains if needed
+        for sub in [".rustup", ".cargo/bin", ".cargo/registry", ".cargo/git"] {
+            let sub_path = home.join(sub);
+            if sub_path.exists() {
+                c.arg("--ro-bind").arg(&sub_path).arg(&sub_path);
+            }
+        }
+    }
+    c.arg("--bind").arg(&ws).arg(&ws);
+    for root in &boundary.extra_roots {
+        if root.exists() {
+            c.arg("--bind").arg(root).arg(root);
+        }
+    }
+    let env_path = crate::config::get_env_path();
+    if env_path.is_file() && (env_path.starts_with(&ws) || boundary.extra_roots.iter().any(|r| env_path.starts_with(r))) {
+        c.args(["--ro-bind", "/dev/null"]).arg(&env_path);
+    }
+    c.arg("--chdir").arg(&ws).args(["--", "sh", "-c", cmd]);
+    c
+}
+
 pub async fn execute_tool_with_auth(
     name: &str,
     raw_args: &str,
@@ -974,10 +1019,7 @@ pub async fn execute_tool_with_auth(
                 }
             }
 
-            let child = tokio::process::Command::new("sh")
-                .arg("-c")
-                .arg(cmd)
-                .current_dir(workspace)
+            let child = sandboxed_shell_command(cmd, workspace, boundary)
                 .env("PAGER", "cat")
                 .env("MANPAGER", "cat")
                 .env("GIT_PAGER", "cat")
@@ -1224,6 +1266,46 @@ mod tests {
         assert!(r_list.unwrap().contains("a.txt"));
         let s_out = r_search.unwrap();
         assert!(s_out.contains("a.txt:1:") && s_out.contains('…') && !s_out.contains("b.bin"));
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[tokio::test]
+    async fn test_run_command_bwrap_masks_home_and_allows_workspace() {
+        let tmp = std::env::temp_dir().join(format!("railbot_bwrap_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+        let bnd = SecurityBoundary::new_headless(&tmp);
+
+        let ws_ok = execute_tool_with_auth("run_command", r#"{"command":"echo ok > probe.txt && cat probe.txt"}"#, &tmp, &bnd, true)
+            .await
+            .unwrap();
+        assert_eq!(ws_ok.trim(), "ok");
+
+        if cfg!(target_os = "linux") && has_bwrap() {
+            let masked = execute_tool_with_auth(
+                "run_command",
+                r#"{"command":"test ! -e \"$HOME/.ssh\" && test ! -e \"$HOME/.config\" && echo masked"}"#,
+                &tmp,
+                &bnd,
+                true,
+            )
+            .await
+            .unwrap();
+            assert_eq!(masked.trim(), "masked");
+
+            let env_path = crate::config::get_env_path();
+            if env_path.is_file() {
+                if let Some(env_dir) = env_path.parent() {
+                    let env_bnd = SecurityBoundary::new_headless(env_dir);
+                    let out = sandboxed_shell_command("test ! -s .env && echo zero", env_dir, &env_bnd)
+                        .output()
+                        .await
+                        .unwrap();
+                    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "zero");
+                }
+            }
+        }
 
         let _ = fs::remove_dir_all(&tmp);
     }
