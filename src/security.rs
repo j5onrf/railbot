@@ -2,10 +2,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-const FORBIDDEN_SYS_DIRS: &[&str] =
-    &["/etc", "/usr", "/var", "/bin", "/sbin", "/opt", "/root", "/boot", "/sys", "/proc"];
+const FORBIDDEN_SYS_DIRS: &[&str] = &[
+    "/etc", "/usr", "/var", "/bin", "/sbin", "/opt", "/root", "/boot", "/sys", "/proc",
+];
 
-const SYSTEM_DEVICES: &[&str] = &["/dev/tty", "/dev/null", "/dev/urandom", "/dev/zero", "/dev/random"];
+const SYSTEM_DEVICES: &[&str] = &[
+    "/dev/tty",
+    "/dev/null",
+    "/dev/urandom",
+    "/dev/zero",
+    "/dev/random",
+];
 
 const MUTATING_COMMANDS: &[&str] = &[
     "sudo",
@@ -50,7 +57,8 @@ fn get_mutating_re() -> &'static regex::Regex {
 
 fn get_python_pip_re() -> &'static regex::Regex {
     PYTHON_PIP_RE.get_or_init(|| {
-        regex::Regex::new(r"\bpython[0-9.]*\s+-m\s*(pip|pip3|pipx|ensurepip|venv)\b").expect("Valid python pip regex")
+        regex::Regex::new(r"\bpython[0-9.]*\s+-m\s*(pip|pip3|pipx|ensurepip|venv)\b")
+            .expect("Valid python pip regex")
     })
 }
 
@@ -59,7 +67,20 @@ fn is_shell_boundary(b: u8) -> bool {
     b.is_ascii_whitespace()
         || matches!(
             b,
-            b'=' | b':' | b'"' | b'\'' | b'`' | b';' | b'(' | b')' | b'<' | b'>' | b'&' | b'|' | b'{' | b',' | b'*'
+            b'=' | b':'
+                | b'"'
+                | b'\''
+                | b'`'
+                | b';'
+                | b'('
+                | b')'
+                | b'<'
+                | b'>'
+                | b'&'
+                | b'|'
+                | b'{'
+                | b','
+                | b'*'
         )
 }
 
@@ -68,7 +89,9 @@ fn contains_sys_dir_token(lower: &str, sys_dir: &str) -> bool {
     for (idx, _) in lower.match_indices(sys_dir) {
         let before_ok = idx == 0 || is_shell_boundary(bytes[idx - 1]);
         let after_idx = idx + sys_dir.len();
-        let after_ok = after_idx == bytes.len() || bytes[after_idx] == b'/' || is_shell_boundary(bytes[after_idx]);
+        let after_ok = after_idx == bytes.len()
+            || bytes[after_idx] == b'/'
+            || is_shell_boundary(bytes[after_idx]);
         if before_ok && after_ok {
             return true;
         }
@@ -110,7 +133,8 @@ fn contains_outside_path(boundary: &SecurityBoundary, cmd: &str) -> bool {
             if (candidate.starts_with('~') && !candidate.starts_with("~/"))
                 || candidate.starts_with("$HOME")
                 || candidate.starts_with("${HOME")
-                || (is_outside_path_token(candidate) && boundary.is_outside(&boundary.resolve_path(candidate)))
+                || (is_outside_path_token(candidate)
+                    && boundary.is_outside(&boundary.resolve_path(candidate)))
             {
                 return true;
             }
@@ -170,8 +194,15 @@ pub struct SecurityBoundary {
 
 impl SecurityBoundary {
     pub fn new<P: AsRef<Path>>(workspace: P) -> Self {
-        let root = workspace.as_ref().canonicalize().unwrap_or_else(|_| workspace.as_ref().to_path_buf());
-        Self { root, extra_roots: Vec::new(), headless: false }
+        let root = workspace
+            .as_ref()
+            .canonicalize()
+            .unwrap_or_else(|_| workspace.as_ref().to_path_buf());
+        Self {
+            root,
+            extra_roots: Vec::new(),
+            headless: false,
+        }
     }
 
     pub fn new_headless<P: AsRef<Path>>(workspace: P) -> Self {
@@ -200,9 +231,13 @@ impl SecurityBoundary {
     }
 
     pub fn resolve_path(&self, target: &str) -> PathBuf {
-        let clean = target.trim().trim_matches(|c| c == '\'' || c == '"' || c == '`');
+        let clean = target
+            .trim()
+            .trim_matches(|c| c == '\'' || c == '"' || c == '`');
         if let Some(stripped) = clean.strip_prefix("~/") {
-            dirs::home_dir().map(|h| h.join(stripped)).unwrap_or_else(|| PathBuf::from(clean))
+            dirs::home_dir()
+                .map(|h| h.join(stripped))
+                .unwrap_or_else(|| PathBuf::from(clean))
         } else if clean.starts_with('/') {
             PathBuf::from(clean)
         } else {
@@ -363,7 +398,8 @@ impl SecurityBoundary {
             let parts: Vec<&str> = trimmed.split_whitespace().collect();
             if parts.len() >= 2 {
                 let flag = parts[1];
-                let readonly = flag.starts_with("-q") || flag == "--query" || flag == "-ss" || flag == "-si";
+                let readonly =
+                    flag.starts_with("-q") || flag == "--query" || flag == "-ss" || flag == "-si";
                 if readonly {
                     return None;
                 }
@@ -399,7 +435,6 @@ impl SecurityBoundary {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -408,7 +443,10 @@ mod tests {
     fn test_check_command_avoids_workspace_false_positives_and_catches_real_escapes() {
         let b = SecurityBoundary::new_headless(".");
         assert_eq!(b.check_command("./.venv/bin/pytest -q"), None);
-        assert_eq!(b.check_command("cargo test --manifest-path src/sys/Cargo.toml"), None);
+        assert_eq!(
+            b.check_command("cargo test --manifest-path src/sys/Cargo.toml"),
+            None
+        );
         assert_eq!(b.check_command("node_modules/.bin/tsc --noEmit"), None);
         assert!(b.check_command("cat /etc/passwd").is_some());
         assert!(b.check_command("PATH=/usr/bin:/bin ls").is_some());
@@ -418,7 +456,8 @@ mod tests {
 
     #[test]
     fn test_is_outside_blocks_nonexistent_parent_traversal() {
-        let tmp = std::env::temp_dir().join(format!("rs_sec_traversal_test_{}", std::process::id()));
+        let tmp =
+            std::env::temp_dir().join(format!("rs_sec_traversal_test_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
         let b = SecurityBoundary::new_headless(&tmp);
@@ -439,14 +478,26 @@ mod tests {
         fs::create_dir_all(&sib).unwrap();
         let b = SecurityBoundary::new_headless(&ws);
 
-        assert_eq!(b.check_command(&format!("find {} -type f 2>/dev/null", ws.display())), None);
+        assert_eq!(
+            b.check_command(&format!("find {} -type f 2>/dev/null", ws.display())),
+            None
+        );
         assert_eq!(b.check_command("python3 -c 'print(1/2)'"), None);
         assert_eq!(b.check_command("curl https://example.com/a/b"), None);
-        assert_eq!(b.check_command(&format!("ls -la {}", sib.display())), Some("outside workspace path"));
+        assert_eq!(
+            b.check_command(&format!("ls -la {}", sib.display())),
+            Some("outside workspace path")
+        );
         assert_eq!(b.check_command("ls ~"), Some("outside workspace path"));
-        assert_eq!(b.check_command("ls -la ~/.config/railbot/"), Some("outside workspace path"));
+        assert_eq!(
+            b.check_command("ls -la ~/.config/railbot/"),
+            Some("outside workspace path")
+        );
         assert_eq!(b.check_command("ls .."), Some("outside workspace path"));
-        assert_eq!(b.check_command("cat /tmp/outside.txt"), Some("outside workspace path"));
+        assert_eq!(
+            b.check_command("cat /tmp/outside.txt"),
+            Some("outside workspace path")
+        );
 
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -466,8 +517,14 @@ mod tests {
         assert!(!b.is_outside(&allowed.join("file.txt")));
         assert!(b.is_outside(&secret.join("key.txt")));
         assert!(b.is_outside(&allowed.join("nonexistent/../../secret/key.txt")));
-        assert_eq!(b.check_command(&format!("ls -la {}", allowed.display())), None);
-        assert_eq!(b.check_command(&format!("ls -la {}", secret.display())), Some("outside workspace path"));
+        assert_eq!(
+            b.check_command(&format!("ls -la {}", allowed.display())),
+            None
+        );
+        assert_eq!(
+            b.check_command(&format!("ls -la {}", secret.display())),
+            Some("outside workspace path")
+        );
         assert_eq!(b.child(&ws).extra_roots.len(), 1);
 
         let _ = fs::remove_dir_all(&tmp);

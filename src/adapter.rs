@@ -30,7 +30,10 @@ fn looks_like_code_literal_line(delim: char, leading_ws: usize, rest: &str) -> b
     }
     let starts_with_val = t.starts_with(['"', '\'', '[', '{'])
         || t.starts_with(|c: char| c.is_ascii_digit())
-        || matches!(t.trim_end_matches(','), "true" | "false" | "null" | "None" | "True" | "False");
+        || matches!(
+            t.trim_end_matches(','),
+            "true" | "false" | "null" | "None" | "True" | "False"
+        );
     let no_inner_kv = !t.contains(": ");
     (starts_with_val && t.ends_with(',') && no_inner_kv)
         || (leading_ws > 0 && (starts_with_val || t.ends_with(',')) && no_inner_kv)
@@ -201,11 +204,15 @@ pub fn normalize_params(map: &mut serde_json::Map<String, serde_json::Value>) {
 
     // Heal container path hallucinations without corrupting real repo subdirs or system boundary probes
     const PRESERVED_ROOTS: &[&str] = &[
-        "/tmp", "/home", "/dev", "/etc", "/usr", "/var", "/bin", "/sbin", "/opt", "/root", "/boot", "/sys", "/proc",
+        "/tmp", "/home", "/dev", "/etc", "/usr", "/var", "/bin", "/sbin", "/opt", "/root", "/boot",
+        "/sys", "/proc",
     ];
     if let Some(serde_json::Value::String(p)) = map.get_mut("path") {
         let mut s = p.trim();
-        if matches!(s, "/workspace" | "/workspace/" | "/app" | "/app/" | "/project" | "/project/") {
+        if matches!(
+            s,
+            "/workspace" | "/workspace/" | "/app" | "/app/" | "/project" | "/project/"
+        ) {
             s = ".";
         } else {
             for prefix in &["/workspace/", "/app/", "/project/"] {
@@ -215,7 +222,9 @@ pub fn normalize_params(map: &mut serde_json::Map<String, serde_json::Value>) {
                 }
             }
             if s.starts_with('/')
-                && !PRESERVED_ROOTS.iter().any(|r| s == *r || s.strip_prefix(r).is_some_and(|rest| rest.starts_with('/')))
+                && !PRESERVED_ROOTS
+                    .iter()
+                    .any(|r| s == *r || s.strip_prefix(r).is_some_and(|rest| rest.starts_with('/')))
             {
                 s = s.trim_start_matches('/');
             }
@@ -292,13 +301,19 @@ fn looks_like_object_key_start(s: &str, allow_single: bool) -> bool {
         return closed && chars.find(|c| !c.is_ascii_whitespace()) == Some(':');
     }
     if first.is_ascii_alphabetic() || first == '_' {
-        let tail = s.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+        let tail =
+            s.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-');
         return tail.trim_start().starts_with(':');
     }
     false
 }
 
-fn is_likely_closing_quote(rest: &str, stack: &[char], is_key_str: bool, allow_single: bool) -> bool {
+fn is_likely_closing_quote(
+    rest: &str,
+    stack: &[char],
+    is_key_str: bool,
+    allow_single: bool,
+) -> bool {
     let after = rest.trim_start();
     let Some(next) = after.chars().next() else {
         return true;
@@ -336,7 +351,10 @@ fn is_likely_closing_quote(rest: &str, stack: &[char], is_key_str: bool, allow_s
                     || after_comma.starts_with(']')
                     || matches!(
                         after_comma.chars().next(),
-                        Some('"' | '\'' | '{' | '[' | '-' | '0'..='9' | 't' | 'f' | 'n' | 'T' | 'F' | 'N')
+                        Some(
+                            '"' | '\'' | '{' | '[' | '-' | '0'
+                                ..='9' | 't' | 'f' | 'n' | 'T' | 'F' | 'N'
+                        )
                     )
             }
             _ => false,
@@ -359,7 +377,11 @@ fn push_escaped_str_char(out: &mut String, ch: char) {
     }
 }
 
-fn repair_json_pass(s: &str, allow_single: bool, heal_inner_quotes: bool) -> Option<serde_json::Value> {
+fn repair_json_pass(
+    s: &str,
+    allow_single: bool,
+    heal_inner_quotes: bool,
+) -> Option<serde_json::Value> {
     let mut balanced = String::with_capacity(s.len() + 16);
     let mut in_str: Option<char> = None;
     let mut escape = false;
@@ -394,7 +416,9 @@ fn repair_json_pass(s: &str, allow_single: bool, heal_inner_quotes: bool) -> Opt
             }
             if ch == delim {
                 let rest = &s[idx + ch.len_utf8()..];
-                if heal_inner_quotes && !is_likely_closing_quote(rest, &stack, is_key_str, allow_single) {
+                if heal_inner_quotes
+                    && !is_likely_closing_quote(rest, &stack, is_key_str, allow_single)
+                {
                     if delim == '"' {
                         balanced.push_str("\\\"");
                     } else {
@@ -609,7 +633,10 @@ mod tests {
     #[test]
     fn test_strip_line_gutters_preserves_timestamps_and_strips_gutters() {
         let input = "12: fn test() {\n13:     let time = \"12:30:00\";\n14: }\n";
-        assert_eq!(strip_line_gutters(input), "fn test() {\n    let time = \"12:30:00\";\n}\n");
+        assert_eq!(
+            strip_line_gutters(input),
+            "fn test() {\n    let time = \"12:30:00\";\n}\n"
+        );
     }
 
     #[test]
@@ -639,9 +666,18 @@ mod tests {
     #[test]
     fn test_normalize_params_cleans_aliases_and_handles_empty_canonical() {
         let mut map = serde_json::Map::new();
-        map.insert("path".to_string(), serde_json::Value::String("".to_string()));
-        map.insert("filepath".to_string(), serde_json::Value::String("/workspace/src/lib.rs".to_string()));
-        map.insert("force".to_string(), serde_json::Value::String("true".to_string()));
+        map.insert(
+            "path".to_string(),
+            serde_json::Value::String("".to_string()),
+        );
+        map.insert(
+            "filepath".to_string(),
+            serde_json::Value::String("/workspace/src/lib.rs".to_string()),
+        );
+        map.insert(
+            "force".to_string(),
+            serde_json::Value::String("true".to_string()),
+        );
 
         normalize_params(&mut map);
         assert!(!map.contains_key("filepath"));
@@ -652,12 +688,18 @@ mod tests {
     #[test]
     fn test_normalize_params_preserves_real_subdirs_and_system_roots() {
         let mut map = serde_json::Map::new();
-        map.insert("path".to_string(), serde_json::Value::String("app/page.tsx".to_string()));
+        map.insert(
+            "path".to_string(),
+            serde_json::Value::String("app/page.tsx".to_string()),
+        );
         normalize_params(&mut map);
         assert_eq!(map["path"], "app/page.tsx");
 
         let mut sys_map = serde_json::Map::new();
-        sys_map.insert("path".to_string(), serde_json::Value::String("/etc/passwd".to_string()));
+        sys_map.insert(
+            "path".to_string(),
+            serde_json::Value::String("/etc/passwd".to_string()),
+        );
         normalize_params(&mut sys_map);
         assert_eq!(sys_map["path"], "/etc/passwd");
     }
@@ -684,7 +726,8 @@ mod tests {
         assert_eq!(tail_map["path"], "src/lib.rs");
         assert_eq!(tail_map["line_start"], -40);
 
-        let mcp_repaired = repair_tool_args("mcp_photocraft_text", r#"{"text":"hi","query":"foo",}"#);
+        let mcp_repaired =
+            repair_tool_args("mcp_photocraft_text", r#"{"text":"hi","query":"foo",}"#);
         let mcp_val: serde_json::Value = serde_json::from_str(&mcp_repaired).unwrap();
         assert_eq!(mcp_val["text"], "hi");
         assert_eq!(mcp_val["query"], "foo");
@@ -724,7 +767,10 @@ mod tests {
     #[test]
     fn test_heal_json_args_handles_slm_escapes_inner_quotes_and_wrappers() {
         let bash_q = r#"{"command": "python3 -c "print('hi')""}"#;
-        assert_eq!(heal_json_args(bash_q)["command"], r#"python3 -c "print('hi')""#);
+        assert_eq!(
+            heal_json_args(bash_q)["command"],
+            r#"python3 -c "print('hi')""#
+        );
 
         let multi_q = r#"{"content": "def f():\n    return "ok"\n", "path": "f.py"}"#;
         let healed_multi = heal_json_args(multi_q);
@@ -739,9 +785,18 @@ mod tests {
         assert_eq!(healed_win["a"], "A");
         assert_eq!(healed_win["b"], r"C:\users\me");
 
-        assert_eq!(heal_json_args("```json {\"path\": \"a.rs\"} ```")["path"], "a.rs");
-        assert_eq!(heal_json_args("Args:\n{\"path\": \"a.rs\"}\n</tool_call>")["path"], "a.rs");
-        assert_eq!(heal_json_args(r#"{"path": "demo.py"}{"command": "python3"}"#)["path"], "demo.py");
+        assert_eq!(
+            heal_json_args("```json {\"path\": \"a.rs\"} ```")["path"],
+            "a.rs"
+        );
+        assert_eq!(
+            heal_json_args("Args:\n{\"path\": \"a.rs\"}\n</tool_call>")["path"],
+            "a.rs"
+        );
+        assert_eq!(
+            heal_json_args(r#"{"path": "demo.py"}{"command": "python3"}"#)["path"],
+            "demo.py"
+        );
         assert_eq!(heal_json_args(r#"{"path": "a.rs"}}"#)["path"], "a.rs");
         assert_eq!(heal_json_args(r#""{\"path\": \"a.rs\"}""#)["path"], "a.rs");
 
@@ -757,6 +812,9 @@ mod tests {
         assert_eq!(heal_json_args(js_keys)["overwrite"], true);
 
         assert_eq!(heal_json_args(r#"{"path": "a.rs", "overw"#)["path"], "a.rs");
-        assert_eq!(heal_json_args(r#"{"path": "a.rs", "overwrite":"#)["path"], "a.rs");
+        assert_eq!(
+            heal_json_args(r#"{"path": "a.rs", "overwrite":"#)["path"],
+            "a.rs"
+        );
     }
 }

@@ -14,8 +14,8 @@ use tokio::sync::{mpsc, oneshot, Mutex};
 use railbot::adapter;
 use railbot::client::{format_endpoint, is_local_endpoint, ChatMessage, LlmClient};
 use railbot::config::{
-    get_env_path, get_local_port, get_max_rounds, get_max_tokens, pick_active_model_from_list, set_profile_max_tokens,
-    strip_inline_comment, ProviderConfig, ToolTier, WorkspaceConfig,
+    get_env_path, get_local_port, get_max_rounds, get_max_tokens, pick_active_model_from_list,
+    set_profile_max_tokens, strip_inline_comment, ProviderConfig, ToolTier, WorkspaceConfig,
 };
 use railbot::mcp::{self, McpServerConfig};
 use railbot::profile::{build_system_prompt, Profile, ReasoningSetting};
@@ -144,18 +144,20 @@ mod self_updater {
 
     pub fn sha256_hex(data: &[u8]) -> String {
         const K: [u32; 64] = [
-            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+            0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+            0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+            0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+            0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+            0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+            0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+            0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+            0xc67178f2,
         ];
         let mut h: [u32; 8] = [
-            0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-            0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+            0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+            0x5be0cd19,
         ];
         let bit_len = (data.len() as u64).wrapping_mul(8);
         let mut msg = data.to_vec();
@@ -167,18 +169,30 @@ mod self_updater {
         for chunk in msg.chunks_exact(64) {
             let mut w = [0u32; 64];
             for i in 0..16 {
-                w[i] = u32::from_be_bytes([chunk[i * 4], chunk[i * 4 + 1], chunk[i * 4 + 2], chunk[i * 4 + 3]]);
+                w[i] = u32::from_be_bytes([
+                    chunk[i * 4],
+                    chunk[i * 4 + 1],
+                    chunk[i * 4 + 2],
+                    chunk[i * 4 + 3],
+                ]);
             }
             for i in 16..64 {
                 let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
                 let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
-                w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+                w[i] = w[i - 16]
+                    .wrapping_add(s0)
+                    .wrapping_add(w[i - 7])
+                    .wrapping_add(s1);
             }
             let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
             for i in 0..64 {
                 let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
                 let ch = (e & f) ^ ((!e) & g);
-                let temp1 = hh.wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+                let temp1 = hh
+                    .wrapping_add(s1)
+                    .wrapping_add(ch)
+                    .wrapping_add(K[i])
+                    .wrapping_add(w[i]);
                 let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
                 let maj = (a & b) ^ (a & c) ^ (b & c);
                 let temp2 = s0.wrapping_add(maj);
@@ -231,7 +245,12 @@ mod self_updater {
             .is_ok_and(|s| s.success())
     }
 
-    async fn run_cmd(prog: &str, args: &[&str], cwd: Option<&Path>, git_non_interactive: bool) -> Result<String, String> {
+    async fn run_cmd(
+        prog: &str,
+        args: &[&str],
+        cwd: Option<&Path>,
+        git_non_interactive: bool,
+    ) -> Result<String, String> {
         let mut cmd = tokio::process::Command::new(prog);
         cmd.args(args)
             .stdin(Stdio::null())
@@ -326,21 +345,37 @@ mod self_updater {
             }
             if resp.status().is_success() {
                 if let Ok(j) = resp.json::<Value>().await {
-                    let tag = j.get("tag_name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+                    let tag = j
+                        .get("tag_name")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .trim()
+                        .to_string();
                     if tag.is_empty() {
                         return Ok(None);
                     }
                     let version = tag.trim_start_matches(['v', 'V']).to_string();
-                    let notes = j.get("body").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
-                    let wanted = release_asset_name_for(std::env::consts::OS, std::env::consts::ARCH);
+                    let notes = j
+                        .get("body")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .trim()
+                        .to_string();
+                    let wanted =
+                        release_asset_name_for(std::env::consts::OS, std::env::consts::ARCH);
                     let mut asset_url = None;
                     let mut sha_url = None;
                     let mut asset_name = None;
-                    if let (Some(w), Some(assets)) = (wanted, j.get("assets").and_then(|v| v.as_array())) {
+                    if let (Some(w), Some(assets)) =
+                        (wanted, j.get("assets").and_then(|v| v.as_array()))
+                    {
                         let sha_wanted = format!("{w}.sha256");
                         for a in assets {
                             let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
-                            let dl = a.get("browser_download_url").and_then(|v| v.as_str()).unwrap_or("");
+                            let dl = a
+                                .get("browser_download_url")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("");
                             if name == w && !dl.is_empty() {
                                 asset_url = Some(dl.to_string());
                                 asset_name = Some(name.to_string());
@@ -447,7 +482,8 @@ mod self_updater {
             return Err("Downloaded binary is unexpectedly small".into());
         }
         let mut magic = [0u8; 4];
-        f.read_exact(&mut magic).map_err(|e| format!("Read magic failed: {e}"))?;
+        f.read_exact(&mut magic)
+            .map_err(|e| format!("Read magic failed: {e}"))?;
         let ok_magic = if cfg!(target_os = "linux") {
             magic == [0x7f, b'E', b'L', b'F']
         } else if cfg!(target_os = "macos") {
@@ -497,7 +533,14 @@ mod self_updater {
     }
 
     fn sync_runtime_assets(src_dir: &Path, data_dir: &Path) -> Result<(), String> {
-        for f in ["launch.sh", "setup.sh", "railbot.desktop", "system_instructions.md", "README.md", "LICENSE"] {
+        for f in [
+            "launch.sh",
+            "setup.sh",
+            "railbot.desktop",
+            "system_instructions.md",
+            "README.md",
+            "LICENSE",
+        ] {
             let sp = src_dir.join(f);
             if sp.is_file() {
                 let dp = data_dir.join(f);
@@ -523,7 +566,10 @@ mod self_updater {
 
     fn swap_binary(new_bin: &Path, target_exe: &Path) -> Result<(), String> {
         let parent = target_exe.parent().ok_or("Missing executable parent dir")?;
-        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis();
         let staged = parent.join(format!(".railbot.new.{nonce}"));
         let backup = parent.join("railbot.bak");
 
@@ -562,7 +608,9 @@ mod self_updater {
     async fn apply_inner(app: Arc<AppRuntime>, force: bool) -> Result<(), String> {
         let exe = current_exe_canonical()?;
         if is_package_managed(&exe) {
-            return Err("Managed by system package manager (yay/brew); update via package manager.".into());
+            return Err(
+                "Managed by system package manager (yay/brew); update via package manager.".into(),
+            );
         }
         let active_runs = ACTIVE_RUN_COUNT.load(Ordering::SeqCst);
         if active_runs > 0 && !force {
@@ -580,8 +628,12 @@ mod self_updater {
         }
 
         let target_ver = Some(rel.version.clone());
-        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
-        let tmp_dir = std::env::temp_dir().join(format!("railbot-upd-{}-{nonce}", std::process::id()));
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis();
+        let tmp_dir =
+            std::env::temp_dir().join(format!("railbot-upd-{}-{nonce}", std::process::id()));
         fs::create_dir_all(&tmp_dir).map_err(|e| format!("Temp dir failed: {e}"))?;
 
         if let Some(asset_url) = rel.asset_url {
@@ -591,9 +643,24 @@ mod self_updater {
                 .build()
                 .map_err(|e| format!("HTTP client error: {e}"))?;
 
-            set_status("downloading", format!("Downloading v{}…", rel.version), None, target_ver.clone(), false).await;
-            let bytes = match dl_http.get(&asset_url).send().await.and_then(|r| r.error_for_status()) {
-                Ok(resp) => resp.bytes().await.map_err(|e| format!("Download read failed: {e}"))?,
+            set_status(
+                "downloading",
+                format!("Downloading v{}…", rel.version),
+                None,
+                target_ver.clone(),
+                false,
+            )
+            .await;
+            let bytes = match dl_http
+                .get(&asset_url)
+                .send()
+                .await
+                .and_then(|r| r.error_for_status())
+            {
+                Ok(resp) => resp
+                    .bytes()
+                    .await
+                    .map_err(|e| format!("Download read failed: {e}"))?,
                 Err(e) => {
                     let _ = fs::remove_dir_all(&tmp_dir);
                     return Err(format!("Download failed: {e}"));
@@ -601,15 +668,33 @@ mod self_updater {
             };
 
             if let Some(sha_url) = rel.sha_url {
-                set_status("verifying", "Verifying SHA-256 checksum…", None, target_ver.clone(), false).await;
-                if let Ok(resp) = dl_http.get(&sha_url).send().await.and_then(|r| r.error_for_status()) {
+                set_status(
+                    "verifying",
+                    "Verifying SHA-256 checksum…",
+                    None,
+                    target_ver.clone(),
+                    false,
+                )
+                .await;
+                if let Ok(resp) = dl_http
+                    .get(&sha_url)
+                    .send()
+                    .await
+                    .and_then(|r| r.error_for_status())
+                {
                     if let Ok(sha_txt) = resp.text().await {
-                        let expected = sha_txt.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
+                        let expected = sha_txt
+                            .split_whitespace()
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_lowercase();
                         if expected.len() == 64 {
                             let actual = sha256_hex(&bytes);
                             if actual != expected {
                                 let _ = fs::remove_dir_all(&tmp_dir);
-                                return Err(format!("Checksum mismatch (expected {expected}, got {actual})"));
+                                return Err(format!(
+                                    "Checksum mismatch (expected {expected}, got {actual})"
+                                ));
                             }
                         }
                     }
@@ -638,13 +723,27 @@ mod self_updater {
                 return Err("Release archive did not contain railbot binary".into());
             }
 
-            set_status("verifying", "Verifying extracted binary…", None, target_ver.clone(), false).await;
+            set_status(
+                "verifying",
+                "Verifying extracted binary…",
+                None,
+                target_ver.clone(),
+                false,
+            )
+            .await;
             if let Err(e) = verify_binary_file(&new_bin) {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
             }
 
-            set_status("swapping", "Installing release files…", None, target_ver.clone(), false).await;
+            set_status(
+                "swapping",
+                "Installing release files…",
+                None,
+                target_ver.clone(),
+                false,
+            )
+            .await;
             if let Err(e) = sync_runtime_assets(&root_in_tar, &app.root) {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
@@ -658,16 +757,46 @@ mod self_updater {
             let src_dir = tmp_dir.join("src");
             let src_str = src_dir.to_string_lossy().to_string();
 
-            set_status("downloading", format!("Fetching {}…", rel.tag), None, target_ver.clone(), false).await;
-            if let Err(e) = run_cmd("git", &["clone", "--depth", "1", "--branch", &rel.tag, &repo_url, &src_str], None, true).await {
+            set_status(
+                "downloading",
+                format!("Fetching {}…", rel.tag),
+                None,
+                target_ver.clone(),
+                false,
+            )
+            .await;
+            if let Err(e) = run_cmd(
+                "git",
+                &[
+                    "clone", "--depth", "1", "--branch", &rel.tag, &repo_url, &src_str,
+                ],
+                None,
+                true,
+            )
+            .await
+            {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
             }
 
-            set_status("building", format!("Building v{} (cargo)…", rel.version), None, target_ver.clone(), false).await;
+            set_status(
+                "building",
+                format!("Building v{} (cargo)…", rel.version),
+                None,
+                target_ver.clone(),
+                false,
+            )
+            .await;
             let manifest = src_dir.join("Cargo.toml");
             let manifest_str = manifest.to_string_lossy().to_string();
-            if let Err(e) = run_cmd("cargo", &["build", "--release", "--manifest-path", &manifest_str], Some(&src_dir), false).await {
+            if let Err(e) = run_cmd(
+                "cargo",
+                &["build", "--release", "--manifest-path", &manifest_str],
+                Some(&src_dir),
+                false,
+            )
+            .await
+            {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
             }
@@ -677,7 +806,14 @@ mod self_updater {
                 let _ = fs::remove_dir_all(&tmp_dir);
                 return Err(e);
             }
-            set_status("swapping", "Installing release files…", None, target_ver.clone(), false).await;
+            set_status(
+                "swapping",
+                "Installing release files…",
+                None,
+                target_ver.clone(),
+                false,
+            )
+            .await;
             let _ = sync_runtime_assets(&src_dir, &app.root);
             if let Err(e) = swap_binary(&new_bin, &exe) {
                 let _ = fs::remove_dir_all(&tmp_dir);
@@ -685,7 +821,9 @@ mod self_updater {
             }
         } else {
             let _ = fs::remove_dir_all(&tmp_dir);
-            return Err("No prebuilt release binary for this platform and git/cargo unavailable.".into());
+            return Err(
+                "No prebuilt release binary for this platform and git/cargo unavailable.".into(),
+            );
         }
 
         let _ = fs::remove_dir_all(&tmp_dir);
@@ -733,18 +871,29 @@ mod self_updater {
         #[cfg(unix)]
         cmd.process_group(0);
 
-        cmd.spawn().map_err(|e| format!("Failed spawning restart helper: {e}"))?;
+        cmd.spawn()
+            .map_err(|e| format!("Failed spawning restart helper: {e}"))?;
         Ok(())
     }
 
     pub async fn start_apply(app: Arc<AppRuntime>, force: bool) -> (u16, Value) {
-        if mgr().applying.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
-            return (409, json!({ "ok": false, "error": "Update already in progress" }));
+        if mgr()
+            .applying
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .is_err()
+        {
+            return (
+                409,
+                json!({ "ok": false, "error": "Update already in progress" }),
+            );
         }
         let active_runs = ACTIVE_RUN_COUNT.load(Ordering::SeqCst);
         if active_runs > 0 && !force {
             mgr().applying.store(false, Ordering::SeqCst);
-            return (409, json!({ "ok": false, "needs_force": true, "active_runs": active_runs, "error": format!("{active_runs} active run(s) in progress") }));
+            return (
+                409,
+                json!({ "ok": false, "needs_force": true, "active_runs": active_runs, "error": format!("{active_runs} active run(s) in progress") }),
+            );
         }
 
         set_status("checking", "Starting update…", None, None, false).await;
@@ -875,7 +1024,10 @@ fn call_action_target(cmd: &str) -> Option<&str> {
         return None;
     }
     let rest = after.trim_start_matches(|c: char| c.is_whitespace() || c == ':');
-    let tok = rest.split(|c: char| c.is_whitespace() || c == ':').next()?.trim_start_matches('@');
+    let tok = rest
+        .split(|c: char| c.is_whitespace() || c == ':')
+        .next()?
+        .trim_start_matches('@');
     (!tok.is_empty()).then_some(tok)
 }
 
@@ -912,7 +1064,8 @@ fn sweep_rail_config(root: &Path, cfg: &mut RailConfig, drop_slug: Option<&str>)
             next.hidden_projects.retain(|p| !is_dead(p));
             next.model_unlinked.retain(|p| !is_dead(p));
             next.model_projects.retain(|_, p| !is_dead(p));
-            next.project_rescue.retain(|_, val| parse_rescue_val(val).is_some_and(|(t, _)| !is_dead(&t)));
+            next.project_rescue
+                .retain(|_, val| parse_rescue_val(val).is_some_and(|(t, _)| !is_dead(&t)));
             for (p, targets) in &mut next.project_collabs {
                 targets.retain(|t| t != p && !is_dead(t));
             }
@@ -958,14 +1111,19 @@ fn list_all_project_dirs(root: &Path, cfg: &RailConfig) -> Vec<(String, PathBuf,
             }
         }
     }
-    let mut out: Vec<(String, PathBuf, bool)> = map.into_iter().map(|(n, (p, ext))| (n, p, ext)).collect();
+    let mut out: Vec<(String, PathBuf, bool)> =
+        map.into_iter().map(|(n, (p, ext))| (n, p, ext)).collect();
     out.sort_by(|a, b| a.0.cmp(&b.0));
     out
 }
 
 fn is_forbidden_sys_path(p: &Path) -> bool {
-    const FORBIDDEN: &[&str] = &["/etc", "/usr", "/var", "/bin", "/sbin", "/opt", "/root", "/boot", "/sys", "/proc", "/dev"];
-    FORBIDDEN.iter().any(|d| p == Path::new(d) || p.starts_with(d))
+    const FORBIDDEN: &[&str] = &[
+        "/etc", "/usr", "/var", "/bin", "/sbin", "/opt", "/root", "/boot", "/sys", "/proc", "/dev",
+    ];
+    FORBIDDEN
+        .iter()
+        .any(|d| p == Path::new(d) || p.starts_with(d))
 }
 
 fn expand_user_path(raw: &str) -> PathBuf {
@@ -973,13 +1131,18 @@ fn expand_user_path(raw: &str) -> PathBuf {
     if clean == "~" {
         dirs::home_dir().unwrap_or_else(|| PathBuf::from(clean))
     } else if let Some(rest) = clean.strip_prefix("~/") {
-        dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(clean))
+        dirs::home_dir()
+            .map(|h| h.join(rest))
+            .unwrap_or_else(|| PathBuf::from(clean))
     } else {
         PathBuf::from(clean)
     }
 }
 
-fn validate_external_workspace_path(raw: &str, app_root: &Path) -> std::result::Result<PathBuf, String> {
+fn validate_external_workspace_path(
+    raw: &str,
+    app_root: &Path,
+) -> std::result::Result<PathBuf, String> {
     let p = expand_user_path(raw);
     if !p.is_absolute() || !p.is_dir() {
         return Err("Folder does not exist or is not an absolute directory".into());
@@ -988,12 +1151,17 @@ fn validate_external_workspace_path(raw: &str, app_root: &Path) -> std::result::
     if canon == Path::new("/") || is_forbidden_sys_path(&canon) {
         return Err("Cannot use root or system directory as workspace".into());
     }
-    if dirs::home_dir().and_then(|h| h.canonicalize().ok()).is_some_and(|h| canon == h) {
+    if dirs::home_dir()
+        .and_then(|h| h.canonicalize().ok())
+        .is_some_and(|h| canon == h)
+    {
         return Err("Pick a subfolder instead of your entire home directory".into());
     }
     if let Ok(ar) = app_root.canonicalize() {
         if canon.starts_with(&ar) {
-            return Err("Folder is inside railbot internals; create a normal workspace instead".into());
+            return Err(
+                "Folder is inside railbot internals; create a normal workspace instead".into(),
+            );
         }
     }
     Ok(canon)
@@ -1021,7 +1189,10 @@ fn validate_extra_root_path(raw: &str) -> std::result::Result<PathBuf, String> {
         return Err("Cannot grant root or system directory".into());
     }
     if is_sensitive_home_dir(&canon) {
-        return Err("Cannot grant home root or credential directory (.ssh, .gnupg, .aws, .kube, .docker)".into());
+        return Err(
+            "Cannot grant home root or credential directory (.ssh, .gnupg, .aws, .kube, .docker)"
+                .into(),
+        );
     }
     Ok(canon)
 }
@@ -1077,14 +1248,17 @@ fn sanitize_project_names(obj: &serde_json::Map<String, Value>) -> HashMap<Strin
         }
         if let Some(raw) = val.as_str() {
             let s = raw.trim();
-            if !s.is_empty() && s != proj && s.chars().count() <= 36 && !s.chars().any(|c| c.is_control()) {
+            if !s.is_empty()
+                && s != proj
+                && s.chars().count() <= 36
+                && !s.chars().any(|c| c.is_control())
+            {
                 out.insert(proj.clone(), s.to_string());
             }
         }
     }
     out
 }
-
 
 fn sanitize_project_descriptions(obj: &serde_json::Map<String, Value>) -> HashMap<String, String> {
     let mut out = HashMap::new();
@@ -1124,7 +1298,10 @@ fn is_safe_viewbox(s: &str) -> bool {
     if t.is_empty() || t.len() > 32 || !t.bytes().all(|b| b.is_ascii_digit() || b == b' ') {
         return false;
     }
-    let nums: Vec<u32> = t.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+    let nums: Vec<u32> = t
+        .split_whitespace()
+        .filter_map(|p| p.parse().ok())
+        .collect();
     nums.len() == 4 && nums[2] > 0 && nums[3] > 0
 }
 
@@ -1142,7 +1319,11 @@ fn resolve_botpack_urls(raw: &str) -> Result<Vec<String>, String> {
         .strip_prefix("https://")
         .ok_or_else(|| "URL must start with https://".to_string())?;
     let host_part = rest.split('/').next().unwrap_or("");
-    let host = host_part.split(':').next().unwrap_or("").to_ascii_lowercase();
+    let host = host_part
+        .split(':')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
     if host.is_empty()
         || host_part.contains('@')
         || host == "localhost"
@@ -1166,8 +1347,14 @@ fn resolve_botpack_urls(raw: &str) -> Result<Vec<String>, String> {
         if segs.len() == 2 {
             let repo = segs[1].strip_suffix(".git").unwrap_or(segs[1]);
             return Ok(vec![
-                format!("https://raw.githubusercontent.com/{}/{}/main/botpack.json", segs[0], repo),
-                format!("https://raw.githubusercontent.com/{}/{}/master/botpack.json", segs[0], repo),
+                format!(
+                    "https://raw.githubusercontent.com/{}/{}/main/botpack.json",
+                    segs[0], repo
+                ),
+                format!(
+                    "https://raw.githubusercontent.com/{}/{}/master/botpack.json",
+                    segs[0], repo
+                ),
             ]);
         }
         if segs.len() >= 5 && segs[2] == "blob" {
@@ -1184,18 +1371,28 @@ fn resolve_botpack_urls(raw: &str) -> Result<Vec<String>, String> {
 
 fn parse_botpack_json(raw: &str, url: Option<&str>) -> Result<(Value, Option<String>), String> {
     let v: Value = serde_json::from_str(raw).map_err(|_| "Invalid botpack JSON".to_string())?;
-    let default_vb = v.get("viewBox").and_then(|x| x.as_str()).unwrap_or("0 0 16 16").trim();
+    let default_vb = v
+        .get("viewBox")
+        .and_then(|x| x.as_str())
+        .unwrap_or("0 0 16 16")
+        .trim();
     if !is_safe_viewbox(default_vb) {
         return Err("Invalid viewBox".into());
     }
-    let (arr_owned, single_id): (Vec<Value>, Option<String>) = match v.get("bots").and_then(|x| x.as_array()) {
-        Some(a) => (a.clone(), None),
-        None if v.get("id").is_some() && v.get("shell").is_some() => {
-            let sid = v.get("id").and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
-            (vec![v.clone()], Some(sid))
-        }
-        None => return Err("Missing 'bots' array or single bot 'id'/'shell'".into()),
-    };
+    let (arr_owned, single_id): (Vec<Value>, Option<String>) =
+        match v.get("bots").and_then(|x| x.as_array()) {
+            Some(a) => (a.clone(), None),
+            None if v.get("id").is_some() && v.get("shell").is_some() => {
+                let sid = v
+                    .get("id")
+                    .and_then(|x| x.as_str())
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                (vec![v.clone()], Some(sid))
+            }
+            None => return Err("Missing 'bots' array or single bot 'id'/'shell'".into()),
+        };
     if arr_owned.is_empty() || arr_owned.len() > 256 {
         return Err("Bot pack must contain 1..=256 bots".into());
     }
@@ -1212,19 +1409,35 @@ fn parse_botpack_json(raw: &str, url: Option<&str>) -> Result<(Value, Option<Str
         if !is_valid_slug(id) || id.len() > 48 || !seen.insert(id.to_string()) {
             return Err(format!("Invalid or duplicate bot id '{id}'"));
         }
-        let vb = item.get("viewBox").and_then(|x| x.as_str()).unwrap_or(default_vb).trim();
+        let vb = item
+            .get("viewBox")
+            .and_then(|x| x.as_str())
+            .unwrap_or(default_vb)
+            .trim();
         if !is_safe_viewbox(vb) {
             return Err(format!("Invalid viewBox in '{id}'"));
         }
-        let shell = item.get("shell").and_then(|x| x.as_str()).unwrap_or("").trim();
+        let shell = item
+            .get("shell")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .trim();
         if !is_safe_svg_path(shell) {
             return Err(format!("Invalid SVG shell path in '{id}'"));
         }
-        let eyes = item.get("eyes").and_then(|x| x.as_str()).unwrap_or("").trim();
+        let eyes = item
+            .get("eyes")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .trim();
         if !eyes.is_empty() && !is_safe_svg_path(eyes) {
             return Err(format!("Invalid SVG eyes path in '{id}'"));
         }
-        let crest = item.get("crest").and_then(|x| x.as_str()).unwrap_or("").trim();
+        let crest = item
+            .get("crest")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .trim();
         if !crest.is_empty() && !is_safe_svg_path(crest) {
             return Err(format!("Invalid SVG crest path in '{id}'"));
         }
@@ -1246,14 +1459,16 @@ fn parse_botpack_json(raw: &str, url: Option<&str>) -> Result<(Value, Option<Str
 fn load_botpack(path: &Path) -> Value {
     fs::read_to_string(path)
         .ok()
-        .and_then(|raw| parse_botpack_json(&raw, None).ok().map(|(mut v, _)| {
-            if let Ok(orig) = serde_json::from_str::<Value>(&raw) {
-                if let Some(u) = orig.get("url").and_then(|x| x.as_str()) {
-                    v["url"] = Value::String(u.to_string());
+        .and_then(|raw| {
+            parse_botpack_json(&raw, None).ok().map(|(mut v, _)| {
+                if let Ok(orig) = serde_json::from_str::<Value>(&raw) {
+                    if let Some(u) = orig.get("url").and_then(|x| x.as_str()) {
+                        v["url"] = Value::String(u.to_string());
+                    }
                 }
-            }
-            v
-        }))
+                v
+            })
+        })
         .unwrap_or(Value::Null)
 }
 
@@ -1309,15 +1524,25 @@ fn sanitize_project_bots_with_ext(
     if parsed.iter().any(|(_, _, h)| *h) {
         if let Ok(rd) = fs::read_dir(projects_dir) {
             for ent in rd.flatten() {
-                if !ent.path().is_dir() { continue; }
-                let Some(name) = ent.file_name().to_str().map(ToString::to_string) else { continue };
-                if name.starts_with('.') || parsed.iter().any(|(p, _, _)| p == &name) { continue; }
-                owners.entry(format!("b:{:04x}", default_bot_mask(&name))).or_insert(name);
+                if !ent.path().is_dir() {
+                    continue;
+                }
+                let Some(name) = ent.file_name().to_str().map(ToString::to_string) else {
+                    continue;
+                };
+                if name.starts_with('.') || parsed.iter().any(|(p, _, _)| p == &name) {
+                    continue;
+                }
+                owners
+                    .entry(format!("b:{:04x}", default_bot_mask(&name)))
+                    .or_insert(name);
             }
         }
         for name in ext_paths.keys() {
             if is_valid_slug(name) && !parsed.iter().any(|(p, _, _)| p == name) {
-                owners.entry(format!("b:{:04x}", default_bot_mask(name))).or_insert_with(|| name.clone());
+                owners
+                    .entry(format!("b:{:04x}", default_bot_mask(name)))
+                    .or_insert_with(|| name.clone());
             }
         }
     }
@@ -1338,7 +1563,9 @@ fn sanitize_project_bots_with_ext(
     Ok(out)
 }
 
-fn sanitize_project_actions(obj: &serde_json::Map<String, Value>) -> HashMap<String, Vec<ActionItem>> {
+fn sanitize_project_actions(
+    obj: &serde_json::Map<String, Value>,
+) -> HashMap<String, Vec<ActionItem>> {
     let mut out = HashMap::new();
     for (proj, val) in obj {
         if !is_valid_slug(proj) {
@@ -1363,7 +1590,10 @@ fn sanitize_project_actions(obj: &serde_json::Map<String, Value>) -> HashMap<Str
                 && !list.iter().any(|x| x.cmd == c)
                 && list.len() < 16
             {
-                list.push(ActionItem { cmd: c.to_string(), desc: d.to_string() });
+                list.push(ActionItem {
+                    cmd: c.to_string(),
+                    desc: d.to_string(),
+                });
             }
         }
         out.insert(proj.clone(), list);
@@ -1413,7 +1643,11 @@ fn sanitize_project_roots(obj: &serde_json::Map<String, Value>) -> HashMap<Strin
 fn resolve_project_extra_roots(cfg: &RailConfig, project: &str) -> Vec<PathBuf> {
     cfg.project_roots
         .get(project)
-        .map(|list| list.iter().filter_map(|raw| validate_extra_root_path(raw).ok()).collect())
+        .map(|list| {
+            list.iter()
+                .filter_map(|raw| validate_extra_root_path(raw).ok())
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -1422,7 +1656,13 @@ fn resolve_sec_flags(cfg: &RailConfig, project: &str) -> (bool, bool) {
         Some("allow") => (true, true),
         Some("edits") => (true, false),
         Some("zero") => (false, false),
-        _ => if cfg.trust_all { (true, true) } else { (false, false) },
+        _ => {
+            if cfg.trust_all {
+                (true, true)
+            } else {
+                (false, false)
+            }
+        }
     }
 }
 
@@ -1447,7 +1687,10 @@ fn sanitize_project_rescue(
         }
         if let Some((target, auto)) = val.as_str().and_then(parse_rescue_val) {
             if target != *proj && project_dir_in(root, cfg, &target).is_dir() {
-                out.insert(proj.clone(), if auto { target } else { format!("?{target}") });
+                out.insert(
+                    proj.clone(),
+                    if auto { target } else { format!("?{target}") },
+                );
             }
         }
     }
@@ -1484,7 +1727,10 @@ fn build_rescue_context(items: &[UiTurnItem]) -> String {
 
 fn norm_model_key(s: &str) -> String {
     let t = s.trim();
-    let stripped = t.strip_suffix(".gguf").or_else(|| t.strip_suffix(".GGUF")).unwrap_or(t);
+    let stripped = t
+        .strip_suffix(".gguf")
+        .or_else(|| t.strip_suffix(".GGUF"))
+        .unwrap_or(t);
     stripped.replace(['-', '_', ' '], "").to_ascii_lowercase()
 }
 
@@ -1496,7 +1742,9 @@ fn sanitize_model_projects(
     let mut out = HashMap::new();
     for (model_raw, val) in obj {
         let m = model_raw.trim();
-        let Some(proj) = val.as_str().map(str::trim) else { continue };
+        let Some(proj) = val.as_str().map(str::trim) else {
+            continue;
+        };
         if m.is_empty()
             || m.len() > 160
             || m.chars().any(char::is_control)
@@ -1523,7 +1771,11 @@ fn sanitize_model_unlinked(raw: &[Value]) -> Vec<String> {
     out
 }
 
-fn auto_match_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) -> Option<(String, String)> {
+fn auto_match_project_for_model(
+    root: &Path,
+    cfg: &RailConfig,
+    raw_model: &str,
+) -> Option<(String, String)> {
     let m_norm = norm_model_key(raw_model).replace('.', "");
     if m_norm.len() < 3 {
         return None;
@@ -1559,9 +1811,15 @@ fn auto_match_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) 
         } else {
             for raw_w in desc.split_whitespace() {
                 let w = raw_w.trim_matches(|c: char| !c.is_ascii_alphanumeric());
-                if w.len() >= 4 && w.chars().any(|c| c.is_ascii_alphabetic()) && w.chars().any(|c| c.is_ascii_digit()) {
+                if w.len() >= 4
+                    && w.chars().any(|c| c.is_ascii_alphabetic())
+                    && w.chars().any(|c| c.is_ascii_digit())
+                {
                     let w_norm = norm_model_key(w).replace('.', "");
-                    if w_norm.len() >= 4 && (m_norm.contains(&w_norm) || w_norm.contains(&m_norm)) && w_norm.len() + 100 > score {
+                    if w_norm.len() >= 4
+                        && (m_norm.contains(&w_norm) || w_norm.contains(&m_norm))
+                        && w_norm.len() + 100 > score
+                    {
                         score = w_norm.len() + 100;
                         matched_tok = w.to_string();
                     }
@@ -1570,9 +1828,17 @@ fn auto_match_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) 
         }
         if score == 0 {
             let p_norm = norm_model_key(&name).replace('.', "");
-            let prof_stem = ws_cfg.profile_name.split('/').next_back().unwrap_or(&ws_cfg.profile_name);
+            let prof_stem = ws_cfg
+                .profile_name
+                .split('/')
+                .next_back()
+                .unwrap_or(&ws_cfg.profile_name);
             let prof_norm = norm_model_key(prof_stem).replace('.', "");
-            let parts: Vec<String> = name.split(['-', '_']).map(|t| t.to_ascii_lowercase()).filter(|t| t.len() >= 3).collect();
+            let parts: Vec<String> = name
+                .split(['-', '_'])
+                .map(|t| t.to_ascii_lowercase())
+                .filter(|t| t.len() >= 3)
+                .collect();
             if p_norm.len() >= 3 && m_norm.contains(&p_norm) {
                 score = p_norm.len() + 20;
                 matched_tok = name.clone();
@@ -1586,14 +1852,26 @@ fn auto_match_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) 
         }
         if score > 0 {
             match best {
-                Some((bs, _, _)) if score > bs => { best = Some((score, name, matched_tok)); tie = false; }
-                Some((bs, _, _)) if score == bs => { tie = true; }
-                None => { best = Some((score, name, matched_tok)); tie = false; }
+                Some((bs, _, _)) if score > bs => {
+                    best = Some((score, name, matched_tok));
+                    tie = false;
+                }
+                Some((bs, _, _)) if score == bs => {
+                    tie = true;
+                }
+                None => {
+                    best = Some((score, name, matched_tok));
+                    tie = false;
+                }
                 _ => {}
             }
         }
     }
-    if tie { None } else { best.map(|(_, p, tok)| (p, tok)) }
+    if tie {
+        None
+    } else {
+        best.map(|(_, p, tok)| (p, tok))
+    }
 }
 
 fn resolve_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) -> Option<String> {
@@ -1602,12 +1880,20 @@ fn resolve_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) -> 
         return None;
     }
     let hidden: HashSet<&str> = cfg.hidden_projects.iter().map(String::as_str).collect();
-    let usable = |p: &str| !matches!(p, "chat" | "chatbot") && !hidden.contains(p) && project_dir_in(root, cfg, p).is_dir();
+    let usable = |p: &str| {
+        !matches!(p, "chat" | "chatbot")
+            && !hidden.contains(p)
+            && project_dir_in(root, cfg, p).is_dir()
+    };
 
     if let Some(p) = cfg.model_projects.get(m).filter(|p| usable(p)) {
         return Some(p.clone());
     }
-    if let Some((_, p)) = cfg.model_projects.iter().find(|(k, p)| k.eq_ignore_ascii_case(m) && usable(p)) {
+    if let Some((_, p)) = cfg
+        .model_projects
+        .iter()
+        .find(|(k, p)| k.eq_ignore_ascii_case(m) && usable(p))
+    {
         return Some(p.clone());
     }
     let m_norm = norm_model_key(m);
@@ -1617,7 +1903,9 @@ fn resolve_project_for_model(root: &Path, cfg: &RailConfig, raw_model: &str) -> 
             continue;
         }
         let k_norm = norm_model_key(k);
-        if !k_norm.is_empty() && (m_norm == k_norm || m_norm.contains(&k_norm) || k_norm.contains(&m_norm)) {
+        if !k_norm.is_empty()
+            && (m_norm == k_norm || m_norm.contains(&k_norm) || k_norm.contains(&m_norm))
+        {
             let score = k_norm.len();
             if best.as_ref().is_none_or(|(len, _)| score > *len) {
                 best = Some((score, p.clone()));
@@ -1654,7 +1942,10 @@ async fn maybe_switch_project_for_model(app: &AppRuntime, cur_model: &str) {
 fn is_valid_provider_slot(slot: &str) -> bool {
     matches!(slot, "DEFAULT" | "LOCAL" | "CUSTOM")
         || DIRECT_PROVIDERS.iter().any(|&(pfx, _, _, _)| pfx == slot)
-        || slot.strip_prefix("CUSTOM").and_then(|n| n.parse::<u8>().ok()).is_some_and(|n| (1..=9).contains(&n))
+        || slot
+            .strip_prefix("CUSTOM")
+            .and_then(|n| n.parse::<u8>().ok())
+            .is_some_and(|n| (1..=9).contains(&n))
 }
 
 fn effective_project_provider(
@@ -1725,7 +2016,11 @@ fn active_project_collabs(root: &Path, cfg: &RailConfig) -> HashMap<String, Vec<
         .filter(|(proj, _)| is_active(proj))
         .filter_map(|(proj, targets)| {
             let was_empty = targets.is_empty();
-            let kept: Vec<String> = targets.iter().filter(|t| *t != proj && is_active(t)).cloned().collect();
+            let kept: Vec<String> = targets
+                .iter()
+                .filter(|t| *t != proj && is_active(t))
+                .cloned()
+                .collect();
             (!kept.is_empty() || was_empty).then(|| (proj.clone(), kept))
         })
         .collect()
@@ -1745,7 +2040,12 @@ fn sanitize_project_collabs_with_cfg(
         if let Some(arr) = val.as_array() {
             for item in arr {
                 if let Some(s) = item.as_str().map(str::trim) {
-                    if is_valid_slug(s) && s != proj && project_dir_in(root, cfg, s).is_dir() && !list.contains(&s.to_string()) && list.len() < 8 {
+                    if is_valid_slug(s)
+                        && s != proj
+                        && project_dir_in(root, cfg, s).is_dir()
+                        && !list.contains(&s.to_string())
+                        && list.len() < 8
+                    {
                         list.push(s.to_string());
                     }
                 }
@@ -1837,7 +2137,12 @@ fn profile_tagline_in(profiles_dir: &Path, prof_name: &str) -> Option<String> {
     Some(truncate_chars(first, 84))
 }
 
-fn derive_auto_labels_in(root: &Path, cfg: &RailConfig, project: &str, prof_name: &str) -> Vec<String> {
+fn derive_auto_labels_in(
+    root: &Path,
+    cfg: &RailConfig,
+    project: &str,
+    prof_name: &str,
+) -> Vec<String> {
     if project == "chat" {
         return Vec::new();
     }
@@ -1871,13 +2176,21 @@ fn derive_auto_labels_in(root: &Path, cfg: &RailConfig, project: &str, prof_name
             ToolTier::Smol => list.push("local".into()),
         }
     }
-    if is_call_linked(root, cfg, project, prof_name) && !list.contains(&"railbot".to_string()) && list.len() < 8 {
+    if is_call_linked(root, cfg, project, prof_name)
+        && !list.contains(&"railbot".to_string())
+        && list.len() < 8
+    {
         list.push("railbot".into());
     }
     list
 }
 
-fn project_collabs_with_cfg(root: &Path, cfg: &RailConfig, project: &str, prof_name: &str) -> Vec<String> {
+fn project_collabs_with_cfg(
+    root: &Path,
+    cfg: &RailConfig,
+    project: &str,
+    prof_name: &str,
+) -> Vec<String> {
     let fm_collabs = find_profile_text_in(&root.join("profiles"), prof_name)
         .as_deref()
         .map(|r| parse_profile_collab_raw(r, project).0)
@@ -1893,13 +2206,17 @@ fn project_collabs_with_cfg(root: &Path, cfg: &RailConfig, project: &str, prof_n
 
 fn is_inbound_call_linked(root: &Path, cfg: &RailConfig, project: &str) -> bool {
     let profiles_dir = root.join("profiles");
-    list_all_project_dirs(root, cfg).into_iter().any(|(other, dir, _)| {
-        if other == project || other == "chat" {
-            return false;
-        }
-        let other_prof = resolve_project_cfg(&profiles_dir, &dir, &other).profile_name;
-        project_collabs_with_cfg(root, cfg, &other, &other_prof).iter().any(|c| c == project)
-    })
+    list_all_project_dirs(root, cfg)
+        .into_iter()
+        .any(|(other, dir, _)| {
+            if other == project || other == "chat" {
+                return false;
+            }
+            let other_prof = resolve_project_cfg(&profiles_dir, &dir, &other).profile_name;
+            project_collabs_with_cfg(root, cfg, &other, &other_prof)
+                .iter()
+                .any(|c| c == project)
+        })
 }
 
 fn is_call_linked(root: &Path, cfg: &RailConfig, project: &str, prof_name: &str) -> bool {
@@ -1916,7 +2233,22 @@ fn apply_auto_labels(root: &Path, cfg: &mut RailConfig) -> usize {
         let allow_refresh = cfg
             .project_labels
             .get(&name)
-            .map(|cur| !cur.is_empty() && cur.iter().all(|l| matches!(l.as_str(), "mcp" | "purebash" | "cloud" | "local" | "microbot" | "rs-bot" | "rsbot" | "railbot")))
+            .map(|cur| {
+                !cur.is_empty()
+                    && cur.iter().all(|l| {
+                        matches!(
+                            l.as_str(),
+                            "mcp"
+                                | "purebash"
+                                | "cloud"
+                                | "local"
+                                | "microbot"
+                                | "rs-bot"
+                                | "rsbot"
+                                | "railbot"
+                        )
+                    })
+            })
             .unwrap_or(true);
         if !allow_refresh {
             continue;
@@ -1984,7 +2316,9 @@ fn compute_turn_metrics(
     opt_reasoning: Option<&str>,
     llm_elapsed: f64,
 ) -> (usize, usize, f64) {
-    let est_reasoning = opt_reasoning.map(|r| (r.chars().count() / 4).max(1)).unwrap_or(0);
+    let est_reasoning = opt_reasoning
+        .map(|r| (r.chars().count() / 4).max(1))
+        .unwrap_or(0);
     let (completion_tokens, reasoning_tokens) = if raw_completion > 0 {
         if total_tokens > prompt_tokens + raw_completion {
             // Provider excluded thinking from completion_tokens (e.g. Gemini)
@@ -1992,12 +2326,20 @@ fn compute_turn_metrics(
             (raw_completion, raw_reasoning.max(hidden))
         } else {
             // OpenAI / OpenRouter / llama.cpp: completion_tokens already includes reasoning_tokens
-            let r = if raw_reasoning > 0 { raw_reasoning } else { est_reasoning.min(raw_completion) };
+            let r = if raw_reasoning > 0 {
+                raw_reasoning
+            } else {
+                est_reasoning.min(raw_completion)
+            };
             (raw_completion.saturating_sub(r), r)
         }
     } else {
         let vis = (reply.chars().count() / 4).max(usize::from(!reply.is_empty()));
-        let r = if raw_reasoning > 0 { raw_reasoning } else { est_reasoning };
+        let r = if raw_reasoning > 0 {
+            raw_reasoning
+        } else {
+            est_reasoning
+        };
         (vis, r)
     };
 
@@ -2006,7 +2348,11 @@ fn compute_turn_metrics(
         hw_tps
     } else if opt_reasoning.is_none() && reasoning_tokens > 0 {
         // Hidden thinking occurred before first visible delta; use full turn elapsed
-        if llm_elapsed > 0.01 { gen_toks as f64 / llm_elapsed } else { 0.0 }
+        if llm_elapsed > 0.01 {
+            gen_toks as f64 / llm_elapsed
+        } else {
+            0.0
+        }
     } else if let Some(dec_s) = decode_secs.filter(|&d| d >= 0.08 && gen_toks >= 8) {
         gen_toks as f64 / dec_s
     } else if llm_elapsed > 0.01 {
@@ -2034,7 +2380,13 @@ fn rail_hud_summary(prof: &Profile, is_agent: bool) -> String {
     p.hud_summary(is_agent)
         .split(" · ")
         .filter(|part| is_agent || (*part != "no tools" && *part != "pure chat"))
-        .map(|part| if part.starts_with("mcp:") { "mcp" } else { part })
+        .map(|part| {
+            if part.starts_with("mcp:") {
+                "mcp"
+            } else {
+                part
+            }
+        })
         .collect::<Vec<_>>()
         .join(" · ")
 }
@@ -2084,6 +2436,8 @@ struct AppRuntime {
     voice_tx: tokio::sync::broadcast::Sender<String>,
     voice_enabled: std::sync::atomic::AtomicBool,
     voice_token: std::sync::OnceLock<String>,
+    dispatch_running: Mutex<HashSet<String>>,
+    dispatch_io_lock: Mutex<()>,
 }
 
 impl AppRuntime {
@@ -2100,7 +2454,11 @@ impl AppRuntime {
         let initial = rcfg
             .last_project
             .as_ref()
-            .filter(|p| is_valid_slug(p) && !rcfg.hidden_projects.contains(p) && project_dir_in(&root, &rcfg, p).is_dir())
+            .filter(|p| {
+                is_valid_slug(p)
+                    && !rcfg.hidden_projects.contains(p)
+                    && project_dir_in(&root, &rcfg, p).is_dir()
+            })
             .cloned()
             .unwrap_or_else(|| "chat".into());
         let http = reqwest::Client::builder()
@@ -2123,11 +2481,14 @@ impl AppRuntime {
             voice_tx,
             voice_enabled: std::sync::atomic::AtomicBool::new(rcfg.voice_enabled),
             voice_token: std::sync::OnceLock::new(),
+            dispatch_running: Mutex::new(HashSet::new()),
+            dispatch_io_lock: Mutex::new(()),
         }
     }
 
     fn voice_token(&self) -> &str {
-        self.voice_token.get_or_init(|| get_or_create_voice_token(&self.root))
+        self.voice_token
+            .get_or_init(|| get_or_create_voice_token(&self.root))
     }
 
     fn load_or_init_session(&self, project: &str) -> SessionState {
@@ -2168,7 +2529,9 @@ impl AppRuntime {
             .ui_history
             .and_then(|v| serde_json::from_value(v).ok())
             .unwrap_or_else(|| ui_items_from_messages(&saved.messages));
-        let last_stats: Option<TurnStats> = saved.last_stats.and_then(|v| serde_json::from_value(v).ok());
+        let last_stats: Option<TurnStats> = saved
+            .last_stats
+            .and_then(|v| serde_json::from_value(v).ok());
 
         SessionState {
             project_name: project.into(),
@@ -2198,7 +2561,8 @@ fn is_protected_delete_path(rel: &str, target: &Path, root: &Path) -> bool {
     if rel.is_empty() || rel.split(['/', '\\']).any(|s| s == ".git" || s == ".env") {
         return true;
     }
-    let is_core_rs = |p: &Path| p == Path::new(".rs/config.json") || p == Path::new(".rs/memory.md");
+    let is_core_rs =
+        |p: &Path| p == Path::new(".rs/config.json") || p == Path::new(".rs/memory.md");
     if target.strip_prefix(root).is_ok_and(is_core_rs) {
         return true;
     }
@@ -2216,8 +2580,14 @@ fn finish_denied_batch(
     denied_idx: usize,
     denied_msg: &str,
 ) {
-    let cid = calls[denied_idx]["id"].as_str().unwrap_or("call_0").to_string();
-    history.push(ChatMessage::tool_response(cid, format!("[denied] {denied_msg}")));
+    let cid = calls[denied_idx]["id"]
+        .as_str()
+        .unwrap_or("call_0")
+        .to_string();
+    history.push(ChatMessage::tool_response(
+        cid,
+        format!("[denied] {denied_msg}"),
+    ));
     for rem in &calls[denied_idx + 1..] {
         history.push(ChatMessage::tool_response(
             rem["id"].as_str().unwrap_or("call_0").into(),
@@ -2228,11 +2598,20 @@ fn finish_denied_batch(
 
 #[inline]
 fn next_stall_count(cur: u8, round_progress: bool) -> u8 {
-    if round_progress { 0 } else { cur.saturating_add(1) }
+    if round_progress {
+        0
+    } else {
+        cur.saturating_add(1)
+    }
 }
 
 #[inline]
-fn round_limit_note(is_agent: bool, exited_early: bool, cancelled: bool, max_rounds: usize) -> Option<String> {
+fn round_limit_note(
+    is_agent: bool,
+    exited_early: bool,
+    cancelled: bool,
+    max_rounds: usize,
+) -> Option<String> {
     (is_agent && !exited_early && !cancelled && max_rounds < usize::MAX)
         .then(|| format!("Stopped: reached {max_rounds} step limit (`AI_MAX_AGENT_ROUNDS`)."))
 }
@@ -2256,7 +2635,9 @@ fn is_valid_slug(name: &str) -> bool {
         && name.len() <= 48
         && name != "."
         && name != ".."
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 fn is_chat_profile(name: &str) -> bool {
@@ -2271,16 +2652,22 @@ fn resolve_project_cfg(profiles_dir: &Path, proj_dir: &Path, project: &str) -> W
         || project.starts_with("chat-")
         || project.starts_with("chat_")
         || project.starts_with("chatbot")
-        || (project.starts_with("chat") && project.as_bytes().get(4).is_some_and(u8::is_ascii_digit));
+        || (project.starts_with("chat")
+            && project.as_bytes().get(4).is_some_and(u8::is_ascii_digit));
 
-    if project == "chat" || (has_cfg_file && is_chat_profile(&cfg.profile_name)) || (!has_cfg_file && is_chat_slug) {
+    if project == "chat"
+        || (has_cfg_file && is_chat_profile(&cfg.profile_name))
+        || (!has_cfg_file && is_chat_slug)
+    {
         cfg.is_agent = false;
         cfg.profile_name = "chat".into();
         return cfg;
     }
 
     cfg.is_agent = true;
-    let prof_exists = |name: &str| find_profile_text_in(profiles_dir, name).is_some() || Profile::load(name).is_some();
+    let prof_exists = |name: &str| {
+        find_profile_text_in(profiles_dir, name).is_some() || Profile::load(name).is_some()
+    };
     if is_chat_profile(&cfg.profile_name) || !prof_exists(&cfg.profile_name) {
         if prof_exists(project) {
             cfg.profile_name = project.into();
@@ -2341,7 +2728,9 @@ fn git_status_brief(dir: &Path) -> (String, bool) {
     while let Some(d) = cur {
         if d.join(".git").exists() {
             // Do not attribute a parent repo's status to a project without its own .git.
-            if (d.join("projects").is_dir() || d.file_name().is_some_and(|n| n == "projects")) && dir != d {
+            if (d.join("projects").is_dir() || d.file_name().is_some_and(|n| n == "projects"))
+                && dir != d
+            {
                 break;
             }
             in_git = true;
@@ -2358,7 +2747,13 @@ fn git_status_brief(dir: &Path) -> (String, bool) {
     let Ok(out) = std::process::Command::new("git")
         .arg("-C")
         .arg(dir)
-        .args(["--no-optional-locks", "status", "--porcelain", "-b", "--no-renames"])
+        .args([
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "-b",
+            "--no-renames",
+        ])
         .output()
     else {
         return (String::new(), false);
@@ -2376,7 +2771,13 @@ fn git_status_brief(dir: &Path) -> (String, bool) {
     let branch = if head_clean.starts_with("HEAD (no branch)") {
         "detached"
     } else {
-        head_clean.split("...").next().unwrap_or(head_clean).split_whitespace().next().unwrap_or("detached")
+        head_clean
+            .split("...")
+            .next()
+            .unwrap_or(head_clean)
+            .split_whitespace()
+            .next()
+            .unwrap_or("detached")
     };
     let dirty = lines.filter(|l| !l.trim().is_empty()).count();
     let label = if dirty == 0 {
@@ -2405,19 +2806,39 @@ fn compute_diff(old_text: &str, new_text: &str) -> DiffPayload {
     let added = &new_lines[prefix..new_lines.len() - suffix];
     let mut lines = Vec::new();
     if prefix > 0 {
-        lines.push(DiffLine { kind: "ctx".into(), num: prefix, text: old_lines[prefix - 1].to_string() });
+        lines.push(DiffLine {
+            kind: "ctx".into(),
+            num: prefix,
+            text: old_lines[prefix - 1].to_string(),
+        });
     }
     for (i, l) in removed.iter().take(12).enumerate() {
-        lines.push(DiffLine { kind: "del".into(), num: prefix + i + 1, text: (*l).to_string() });
+        lines.push(DiffLine {
+            kind: "del".into(),
+            num: prefix + i + 1,
+            text: (*l).to_string(),
+        });
     }
     for (i, l) in added.iter().take(12).enumerate() {
-        lines.push(DiffLine { kind: "add".into(), num: prefix + i + 1, text: (*l).to_string() });
+        lines.push(DiffLine {
+            kind: "add".into(),
+            num: prefix + i + 1,
+            text: (*l).to_string(),
+        });
     }
     if suffix > 0 {
         let idx = old_lines.len() - suffix;
-        lines.push(DiffLine { kind: "ctx".into(), num: idx + 1, text: old_lines[idx].to_string() });
+        lines.push(DiffLine {
+            kind: "ctx".into(),
+            num: idx + 1,
+            text: old_lines[idx].to_string(),
+        });
     }
-    DiffPayload { adds: added.len(), rems: removed.len(), lines }
+    DiffPayload {
+        adds: added.len(),
+        rems: removed.len(),
+        lines,
+    }
 }
 
 fn extract_quoted_val(line: &str) -> &str {
@@ -2448,7 +2869,8 @@ struct EnvSlotView {
 
 #[inline]
 fn is_env_key(line: &str, key: &str) -> bool {
-    line.strip_prefix(key).is_some_and(|r| r.trim_start().starts_with('='))
+    line.strip_prefix(key)
+        .is_some_and(|r| r.trim_start().starts_with('='))
 }
 
 #[inline]
@@ -2457,13 +2879,48 @@ fn is_valid_slot_val(val: &str) -> bool {
 }
 
 const DIRECT_PROVIDERS: &[(&str, &str, &str, &str)] = &[
-    ("GEMINI", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.5-flash-lite"),
-    ("GOOGLE", "Google AI", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.5-flash-lite"),
-    ("OPENROUTER", "OpenRouter", "https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
-    ("OPENAI", "OpenAI", "https://api.openai.com/v1/chat/completions", "gpt-4o"),
-    ("ANTHROPIC", "Anthropic", "https://api.anthropic.com/v1/chat/completions", "claude-3-5-sonnet-20241022"),
-    ("DEEPSEEK", "DeepSeek", "https://api.deepseek.com/chat/completions", "deepseek-chat"),
-    ("GROQ", "Groq", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+    (
+        "GEMINI",
+        "Google Gemini",
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "gemini-3.5-flash-lite",
+    ),
+    (
+        "GOOGLE",
+        "Google AI",
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "gemini-3.5-flash-lite",
+    ),
+    (
+        "OPENROUTER",
+        "OpenRouter",
+        "https://openrouter.ai/api/v1/chat/completions",
+        "openrouter/free",
+    ),
+    (
+        "OPENAI",
+        "OpenAI",
+        "https://api.openai.com/v1/chat/completions",
+        "gpt-4o",
+    ),
+    (
+        "ANTHROPIC",
+        "Anthropic",
+        "https://api.anthropic.com/v1/chat/completions",
+        "claude-3-5-sonnet-20241022",
+    ),
+    (
+        "DEEPSEEK",
+        "DeepSeek",
+        "https://api.deepseek.com/chat/completions",
+        "deepseek-chat",
+    ),
+    (
+        "GROQ",
+        "Groq",
+        "https://api.groq.com/openai/v1/chat/completions",
+        "llama-3.3-70b-versatile",
+    ),
 ];
 
 fn read_env_slots(env_path: &Path) -> (Vec<EnvSlotView>, usize, usize) {
@@ -2503,7 +2960,12 @@ fn read_env_slots(env_path: &Path) -> (Vec<EnvSlotView>, usize, usize) {
                     })
                 })
                 .unwrap_or_else(|| def_m.into());
-            slots.push(EnvSlotView { id: pfx.into(), name: name.into(), model, is_active: active });
+            slots.push(EnvSlotView {
+                id: pfx.into(),
+                name: name.into(),
+                model,
+                is_active: active,
+            });
         }
     }
 
@@ -2539,8 +3001,15 @@ fn read_env_slots(env_path: &Path) -> (Vec<EnvSlotView>, usize, usize) {
             }
         }
         if found {
-            let model = active_model.or(fallback_model).unwrap_or_else(|| "default".into());
-            slots.push(EnvSlotView { id: format!("CUSTOM{i}"), name, model, is_active: active });
+            let model = active_model
+                .or(fallback_model)
+                .unwrap_or_else(|| "default".into());
+            slots.push(EnvSlotView {
+                id: format!("CUSTOM{i}"),
+                name,
+                model,
+                is_active: active,
+            });
         }
     }
 
@@ -2602,11 +3071,13 @@ fn update_env_file(
                     if disable_all {
                         replacement = Some(format!("#{uncommented}"));
                     } else if pfx == target {
-                        replacement = Some(if activate && is_valid_slot_val(extract_quoted_val(uncommented)) {
-                            uncommented.to_string()
-                        } else {
-                            format!("#{uncommented}")
-                        });
+                        replacement = Some(
+                            if activate && is_valid_slot_val(extract_quoted_val(uncommented)) {
+                                uncommented.to_string()
+                            } else {
+                                format!("#{uncommented}")
+                            },
+                        );
                     }
                     break;
                 }
@@ -2648,7 +3119,10 @@ fn update_env_file(
         }
     }
 
-    for (key, val_opt) in [("AI_MAX_TOKENS", max_tokens), ("AI_MAX_AGENT_ROUNDS", max_rounds)] {
+    for (key, val_opt) in [
+        ("AI_MAX_TOKENS", max_tokens),
+        ("AI_MAX_AGENT_ROUNDS", max_rounds),
+    ] {
         if let Some(v) = val_opt {
             let mut found = false;
             for l in &mut lines {
@@ -2757,16 +3231,30 @@ async fn run_script_json(script: &Path, args: &[&str]) -> std::result::Result<Va
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     if !out.status.success() {
-        let msg = if stdout.trim().is_empty() { stderr.trim() } else { stdout.trim() };
+        let msg = if stdout.trim().is_empty() {
+            stderr.trim()
+        } else {
+            stdout.trim()
+        };
         return Err(format!("Script error: {msg}"));
     }
     serde_json::from_str::<Value>(stdout.trim()).map_err(|e| format!("Invalid script JSON: {e}"))
 }
 
-fn parse_local_api_models(v: &Value, env_model: Option<&str>, healthy: bool) -> (bool, Option<String>, Vec<Value>) {
-    let arr = v.get("data").and_then(|d| d.as_array()).map(Vec::as_slice).unwrap_or(&[]);
+fn parse_local_api_models(
+    v: &Value,
+    env_model: Option<&str>,
+    healthy: bool,
+) -> (bool, Option<String>, Vec<Value>) {
+    let arr = v
+        .get("data")
+        .and_then(|d| d.as_array())
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
     let has_router = arr.iter().any(|m| m.pointer("/status/value").is_some());
-    let active_id = env_model.map(ToString::to_string).or_else(|| pick_active_model_from_list(v));
+    let active_id = env_model
+        .map(ToString::to_string)
+        .or_else(|| pick_active_model_from_list(v));
     let models = arr
         .iter()
         .filter_map(|m| {
@@ -2787,7 +3275,12 @@ fn parse_local_api_models(v: &Value, env_model: Option<&str>, healthy: bool) -> 
 async fn probe_local_api(http: &reqwest::Client, port: u16, env_model: Option<&str>) -> Value {
     let h_url = format!("http://127.0.0.1:{port}/health");
     let m_url = format!("http://127.0.0.1:{port}/v1/models");
-    let health_ok = match http.get(&h_url).timeout(std::time::Duration::from_millis(250)).send().await {
+    let health_ok = match http
+        .get(&h_url)
+        .timeout(std::time::Duration::from_millis(250))
+        .send()
+        .await
+    {
         Ok(r) if r.status().is_success() => Some(true),
         Ok(r) if r.status().as_u16() == 503 => Some(false),
         _ => None,
@@ -2838,7 +3331,9 @@ fn parse_omarchy_toml(dir: &Path) -> Option<Value> {
             continue;
         }
         if let Some((k, v)) = t.split_once('=') {
-            let val = strip_inline_comment(v.trim()).trim_matches(['"', '\'']).trim();
+            let val = strip_inline_comment(v.trim())
+                .trim_matches(['"', '\''])
+                .trim();
             if !val.is_empty() {
                 map.insert(k.trim().to_string(), val.to_string());
             }
@@ -2846,15 +3341,27 @@ fn parse_omarchy_toml(dir: &Path) -> Option<Value> {
     }
     let getk = |keys: &[&str]| -> Option<String> { keys.iter().find_map(|k| map.get(*k)).cloned() };
     let panel = getk(&["background", "bg", "dark_background", "dark_bg"])?;
-    let bg = getk(&["darker_background", "darker_bg", "dark_background", "dark_bg"]).unwrap_or_else(|| panel.clone());
+    let bg = getk(&[
+        "darker_background",
+        "darker_bg",
+        "dark_background",
+        "dark_bg",
+    ])
+    .unwrap_or_else(|| panel.clone());
     let card = getk(&["lighter_background", "lighter_bg"]).unwrap_or_else(|| panel.clone());
-    let border = getk(&["selection", "selection_background", "muted", "color8"]).unwrap_or_else(|| "#333842".into());
-    let text = getk(&["foreground", "fg", "bright_foreground", "bright_fg"]).unwrap_or_else(|| "#e5e7eb".into());
-    let muted = getk(&["dark_foreground", "dark_fg", "muted", "color8"]).unwrap_or_else(|| "#8b92a0".into());
-    let accent = getk(&["accent", "color4", "blue", "green", "color2"]).unwrap_or_else(|| "#22c55e".into());
+    let border = getk(&["selection", "selection_background", "muted", "color8"])
+        .unwrap_or_else(|| "#333842".into());
+    let text = getk(&["foreground", "fg", "bright_foreground", "bright_fg"])
+        .unwrap_or_else(|| "#e5e7eb".into());
+    let muted = getk(&["dark_foreground", "dark_fg", "muted", "color8"])
+        .unwrap_or_else(|| "#8b92a0".into());
+    let accent =
+        getk(&["accent", "color4", "blue", "green", "color2"]).unwrap_or_else(|| "#22c55e".into());
     let cyan = getk(&["cyan", "color6", "blue", "color4"]).unwrap_or_else(|| accent.clone());
     let is_light = dir.join("light.mode").is_file()
-        || map.get("mode").is_some_and(|m| m.eq_ignore_ascii_case("light"))
+        || map
+            .get("mode")
+            .is_some_and(|m| m.eq_ignore_ascii_case("light"))
         || is_light_hex(&bg);
     Some(json!({
         "id": "omarchy", "name": "Omarchy", "source": "live",
@@ -2864,7 +3371,6 @@ fn parse_omarchy_toml(dir: &Path) -> Option<Value> {
     }))
 }
 
-
 fn parse_theme_json_file(path: &Path) -> Option<Value> {
     let stem = path.file_stem().and_then(|s| s.to_str())?;
     let raw = fs::read_to_string(path).ok()?;
@@ -2873,12 +3379,18 @@ fn parse_theme_json_file(path: &Path) -> Option<Value> {
     let accent = v.get("accent").and_then(|x| x.as_str())?;
     let panel = v.get("panel").and_then(|x| x.as_str()).unwrap_or(bg);
     let card = v.get("card").and_then(|x| x.as_str()).unwrap_or(panel);
-    let border = v.get("border").and_then(|x| x.as_str()).unwrap_or("#2c303a");
+    let border = v
+        .get("border")
+        .and_then(|x| x.as_str())
+        .unwrap_or("#2c303a");
     let text = v.get("text").and_then(|x| x.as_str()).unwrap_or("#e5e7eb");
     let muted = v.get("muted").and_then(|x| x.as_str()).unwrap_or("#8b92a0");
     let cyan = v.get("cyan").and_then(|x| x.as_str()).unwrap_or(accent);
     let name = v.get("name").and_then(|x| x.as_str()).unwrap_or(stem);
-    let mode = v.get("mode").and_then(|x| x.as_str()).unwrap_or(if is_light_hex(bg) { "light" } else { "dark" });
+    let mode = v
+        .get("mode")
+        .and_then(|x| x.as_str())
+        .unwrap_or(if is_light_hex(bg) { "light" } else { "dark" });
     let mut obj = json!({
         "id": format!("custom:{stem}"), "name": name, "source": "custom", "mode": mode,
         "bg": bg, "panel": panel, "card": card, "border": border,
@@ -2886,11 +3398,29 @@ fn parse_theme_json_file(path: &Path) -> Option<Value> {
     });
     if let Some(map) = v.as_object() {
         for (k, val) in map {
-            if matches!(k.as_str(), "id" | "source" | "name" | "mode" | "bg" | "panel" | "card" | "border" | "text" | "muted" | "accent" | "cyan") {
+            if matches!(
+                k.as_str(),
+                "id" | "source"
+                    | "name"
+                    | "mode"
+                    | "bg"
+                    | "panel"
+                    | "card"
+                    | "border"
+                    | "text"
+                    | "muted"
+                    | "accent"
+                    | "cyan"
+            ) {
                 continue;
             }
             match val {
-                Value::String(s) if s.len() <= 128 && !s.bytes().any(|b| b < 0x20 || matches!(b, b';' | b'{' | b'}' | b'<' | b'>')) => {
+                Value::String(s)
+                    if s.len() <= 128
+                        && !s
+                            .bytes()
+                            .any(|b| b < 0x20 || matches!(b, b';' | b'{' | b'}' | b'<' | b'>')) =>
+                {
                     obj[k] = Value::String(s.clone());
                 }
                 Value::Bool(b) => obj[k] = Value::Bool(*b),
@@ -2979,8 +3509,12 @@ fn load_live_theme(themes_dir: &Path, target: &str) -> Option<Value> {
     match target {
         "omarchy" => {
             let home = dirs::home_dir()?;
-            let state_home = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".local/state"));
-            let cfg_home = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".config"));
+            let state_home = std::env::var_os("XDG_STATE_HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home.join(".local/state"));
+            let cfg_home = std::env::var_os("XDG_CONFIG_HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home.join(".config"));
             parse_omarchy_toml(&state_home.join("omarchy/current/theme"))
                 .or_else(|| parse_omarchy_toml(&cfg_home.join("omarchy/current/theme")))
         }
@@ -3006,7 +3540,11 @@ fn hex_rgb(s: &str) -> Option<(u8, u8, u8)> {
 
 fn rel_lum(c: u8) -> f64 {
     let x = c as f64 / 255.0;
-    if x <= 0.03928 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) }
+    if x <= 0.03928 {
+        x / 12.92
+    } else {
+        ((x + 0.055) / 1.055).powf(2.4)
+    }
 }
 
 fn contrast_ratio(a: &str, b: &str) -> f64 {
@@ -3023,23 +3561,35 @@ fn blend_hex(a: &str, b: &str, t: f64) -> String {
     let (Some((r1, g1, b1)), Some((r2, g2, b2))) = (hex_rgb(a), hex_rgb(b)) else {
         return a.to_string();
     };
-    let mix = |x: u8, y: u8| -> u8 { ((x as f64) * (1.0 - t) + (y as f64) * t).round().clamp(0.0, 255.0) as u8 };
+    let mix = |x: u8, y: u8| -> u8 {
+        ((x as f64) * (1.0 - t) + (y as f64) * t)
+            .round()
+            .clamp(0.0, 255.0) as u8
+    };
     format!("#{:02x}{:02x}{:02x}", mix(r1, r2), mix(g1, g2), mix(b1, b2))
 }
 
 fn pick_hex<'a>(v: &'a Value, keys: &[&str]) -> Option<&'a str> {
-    keys.iter().find_map(|k| v.get(*k).and_then(|x| x.as_str())).filter(|s| is_valid_hex(s))
+    keys.iter()
+        .find_map(|k| v.get(*k).and_then(|x| x.as_str()))
+        .filter(|s| is_valid_hex(s))
 }
 
 fn map_noctalia_variant(name: &str, mode: &str, variant: &Value) -> Option<Value> {
     let bg = pick_hex(variant, &["surface", "mSurface"])?;
-    let card = pick_hex(variant, &["surface_container", "surfaceVariant", "mSurfaceVariant"]).unwrap_or(bg);
+    let card = pick_hex(
+        variant,
+        &["surface_container", "surfaceVariant", "mSurfaceVariant"],
+    )
+    .unwrap_or(bg);
     let panel = pick_hex(variant, &["surface_container_low"])
         .map(ToString::to_string)
         .unwrap_or_else(|| blend_hex(bg, card, 0.5));
-    let border = pick_hex(variant, &["outline_variant", "outline", "mOutline"]).unwrap_or("#2c303a");
+    let border =
+        pick_hex(variant, &["outline_variant", "outline", "mOutline"]).unwrap_or("#2c303a");
     let text = pick_hex(variant, &["on_surface", "mOnSurface"]).unwrap_or("#e5e7eb");
-    let muted = pick_hex(variant, &["on_surface_variant", "mOnSurfaceVariant"]).unwrap_or("#8b92a0");
+    let muted =
+        pick_hex(variant, &["on_surface_variant", "mOnSurfaceVariant"]).unwrap_or("#8b92a0");
     let accent = pick_hex(variant, &["primary", "mPrimary"])?;
     let sec = pick_hex(variant, &["secondary", "mSecondary"]);
     let ter = pick_hex(variant, &["tertiary", "mTertiary"]);
@@ -3049,7 +3599,11 @@ fn map_noctalia_variant(name: &str, mode: &str, variant: &Value) -> Option<Value
         .find(|c| contrast_ratio(c, bg) >= 3.0)
         .unwrap_or(accent);
     let actual_mode = if mode == "light" { "light" } else { "dark" };
-    let user_border = if actual_mode == "light" { "rgba(0, 0, 0, 0.08)" } else { "rgba(255, 255, 255, 0.06)" };
+    let user_border = if actual_mode == "light" {
+        "rgba(0, 0, 0, 0.08)"
+    } else {
+        "rgba(255, 255, 255, 0.06)"
+    };
     Some(json!({
         "name": name, "mode": actual_mode,
         "bg": bg, "panel": panel, "card": card, "border": border,
@@ -3096,53 +3650,233 @@ struct BuiltinPalette {
 const BUILTIN_NOCTALIA: &[BuiltinPalette] = &[
     BuiltinPalette {
         name: "Noctalia",
-        dark: BuiltinColors { bg: "#070722", panel: "#0c0c27", card: "#11112d", border: "#21215f", text: "#f3edf7", muted: "#7c80b4", accent: "#fff59b", cyan: "#a9aefe" },
-        light: BuiltinColors { bg: "#f3edf7", panel: "#eae3f2", card: "#e1d9ec", border: "#c5bdd6", text: "#070722", muted: "#4b4e7d", accent: "#3d449b", cyan: "#5960b8" },
+        dark: BuiltinColors {
+            bg: "#070722",
+            panel: "#0c0c27",
+            card: "#11112d",
+            border: "#21215f",
+            text: "#f3edf7",
+            muted: "#7c80b4",
+            accent: "#fff59b",
+            cyan: "#a9aefe",
+        },
+        light: BuiltinColors {
+            bg: "#f3edf7",
+            panel: "#eae3f2",
+            card: "#e1d9ec",
+            border: "#c5bdd6",
+            text: "#070722",
+            muted: "#4b4e7d",
+            accent: "#3d449b",
+            cyan: "#5960b8",
+        },
     },
     BuiltinPalette {
         name: "Ayu",
-        dark: BuiltinColors { bg: "#0b0e14", panel: "#131720", card: "#1e222a", border: "#3d424d", text: "#d1d1c7", muted: "#8e959e", accent: "#ffb454", cyan: "#39bae6" },
-        light: BuiltinColors { bg: "#f8f9fa", panel: "#eff1f3", card: "#e4e6e9", border: "#c9cdd2", text: "#42474c", muted: "#6e757c", accent: "#ff8f40", cyan: "#55b4d4" },
+        dark: BuiltinColors {
+            bg: "#0b0e14",
+            panel: "#131720",
+            card: "#1e222a",
+            border: "#3d424d",
+            text: "#d1d1c7",
+            muted: "#8e959e",
+            accent: "#ffb454",
+            cyan: "#39bae6",
+        },
+        light: BuiltinColors {
+            bg: "#f8f9fa",
+            panel: "#eff1f3",
+            card: "#e4e6e9",
+            border: "#c9cdd2",
+            text: "#42474c",
+            muted: "#6e757c",
+            accent: "#ff8f40",
+            cyan: "#55b4d4",
+        },
     },
     BuiltinPalette {
         name: "Catppuccin",
-        dark: BuiltinColors { bg: "#1e1e2e", panel: "#272839", card: "#313244", border: "#585b70", text: "#cdd6f4", muted: "#a6adc8", accent: "#cba6f7", cyan: "#89b4fa" },
-        light: BuiltinColors { bg: "#eff1f5", panel: "#e6e9ef", card: "#ccd0da", border: "#9ca0b0", text: "#4c4f69", muted: "#6c6f85", accent: "#8839ef", cyan: "#1e66f5" },
+        dark: BuiltinColors {
+            bg: "#1e1e2e",
+            panel: "#272839",
+            card: "#313244",
+            border: "#585b70",
+            text: "#cdd6f4",
+            muted: "#a6adc8",
+            accent: "#cba6f7",
+            cyan: "#89b4fa",
+        },
+        light: BuiltinColors {
+            bg: "#eff1f5",
+            panel: "#e6e9ef",
+            card: "#ccd0da",
+            border: "#9ca0b0",
+            text: "#4c4f69",
+            muted: "#6c6f85",
+            accent: "#8839ef",
+            cyan: "#1e66f5",
+        },
     },
     BuiltinPalette {
         name: "Dracula",
-        dark: BuiltinColors { bg: "#282a36", panel: "#313443", card: "#44475a", border: "#6272a4", text: "#f8f8f2", muted: "#b6bfd9", accent: "#bd93f9", cyan: "#8be9fd" },
-        light: BuiltinColors { bg: "#fffbeb", panel: "#f4efe0", card: "#e8e3d5", border: "#cfcfde", text: "#1f1f1f", muted: "#6c664b", accent: "#644ac9", cyan: "#036a96" },
+        dark: BuiltinColors {
+            bg: "#282a36",
+            panel: "#313443",
+            card: "#44475a",
+            border: "#6272a4",
+            text: "#f8f8f2",
+            muted: "#b6bfd9",
+            accent: "#bd93f9",
+            cyan: "#8be9fd",
+        },
+        light: BuiltinColors {
+            bg: "#fffbeb",
+            panel: "#f4efe0",
+            card: "#e8e3d5",
+            border: "#cfcfde",
+            text: "#1f1f1f",
+            muted: "#6c664b",
+            accent: "#644ac9",
+            cyan: "#036a96",
+        },
     },
     BuiltinPalette {
         name: "Eldritch",
-        dark: BuiltinColors { bg: "#212337", panel: "#292b40", card: "#323449", border: "#454759", text: "#ebfafa", muted: "#a4b1cd", accent: "#37f499", cyan: "#04d1f9" },
-        light: BuiltinColors { bg: "#eef7f7", panel: "#e2eeee", card: "#d5e4e4", border: "#b3c8c8", text: "#212337", muted: "#454759", accent: "#128a56", cyan: "#027a96" },
+        dark: BuiltinColors {
+            bg: "#212337",
+            panel: "#292b40",
+            card: "#323449",
+            border: "#454759",
+            text: "#ebfafa",
+            muted: "#a4b1cd",
+            accent: "#37f499",
+            cyan: "#04d1f9",
+        },
+        light: BuiltinColors {
+            bg: "#eef7f7",
+            panel: "#e2eeee",
+            card: "#d5e4e4",
+            border: "#b3c8c8",
+            text: "#212337",
+            muted: "#454759",
+            accent: "#128a56",
+            cyan: "#027a96",
+        },
     },
     BuiltinPalette {
         name: "Gruvbox",
-        dark: BuiltinColors { bg: "#282828", panel: "#2d2c2c", card: "#32302f", border: "#504945", text: "#ebdbb2", muted: "#a89984", accent: "#a9b665", cyan: "#7db2ba" },
-        light: BuiltinColors { bg: "#fbf1c7", panel: "#f2e5bc", card: "#ebdbb2", border: "#bdae93", text: "#3c3836", muted: "#665c54", accent: "#79740e", cyan: "#427b58" },
+        dark: BuiltinColors {
+            bg: "#282828",
+            panel: "#2d2c2c",
+            card: "#32302f",
+            border: "#504945",
+            text: "#ebdbb2",
+            muted: "#a89984",
+            accent: "#a9b665",
+            cyan: "#7db2ba",
+        },
+        light: BuiltinColors {
+            bg: "#fbf1c7",
+            panel: "#f2e5bc",
+            card: "#ebdbb2",
+            border: "#bdae93",
+            text: "#3c3836",
+            muted: "#665c54",
+            accent: "#79740e",
+            cyan: "#427b58",
+        },
     },
     BuiltinPalette {
         name: "Kanagawa",
-        dark: BuiltinColors { bg: "#1f1f28", panel: "#252530", card: "#2a2a37", border: "#54546d", text: "#dcd7ba", muted: "#9cabca", accent: "#7e9cd8", cyan: "#7fb4ca" },
-        light: BuiltinColors { bg: "#f2ecbc", panel: "#e7e1b1", card: "#dcd5a5", border: "#b5a67b", text: "#545464", muted: "#716e61", accent: "#4d699b", cyan: "#597b75" },
+        dark: BuiltinColors {
+            bg: "#1f1f28",
+            panel: "#252530",
+            card: "#2a2a37",
+            border: "#54546d",
+            text: "#dcd7ba",
+            muted: "#9cabca",
+            accent: "#7e9cd8",
+            cyan: "#7fb4ca",
+        },
+        light: BuiltinColors {
+            bg: "#f2ecbc",
+            panel: "#e7e1b1",
+            card: "#dcd5a5",
+            border: "#b5a67b",
+            text: "#545464",
+            muted: "#716e61",
+            accent: "#4d699b",
+            cyan: "#597b75",
+        },
     },
     BuiltinPalette {
         name: "Nord",
-        dark: BuiltinColors { bg: "#2e3440", panel: "#353b49", card: "#3b4252", border: "#4c566a", text: "#eceff4", muted: "#d8dee9", accent: "#88c0d0", cyan: "#81a1c1" },
-        light: BuiltinColors { bg: "#eceff4", panel: "#e5e9f0", card: "#d8dee9", border: "#b8c2d1", text: "#2e3440", muted: "#4c566a", accent: "#5e81ac", cyan: "#4c7b8b" },
+        dark: BuiltinColors {
+            bg: "#2e3440",
+            panel: "#353b49",
+            card: "#3b4252",
+            border: "#4c566a",
+            text: "#eceff4",
+            muted: "#d8dee9",
+            accent: "#88c0d0",
+            cyan: "#81a1c1",
+        },
+        light: BuiltinColors {
+            bg: "#eceff4",
+            panel: "#e5e9f0",
+            card: "#d8dee9",
+            border: "#b8c2d1",
+            text: "#2e3440",
+            muted: "#4c566a",
+            accent: "#5e81ac",
+            cyan: "#4c7b8b",
+        },
     },
     BuiltinPalette {
         name: "Rosé Pine",
-        dark: BuiltinColors { bg: "#191724", panel: "#1f1d2e", card: "#26233a", border: "#403d52", text: "#e0def4", muted: "#908caa", accent: "#ebbcba", cyan: "#9ccfd8" },
-        light: BuiltinColors { bg: "#faf4ed", panel: "#fffaf3", card: "#f2e9e1", border: "#dfdad9", text: "#575279", muted: "#797593", accent: "#d7827e", cyan: "#56949f" },
+        dark: BuiltinColors {
+            bg: "#191724",
+            panel: "#1f1d2e",
+            card: "#26233a",
+            border: "#403d52",
+            text: "#e0def4",
+            muted: "#908caa",
+            accent: "#ebbcba",
+            cyan: "#9ccfd8",
+        },
+        light: BuiltinColors {
+            bg: "#faf4ed",
+            panel: "#fffaf3",
+            card: "#f2e9e1",
+            border: "#dfdad9",
+            text: "#575279",
+            muted: "#797593",
+            accent: "#d7827e",
+            cyan: "#56949f",
+        },
     },
     BuiltinPalette {
         name: "Tokyo-Night",
-        dark: BuiltinColors { bg: "#1a1b26", panel: "#1f2335", card: "#24283b", border: "#414868", text: "#c0caf5", muted: "#a9b1d6", accent: "#7aa2f7", cyan: "#7dcfff" },
-        light: BuiltinColors { bg: "#e1e2e7", panel: "#d5d6db", card: "#c8c9d0", border: "#a8aecb", text: "#343b58", muted: "#6172b0", accent: "#2e7de9", cyan: "#007197" },
+        dark: BuiltinColors {
+            bg: "#1a1b26",
+            panel: "#1f2335",
+            card: "#24283b",
+            border: "#414868",
+            text: "#c0caf5",
+            muted: "#a9b1d6",
+            accent: "#7aa2f7",
+            cyan: "#7dcfff",
+        },
+        light: BuiltinColors {
+            bg: "#e1e2e7",
+            panel: "#d5d6db",
+            card: "#c8c9d0",
+            border: "#a8aecb",
+            text: "#343b58",
+            muted: "#6172b0",
+            accent: "#2e7de9",
+            cyan: "#007197",
+        },
     },
 ];
 
@@ -3157,7 +3891,9 @@ fn norm_palette_key(s: &str) -> String {
 }
 
 fn read_toml_theme_section(path: &Path, map: &mut HashMap<String, String>) -> bool {
-    let Ok(raw) = fs::read_to_string(path) else { return false };
+    let Ok(raw) = fs::read_to_string(path) else {
+        return false;
+    };
     let mut in_theme = false;
     for line in raw.lines() {
         let t = line.trim();
@@ -3170,7 +3906,9 @@ fn read_toml_theme_section(path: &Path, map: &mut HashMap<String, String>) -> bo
         }
         if in_theme {
             if let Some((k, v)) = t.split_once('=') {
-                let val = strip_inline_comment(v.trim()).trim_matches(['"', '\'']).trim();
+                let val = strip_inline_comment(v.trim())
+                    .trim_matches(['"', '\''])
+                    .trim();
                 if !val.is_empty() {
                     map.insert(k.trim().to_string(), val.to_string());
                 }
@@ -3200,11 +3938,19 @@ fn as_live_noctalia(mut theme: Value) -> Value {
     theme
 }
 
-fn parse_noctalia_live_in_with_themes(cfg_dir: &Path, state_dir: &Path, themes_dir: &Path) -> Option<Value> {
+fn parse_noctalia_live_in_with_themes(
+    cfg_dir: &Path,
+    state_dir: &Path,
+    themes_dir: &Path,
+) -> Option<Value> {
     parse_noctalia_live_raw_in(cfg_dir, state_dir, Some(themes_dir)).map(as_live_noctalia)
 }
 
-fn parse_noctalia_live_raw_in(cfg_dir: &Path, state_dir: &Path, themes_dir: Option<&Path>) -> Option<Value> {
+fn parse_noctalia_live_raw_in(
+    cfg_dir: &Path,
+    state_dir: &Path,
+    themes_dir: Option<&Path>,
+) -> Option<Value> {
     // 1. Direct colors.json (Noctalia v4 or v5 user template)
     if let Some(theme) = read_noctalia_palette_file(&cfg_dir.join("colors.json"), "dark") {
         return Some(theme);
@@ -3219,7 +3965,14 @@ fn parse_noctalia_live_raw_in(cfg_dir: &Path, state_dir: &Path, themes_dir: Opti
         return None;
     }
 
-    let mode = if map.get("mode").is_some_and(|m| m.eq_ignore_ascii_case("light")) { "light" } else { "dark" };
+    let mode = if map
+        .get("mode")
+        .is_some_and(|m| m.eq_ignore_ascii_case("light"))
+    {
+        "light"
+    } else {
+        "dark"
+    };
     let source = map.get("source").map(String::as_str).unwrap_or("builtin");
 
     if source == "wallpaper" {
@@ -3234,9 +3987,16 @@ fn parse_noctalia_live_raw_in(cfg_dir: &Path, state_dir: &Path, themes_dir: Opti
         }
     } else if source == "community" {
         if let Some(name) = map.get("community_palette") {
-            let p1 = state_dir.join("community-palettes").join(format!("{name}.json"));
-            let p2 = state_dir.join("community-palettes").join(name).join(format!("{name}.json"));
-            if let Some(t) = read_noctalia_palette_file(&p1, mode).or_else(|| read_noctalia_palette_file(&p2, mode)) {
+            let p1 = state_dir
+                .join("community-palettes")
+                .join(format!("{name}.json"));
+            let p2 = state_dir
+                .join("community-palettes")
+                .join(name)
+                .join(format!("{name}.json"));
+            if let Some(t) = read_noctalia_palette_file(&p1, mode)
+                .or_else(|| read_noctalia_palette_file(&p2, mode))
+            {
                 return Some(t);
             }
         }
@@ -3249,13 +4009,21 @@ fn parse_noctalia_live_raw_in(cfg_dir: &Path, state_dir: &Path, themes_dir: Opti
         }
     }
 
-    let wanted = map.get("builtin_palette").or_else(|| map.get("builtin")).map(String::as_str).unwrap_or("Noctalia");
+    let wanted = map
+        .get("builtin_palette")
+        .or_else(|| map.get("builtin"))
+        .map(String::as_str)
+        .unwrap_or("Noctalia");
     let wanted_k = norm_palette_key(wanted);
     let b = BUILTIN_NOCTALIA
         .iter()
         .find(|p| norm_palette_key(p.name) == wanted_k)
         .unwrap_or(&BUILTIN_NOCTALIA[0]);
-    let v = if mode == "light" { b.light.to_variant_json() } else { b.dark.to_variant_json() };
+    let v = if mode == "light" {
+        b.light.to_variant_json()
+    } else {
+        b.dark.to_variant_json()
+    };
     map_noctalia_variant("Noctalia", mode, &v)
 }
 
@@ -3313,7 +4081,11 @@ fn palette_slug(name: &str, mode: &str) -> String {
     if base.is_empty() {
         base = "theme".into();
     }
-    if mode == "light" { format!("{base}-light") } else { base }
+    if mode == "light" {
+        format!("{base}-light")
+    } else {
+        base
+    }
 }
 
 fn preview_from_variant(v: &Value) -> Value {
@@ -3357,29 +4129,52 @@ async fn fetch_community_catalog(app: &AppRuntime, force: bool) -> (Vec<Value>, 
 
     let remote = match fetch_json_ok(&app.http, "https://api.noctalia.dev/palettes").await {
         Some(v) => Some(v),
-        None => fetch_json_ok(&app.http, "https://raw.githubusercontent.com/noctalia-dev/community-palettes/main/registry.json").await,
+        None => fetch_json_ok(
+            &app.http,
+            "https://raw.githubusercontent.com/noctalia-dev/community-palettes/main/registry.json",
+        )
+        .await,
     };
 
     let Some(val) = remote else {
-        return (Vec::new(), Some("Offline: could not load community palettes".into()));
+        return (
+            Vec::new(),
+            Some("Offline: could not load community palettes".into()),
+        );
     };
 
     let mut reg_map = HashMap::new();
-    let arr_opt = val.as_array().or_else(|| val.get("themes").and_then(|t| t.as_array()));
+    let arr_opt = val
+        .as_array()
+        .or_else(|| val.get("themes").and_then(|t| t.as_array()));
     let mut community = Vec::new();
     if let Some(items) = arr_opt {
         for item in items {
-            let Some(name) = item.get("name").and_then(|x| x.as_str()).filter(|s| !s.is_empty()) else {
+            let Some(name) = item
+                .get("name")
+                .and_then(|x| x.as_str())
+                .filter(|s| !s.is_empty())
+            else {
                 continue;
             };
             if (item.pointer("/dark/mSurface").is_some() || item.pointer("/dark/surface").is_some())
-                && (item.pointer("/dark/mOutline").is_some() || item.pointer("/dark/outline_variant").is_some())
+                && (item.pointer("/dark/mOutline").is_some()
+                    || item.pointer("/dark/outline_variant").is_some())
             {
                 reg_map.insert(name.to_string(), item.clone());
             }
-            let base = item.get("base").and_then(|x| x.as_str()).unwrap_or("Community");
-            let dark = item.get("dark").map(preview_from_variant).unwrap_or_else(|| json!({}));
-            let light = item.get("light").map(preview_from_variant).unwrap_or_else(|| json!({}));
+            let base = item
+                .get("base")
+                .and_then(|x| x.as_str())
+                .unwrap_or("Community");
+            let dark = item
+                .get("dark")
+                .map(preview_from_variant)
+                .unwrap_or_else(|| json!({}));
+            let light = item
+                .get("light")
+                .map(preview_from_variant)
+                .unwrap_or_else(|| json!({}));
             community.push(json!({
                 "name": name,
                 "base": base,
@@ -3404,10 +4199,21 @@ async fn install_noctalia_theme(app: &AppRuntime, name: &str, mode: &str) -> Res
     if name.is_empty() || name.len() > 80 {
         anyhow::bail!("Invalid palette name");
     }
-    let norm_mode = if mode.eq_ignore_ascii_case("light") { "light" } else { "dark" };
+    let norm_mode = if mode.eq_ignore_ascii_case("light") {
+        "light"
+    } else {
+        "dark"
+    };
 
-    let variant_val = if let Some(b) = BUILTIN_NOCTALIA.iter().find(|p| p.name.eq_ignore_ascii_case(name)) {
-        if norm_mode == "light" { b.light.to_variant_json() } else { b.dark.to_variant_json() }
+    let variant_val = if let Some(b) = BUILTIN_NOCTALIA
+        .iter()
+        .find(|p| p.name.eq_ignore_ascii_case(name))
+    {
+        if norm_mode == "light" {
+            b.light.to_variant_json()
+        } else {
+            b.dark.to_variant_json()
+        }
     } else {
         let enc = url_encode_segment(name);
         let cached = app.noctalia_registry.lock().await.get(name).cloned();
@@ -3546,7 +4352,14 @@ fn set_project_git(proj_dir: &Path, enable: bool) -> Result<bool> {
             .output()?;
         if !out.status.success() {
             let msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
-            anyhow::bail!("{}", if msg.is_empty() { "git init failed".into() } else { msg });
+            anyhow::bail!(
+                "{}",
+                if msg.is_empty() {
+                    "git init failed".into()
+                } else {
+                    msg
+                }
+            );
         }
         Ok(true)
     } else {
@@ -3646,22 +4459,36 @@ fn ui_items_from_messages(msgs: &[ChatMessage]) -> Vec<UiTurnItem> {
                         for p in parts {
                             if let Some(t) = p.get("text").and_then(|v| v.as_str()) {
                                 txt.push_str(t);
-                            } else if let Some(u) = p.pointer("/image_url/url").and_then(|v| v.as_str()) {
+                            } else if let Some(u) =
+                                p.pointer("/image_url/url").and_then(|v| v.as_str())
+                            {
                                 imgs.push(u.to_string());
                             }
                         }
-                        (if txt.is_empty() { None } else { Some(txt) }, if imgs.is_empty() { None } else { Some(imgs) })
+                        (
+                            if txt.is_empty() { None } else { Some(txt) },
+                            if imgs.is_empty() { None } else { Some(imgs) },
+                        )
                     }
                     _ => (None, None),
                 };
-                out.push(UiTurnItem { role: "user".into(), content, images, ..Default::default() });
+                out.push(UiTurnItem {
+                    role: "user".into(),
+                    content,
+                    images,
+                    ..Default::default()
+                });
             }
             "assistant" => {
                 let txt = m.content_as_str();
                 if !txt.is_empty() || m.reasoning_content.is_some() {
                     out.push(UiTurnItem {
                         role: "assistant".into(),
-                        content: if txt.is_empty() { None } else { Some(txt.to_string()) },
+                        content: if txt.is_empty() {
+                            None
+                        } else {
+                            Some(txt.to_string())
+                        },
                         reasoning: m.reasoning_content.clone(),
                         ..Default::default()
                     });
@@ -3681,10 +4508,17 @@ fn ui_items_from_messages(msgs: &[ChatMessage]) -> Vec<UiTurnItem> {
                         let raw_a = c["function"]["arguments"].as_str().unwrap_or("{}");
                         let brief = serde_json::from_str::<Value>(raw_a)
                             .ok()
-                            .and_then(|v| v.get("path").or_else(|| v.get("command")).or_else(|| v.get("pattern")).and_then(|x| x.as_str()).map(ToString::to_string))
+                            .and_then(|v| {
+                                v.get("path")
+                                    .or_else(|| v.get("command"))
+                                    .or_else(|| v.get("pattern"))
+                                    .and_then(|x| x.as_str())
+                                    .map(ToString::to_string)
+                            })
                             .unwrap_or_default();
                         let res_txt = tool_outputs.get(cid).copied().unwrap_or("");
-                        let ok = !res_txt.starts_with("[tool error]") && !res_txt.starts_with("[denied]");
+                        let ok = !res_txt.starts_with("[tool error]")
+                            && !res_txt.starts_with("[denied]");
                         let summary = res_txt.lines().next().unwrap_or("Done").trim().to_string();
                         out.push(UiTurnItem {
                             role: "tool_card".into(),
@@ -3692,7 +4526,11 @@ fn ui_items_from_messages(msgs: &[ChatMessage]) -> Vec<UiTurnItem> {
                             brief: Some(brief),
                             ok: Some(ok),
                             summary: Some(summary),
-                            raw: if res_txt.is_empty() { None } else { Some(res_txt.to_string()) },
+                            raw: if res_txt.is_empty() {
+                                None
+                            } else {
+                                Some(res_txt.to_string())
+                            },
                             ..Default::default()
                         });
                     }
@@ -3715,7 +4553,10 @@ fn save_rail_session(sess: &SessionState) {
     let snap = state::WorkspaceSession {
         messages: sess.llm_history.iter().skip(1).cloned().collect(),
         ui_history: serde_json::to_value(&sess.ui_history).ok(),
-        last_stats: sess.last_stats.as_ref().and_then(|s| serde_json::to_value(s).ok()),
+        last_stats: sess
+            .last_stats
+            .as_ref()
+            .and_then(|s| serde_json::to_value(s).ok()),
         active_skills: sess.active_skills.clone(),
         reasoning: Some(r_str.unwrap_or_default()),
     };
@@ -3729,7 +4570,10 @@ fn is_synthetic_user_msg(m: &ChatMessage) -> bool {
         || t.starts_with("[Rescue from @")
 }
 
-fn rewind_session_at(sess: &mut SessionState, ui_index: usize) -> std::result::Result<(), &'static str> {
+fn rewind_session_at(
+    sess: &mut SessionState,
+    ui_index: usize,
+) -> std::result::Result<(), &'static str> {
     if ui_index >= sess.ui_history.len() || sess.ui_history[ui_index].role != "user" {
         return Err("Invalid rewind index");
     }
@@ -3759,7 +4603,11 @@ fn rewind_session_at(sess: &mut SessionState, ui_index: usize) -> std::result::R
     if sess.ui_history.is_empty() {
         sess.last_stats = None;
     } else if let Some(ref mut st) = sess.last_stats {
-        let chars: usize = sess.llm_history.iter().map(|m| m.content_as_str().chars().count()).sum();
+        let chars: usize = sess
+            .llm_history
+            .iter()
+            .map(|m| m.content_as_str().chars().count())
+            .sum();
         st.prompt_tokens = (chars * 10) / 36;
         st.completion_tokens = 0;
     }
@@ -3877,7 +4725,11 @@ fn parse_profile_collab_raw(raw: &str, active_project: &str) -> (Vec<String>, St
         if matches!(key, "collaborator" | "collaborators") {
             for item in clean.split(',') {
                 let slug = item.trim().trim_matches(['"', '\'']).to_ascii_lowercase();
-                if is_valid_slug(&slug) && slug != active_project && !collabs.contains(&slug) && collabs.len() < 8 {
+                if is_valid_slug(&slug)
+                    && slug != active_project
+                    && !collabs.contains(&slug)
+                    && collabs.len() < 8
+                {
                     collabs.push(slug);
                 }
             }
@@ -3900,13 +4752,21 @@ fn parse_profile_provider_raw(raw: &str) -> Option<String> {
     })
 }
 
-fn resolve_collaborators(root: &Path, active_project: &str, prof_name: &str) -> (Vec<String>, String) {
+fn resolve_collaborators(
+    root: &Path,
+    active_project: &str,
+    prof_name: &str,
+) -> (Vec<String>, String) {
     let cfg = RailConfig::load(&root.join("config.json"));
     let (fm_collabs, mode) = find_profile_text_in(&root.join("profiles"), prof_name)
         .as_deref()
         .map(|r| parse_profile_collab_raw(r, active_project))
         .unwrap_or_else(|| (Vec::new(), "last_turn".into()));
-    let source = cfg.project_collabs.get(active_project).cloned().unwrap_or(fm_collabs);
+    let source = cfg
+        .project_collabs
+        .get(active_project)
+        .cloned()
+        .unwrap_or(fm_collabs);
     let collabs = source
         .into_iter()
         .filter(|s| s != active_project && project_dir_in(root, &cfg, s).is_dir())
@@ -3916,14 +4776,22 @@ fn resolve_collaborators(root: &Path, active_project: &str, prof_name: &str) -> 
 
 fn find_env_slot_val(lines: &[&str], key: &str, require_valid_key: bool) -> Option<String> {
     // Only uncommented API keys count as active; commented slots stay disabled.
-    let states: &[bool] = if require_valid_key { &[false] } else { &[false, true] };
+    let states: &[bool] = if require_valid_key {
+        &[false]
+    } else {
+        &[false, true]
+    };
     for &commented in states {
         for &l in lines {
             let t = l.trim();
             if t.starts_with('#') != commented {
                 continue;
             }
-            let u = if commented { t.trim_start_matches('#').trim() } else { t };
+            let u = if commented {
+                t.trim_start_matches('#').trim()
+            } else {
+                t
+            };
             if is_env_key(u, key) {
                 let val = extract_quoted_val(u).trim();
                 if !val.is_empty() && (!require_valid_key || is_valid_slot_val(val)) {
@@ -3945,7 +4813,11 @@ fn normalize_chat_url_rail(url: &str) -> String {
 }
 
 fn parse_model_list_rail(raw: &str) -> (String, Vec<String>) {
-    let mut parts = raw.split(',').map(str::trim).filter(|s| !s.is_empty()).map(ToString::to_string);
+    let mut parts = raw
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToString::to_string);
     let primary = parts.next().unwrap_or_else(|| "default".to_string());
     (primary, parts.collect())
 }
@@ -3970,39 +4842,57 @@ fn resolve_slot_provider_from_env_ex(
         return Ok(ProviderConfig {
             base_url: format!("http://127.0.0.1:{}/v1/chat/completions", get_local_port()),
             api_key: "not-needed".into(),
-            model: find_env_slot_val(&lines, "LOCAL_MODEL", false).unwrap_or_else(|| "local-model".into()),
+            model: find_env_slot_val(&lines, "LOCAL_MODEL", false)
+                .unwrap_or_else(|| "local-model".into()),
             fallback_models: Vec::new(),
             max_tokens,
         });
     }
 
     let lines: Vec<&str> = env_content.lines().collect();
-    if let Some(&(_, slot_name, def_url, def_model)) = DIRECT_PROVIDERS.iter().find(|&&(pfx, _, _, _)| pfx == s) {
+    if let Some(&(_, slot_name, def_url, def_model)) =
+        DIRECT_PROVIDERS.iter().find(|&&(pfx, _, _, _)| pfx == s)
+    {
         let api_key = if require_active_key {
-            find_env_slot_val(&lines, &format!("{s}_API_KEY"), true)
-                .ok_or_else(|| format!("{slot_name} ({s}) is not active in .env — activate it in Settings"))?
+            find_env_slot_val(&lines, &format!("{s}_API_KEY"), true).ok_or_else(|| {
+                format!("{slot_name} ({s}) is not active in .env — activate it in Settings")
+            })?
         } else {
             String::new()
         };
-        let raw_model = find_env_slot_val(&lines, &format!("{s}_MODEL"), false).unwrap_or_else(|| def_model.into());
+        let raw_model = find_env_slot_val(&lines, &format!("{s}_MODEL"), false)
+            .unwrap_or_else(|| def_model.into());
         let (model, fallback_models) = parse_model_list_rail(&raw_model);
         let base_url = normalize_chat_url_rail(
-            &find_env_slot_val(&lines, &format!("{s}_URL"), false).unwrap_or_else(|| def_url.into()),
+            &find_env_slot_val(&lines, &format!("{s}_URL"), false)
+                .unwrap_or_else(|| def_url.into()),
         );
-        return Ok(ProviderConfig { base_url, api_key, model, fallback_models, max_tokens });
+        return Ok(ProviderConfig {
+            base_url,
+            api_key,
+            model,
+            fallback_models,
+            max_tokens,
+        });
     }
 
     let custom_idx = if s == "CUSTOM" {
         Some(1)
     } else {
-        s.strip_prefix("CUSTOM").and_then(|n| n.parse::<u8>().ok()).filter(|&n| (1..=9).contains(&n))
+        s.strip_prefix("CUSTOM")
+            .and_then(|n| n.parse::<u8>().ok())
+            .filter(|&n| (1..=9).contains(&n))
     };
     if let Some(i) = custom_idx {
         let pfx = format!("CUSTOM{i}");
         let legacy = i == 1;
         let api_key = if require_active_key {
             find_env_slot_val(&lines, &format!("{pfx}_API_KEY"), true)
-                .or_else(|| legacy.then(|| find_env_slot_val(&lines, "CUSTOM_API_KEY", true)).flatten())
+                .or_else(|| {
+                    legacy
+                        .then(|| find_env_slot_val(&lines, "CUSTOM_API_KEY", true))
+                        .flatten()
+                })
                 .ok_or_else(|| {
                     let label = find_env_slot_val(&lines, &format!("{pfx}_NAME"), false)
                         .map(|n| format!("{n} ({pfx})"))
@@ -4014,14 +4904,28 @@ fn resolve_slot_provider_from_env_ex(
         };
         let base_url = normalize_chat_url_rail(
             &find_env_slot_val(&lines, &format!("{pfx}_URL"), false)
-                .or_else(|| legacy.then(|| find_env_slot_val(&lines, "CUSTOM_URL", false)).flatten())
+                .or_else(|| {
+                    legacy
+                        .then(|| find_env_slot_val(&lines, "CUSTOM_URL", false))
+                        .flatten()
+                })
                 .unwrap_or_else(|| "https://api.deepseek.com/chat/completions".into()),
         );
         let raw_model = find_env_slot_val(&lines, &format!("{pfx}_MODEL"), false)
-            .or_else(|| legacy.then(|| find_env_slot_val(&lines, "CUSTOM_MODEL", false)).flatten())
+            .or_else(|| {
+                legacy
+                    .then(|| find_env_slot_val(&lines, "CUSTOM_MODEL", false))
+                    .flatten()
+            })
             .unwrap_or_else(|| "default".into());
         let (model, fallback_models) = parse_model_list_rail(&raw_model);
-        return Ok(ProviderConfig { base_url, api_key, model, fallback_models, max_tokens });
+        return Ok(ProviderConfig {
+            base_url,
+            api_key,
+            model,
+            fallback_models,
+            max_tokens,
+        });
     }
 
     Err(format!("Unknown provider slot '{slot}'"))
@@ -4041,13 +4945,21 @@ async fn resolve_peer_provider(
 ) -> std::result::Result<ProviderConfig, String> {
     let eff_max = ctx_override.unwrap_or_else(get_max_tokens);
     let Some(slot) = slot_opt.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(apply_ctx_override(ProviderConfig::load().await, ctx_override));
+        return Ok(apply_ctx_override(
+            ProviderConfig::load().await,
+            ctx_override,
+        ));
     };
     if slot.eq_ignore_ascii_case("LOCAL") {
         let mut cfg = resolve_slot_provider_from_env("", "LOCAL", eff_max)?;
         if cfg.model == "local-model" {
             let m_url = format!("http://127.0.0.1:{}/v1/models", get_local_port());
-            if let Ok(resp) = http.get(&m_url).timeout(std::time::Duration::from_millis(500)).send().await {
+            if let Ok(resp) = http
+                .get(&m_url)
+                .timeout(std::time::Duration::from_millis(500))
+                .send()
+                .await
+            {
                 if let Ok(json) = resp.json::<Value>().await {
                     if let Some(id) = pick_active_model_from_list(&json) {
                         cfg.model = id;
@@ -4075,7 +4987,11 @@ fn find_cloud_slot_for_model(slots: &[EnvSlotView], model: &str) -> Option<Strin
     }
     slots
         .iter()
-        .find(|s| s.model.split(',').any(|m| m.trim().eq_ignore_ascii_case(target)))
+        .find(|s| {
+            s.model
+                .split(',')
+                .any(|m| m.trim().eq_ignore_ascii_case(target))
+        })
         .map(|s| s.id.clone())
 }
 
@@ -4092,7 +5008,10 @@ async fn resolve_active_project_provider(
     let explicit_slot = effective_project_provider(root, cfg, project, prof_name);
     let linked_model = linked_model_for_project(cfg, project);
 
-    if explicit_slot.as_deref().is_some_and(|s| s.eq_ignore_ascii_case("LOCAL")) {
+    if explicit_slot
+        .as_deref()
+        .is_some_and(|s| s.eq_ignore_ascii_case("LOCAL"))
+    {
         if let Ok(p) = resolve_peer_provider(http, Some("LOCAL"), ctx_override).await {
             return Ok(p);
         }
@@ -4122,7 +5041,6 @@ async fn resolve_active_project_provider(
     Ok(apply_ctx_override(global_provider, ctx_override))
 }
 
-
 fn chat_msg_text(m: &ChatMessage) -> String {
     match &m.content {
         Value::String(s) => s.clone(),
@@ -4143,7 +5061,13 @@ fn truncate_chars(s: &str, max_chars: usize) -> String {
 }
 
 fn peer_reply_cap(ctx: usize) -> usize {
-    if ctx >= 65_536 { 16_000 } else if ctx >= 16_384 { 8_000 } else { 4_000 }
+    if ctx >= 65_536 {
+        16_000
+    } else if ctx >= 16_384 {
+        8_000
+    } else {
+        4_000
+    }
 }
 
 fn condense_for_caller(s: &str, max_chars: usize) -> String {
@@ -4181,11 +5105,18 @@ fn build_peer_envelope(
     } else {
         let shown: Vec<&str> = ws_files.iter().take(60).map(String::as_str).collect();
         let more = ws_files.len().saturating_sub(shown.len());
-        let suffix = if more > 0 { format!(" (+{more} more)") } else { String::new() };
+        let suffix = if more > 0 {
+            format!(" (+{more} more)")
+        } else {
+            String::new()
+        };
         parts.push(format!("Workspace files: {}{suffix}", shown.join(", ")));
     }
 
-    let turns: Vec<&ChatMessage> = caller_history.iter().filter(|m| m.role != "system").collect();
+    let turns: Vec<&ChatMessage> = caller_history
+        .iter()
+        .filter(|m| m.role != "system")
+        .collect();
     if mode == "full" {
         let mut digest = Vec::new();
         let mut total = 0usize;
@@ -4208,7 +5139,10 @@ fn build_peer_envelope(
                     });
                     match (t.trim().is_empty(), tc_brief) {
                         (false, Some(tc)) if !tc.is_empty() => {
-                            format!("Assistant [tools: {tc}]: {}", truncate_chars(t.trim(), 3000))
+                            format!(
+                                "Assistant [tools: {tc}]: {}",
+                                truncate_chars(t.trim(), 3000)
+                            )
                         }
                         (false, _) => format!("Assistant: {}", truncate_chars(t.trim(), 3000)),
                         (true, Some(tc)) if !tc.is_empty() => format!("Assistant [tools: {tc}]"),
@@ -4232,10 +5166,18 @@ fn build_peer_envelope(
         }
         if !digest.is_empty() {
             digest.reverse();
-            parts.push(format!("--- Caller Transcript (full mode) ---\n{}", digest.join("\n\n")));
+            parts.push(format!(
+                "--- Caller Transcript (full mode) ---\n{}",
+                digest.join("\n\n")
+            ));
         }
     } else if mode == "last_turn" {
-        let last_user = turns.iter().rev().find(|m| m.role == "user").map(|m| chat_msg_text(m)).unwrap_or_default();
+        let last_user = turns
+            .iter()
+            .rev()
+            .find(|m| m.role == "user")
+            .map(|m| chat_msg_text(m))
+            .unwrap_or_default();
         let last_asst = turns
             .iter()
             .rev()
@@ -4244,13 +5186,22 @@ fn build_peer_envelope(
             .unwrap_or_default();
         let mut ctx_lines = Vec::new();
         if !last_user.trim().is_empty() {
-            ctx_lines.push(format!("Last user message: {}", truncate_chars(last_user.trim(), 1500)));
+            ctx_lines.push(format!(
+                "Last user message: {}",
+                truncate_chars(last_user.trim(), 1500)
+            ));
         }
         if !last_asst.trim().is_empty() {
-            ctx_lines.push(format!("Caller's last response:\n{}", truncate_chars(last_asst.trim(), 4000)));
+            ctx_lines.push(format!(
+                "Caller's last response:\n{}",
+                truncate_chars(last_asst.trim(), 4000)
+            ));
         }
         if !ctx_lines.is_empty() {
-            parts.push(format!("--- Last Turn Context ---\n{}", ctx_lines.join("\n\n")));
+            parts.push(format!(
+                "--- Last Turn Context ---\n{}",
+                ctx_lines.join("\n\n")
+            ));
         }
     }
 
@@ -4261,7 +5212,11 @@ fn build_peer_envelope(
     parts.join("\n\n")
 }
 
-fn validate_peer_target(root: &Path, caller: &str, target: &str) -> std::result::Result<PathBuf, (u16, String)> {
+fn validate_peer_target(
+    root: &Path,
+    caller: &str,
+    target: &str,
+) -> std::result::Result<PathBuf, (u16, String)> {
     if !is_valid_slug(target) || target == caller {
         return Err((400, "Invalid target project".into()));
     }
@@ -4312,7 +5267,10 @@ fn cached_peer_ro_tools() -> Option<Value> {
 }
 
 /// Saved session value wins ("" = model default); no saved value falls back to the profile.
-fn resolve_reasoning(saved: Option<&str>, profile: &Option<ReasoningSetting>) -> Option<ReasoningSetting> {
+fn resolve_reasoning(
+    saved: Option<&str>,
+    profile: &Option<ReasoningSetting>,
+) -> Option<ReasoningSetting> {
     match saved {
         None => profile.clone(),
         Some(r) if r.is_empty() => None,
@@ -4332,20 +5290,25 @@ async fn run_peer_call(
     caller_history: &[ChatMessage],
     cancel_flag: Arc<AtomicBool>,
 ) -> std::result::Result<PeerCallOutput, String> {
-    let target_dir = validate_peer_target(root, caller_project, target_project).map_err(|(_, e)| e)?;
+    let target_dir =
+        validate_peer_target(root, caller_project, target_project).map_err(|(_, e)| e)?;
     let t0 = Instant::now();
     let target_cfg = resolve_project_cfg(&root.join("profiles"), &target_dir, target_project);
     let target_is_agent = target_cfg.is_agent;
     let rail_cfg = RailConfig::load(&root.join("config.json"));
     let target_raw = find_profile_text_in(&root.join("profiles"), &target_cfg.profile_name);
-    let target_provider_slot = effective_project_provider(root, &rail_cfg, target_project, &target_cfg.profile_name);
+    let target_provider_slot =
+        effective_project_provider(root, &rail_cfg, target_project, &target_cfg.profile_name);
     let target_prof = target_raw
         .as_deref()
         .map(Profile::parse)
         .or_else(|| Profile::load(&target_cfg.profile_name))
         .unwrap_or_else(|| Profile::parse("ROLE: Assistant."));
     let target_saved = state::load_workspace_session(&target_dir);
-    let target_reasoning = resolve_reasoning(target_saved.reasoning.as_deref(), &target_prof.reasoning_budget);
+    let target_reasoning = resolve_reasoning(
+        target_saved.reasoning.as_deref(),
+        &target_prof.reasoning_budget,
+    );
 
     let mut ws_files = Vec::new();
     list_workspace_files(caller_workspace, caller_workspace, false, &mut ws_files);
@@ -4361,105 +5324,143 @@ async fn run_peer_call(
         }
     ));
 
-    let envelope = build_peer_envelope(caller_project, mode, prompt, extra_context, caller_history, &ws_files);
+    let envelope = build_peer_envelope(
+        caller_project,
+        mode,
+        prompt,
+        extra_context,
+        caller_history,
+        &ws_files,
+    );
     let mut peer_history = vec![ChatMessage::system(sys), ChatMessage::user(envelope)];
 
     // Depth=1 guard: target receives only read-only workspace tools and never call_bot.
-    let target_tools = if target_is_agent { cached_peer_ro_tools() } else { None };
+    let target_tools = if target_is_agent {
+        cached_peer_ro_tools()
+    } else {
+        None
+    };
 
-    let provider = resolve_peer_provider(http, target_provider_slot.as_deref(), target_prof.ctx).await?;
-        let provider_tag = short_provider_tag(&provider.base_url);
-        let model_info = format!("{} ({})", provider.model, format_endpoint(&provider.base_url));
-        let client = LlmClient::new(provider);
-        let boundary = SecurityBoundary::new_headless(caller_workspace);
-        let max_rounds = if target_is_agent { get_max_rounds().min(8).max(2) } else { 1 };
-        let mut trace = Vec::new();
-        let mut last_reply = String::new();
+    let provider =
+        resolve_peer_provider(http, target_provider_slot.as_deref(), target_prof.ctx).await?;
+    let provider_tag = short_provider_tag(&provider.base_url);
+    let model_info = format!(
+        "{} ({})",
+        provider.model,
+        format_endpoint(&provider.base_url)
+    );
+    let client = LlmClient::new(provider);
+    let boundary = SecurityBoundary::new_headless(caller_workspace);
+    let max_rounds = if target_is_agent {
+        get_max_rounds().min(8).max(2)
+    } else {
+        1
+    };
+    let mut trace = Vec::new();
+    let mut last_reply = String::new();
 
-        for round in 0..max_rounds {
+    for round in 0..max_rounds {
+        if cancel_flag.load(Ordering::SeqCst) {
+            return Err("Peer call cancelled".into());
+        }
+        let tools_for_round = if round + 1 == max_rounds {
+            None
+        } else {
+            target_tools.clone()
+        };
+        let res = client
+            .stream_chat_raw_with_reasoning(
+                &peer_history,
+                tools_for_round,
+                Some(cancel_flag.clone()),
+                Some(target_reasoning.clone()),
+                |_, _| {},
+            )
+            .await;
+        let (reply, _reasoning, tool_calls, _stats) = res.map_err(|e| e.to_string())?;
+        if !reply.trim().is_empty() {
+            last_reply = reply.clone();
+        }
+        let Some(calls) =
+            tool_calls.filter(|c| !c.is_empty() && target_is_agent && round + 1 < max_rounds)
+        else {
+            let synthesis = if reply.trim().is_empty() {
+                last_reply
+            } else {
+                reply
+            };
+            if synthesis.trim().is_empty() {
+                return Err("Peer bot returned an empty response".into());
+            }
+            return Ok(PeerCallOutput {
+                synthesis,
+                elapsed_s: t0.elapsed().as_secs_f64(),
+                trace,
+                provider_tag: provider_tag.clone(),
+                model_info: model_info.clone(),
+            });
+        };
+
+        let mut asst = ChatMessage::assistant(reply);
+        asst.tool_calls = Some(Value::Array(calls.clone()));
+        peer_history.push(asst);
+
+        for c in calls {
             if cancel_flag.load(Ordering::SeqCst) {
                 return Err("Peer call cancelled".into());
             }
-            let tools_for_round = if round + 1 == max_rounds { None } else { target_tools.clone() };
-            let res = client
-                .stream_chat_raw_with_reasoning(
-                    &peer_history,
-                    tools_for_round,
-                    Some(cancel_flag.clone()),
-                    Some(target_reasoning.clone()),
-                    |_, _| {},
-                )
-                .await;
-            let (reply, _reasoning, tool_calls, _stats) = res.map_err(|e| e.to_string())?;
-            if !reply.trim().is_empty() {
-                last_reply = reply.clone();
+            let cid = c["id"].as_str().unwrap_or("call_0").to_string();
+            let cname = c["function"]["name"].as_str().unwrap_or("tool");
+            let raw_a = c["function"]["arguments"].as_str().unwrap_or("{}");
+            if !tools::is_read_only_tool(cname) {
+                trace.push(format!("{cname}: denied (read-only)"));
+                peer_history.push(ChatMessage::tool_response(
+                    cid,
+                    "[denied] Peer bots only have read-only workspace access.".into(),
+                ));
+                continue;
             }
-            let Some(calls) = tool_calls.filter(|c| !c.is_empty() && target_is_agent && round + 1 < max_rounds) else {
-                let synthesis = if reply.trim().is_empty() { last_reply } else { reply };
-                if synthesis.trim().is_empty() {
-                    return Err("Peer bot returned an empty response".into());
-                }
-                return Ok(PeerCallOutput {
-                    synthesis,
-                    elapsed_s: t0.elapsed().as_secs_f64(),
-                    trace,
-                    provider_tag: provider_tag.clone(),
-                    model_info: model_info.clone(),
-                });
+            let args = if target_prof.adapters {
+                adapter::repair_tool_args(cname, raw_a)
+            } else {
+                raw_a.to_string()
             };
-
-            let mut asst = ChatMessage::assistant(reply);
-            asst.tool_calls = Some(Value::Array(calls.clone()));
-            peer_history.push(asst);
-
-            for c in calls {
-                if cancel_flag.load(Ordering::SeqCst) {
-                    return Err("Peer call cancelled".into());
-                }
-                let cid = c["id"].as_str().unwrap_or("call_0").to_string();
-                let cname = c["function"]["name"].as_str().unwrap_or("tool");
-                let raw_a = c["function"]["arguments"].as_str().unwrap_or("{}");
-                if !tools::is_read_only_tool(cname) {
-                    trace.push(format!("{cname}: denied (read-only)"));
-                    peer_history.push(ChatMessage::tool_response(
-                        cid,
-                        "[denied] Peer bots only have read-only workspace access.".into(),
-                    ));
-                    continue;
-                }
-                let args = if target_prof.adapters {
-                    adapter::repair_tool_args(cname, raw_a)
-                } else {
-                    raw_a.to_string()
-                };
-                let parsed_peer = serde_json::from_str::<Value>(&args).unwrap_or_else(|_| json!({}));
-                if tools::is_env_tool_blocked(cname, &parsed_peer, &boundary) {
-                    trace.push(format!("{cname}: denied (.env is zero-trust)"));
-                    peer_history.push(ChatMessage::tool_response(
-                        cid,
-                        "[denied] .env is always zero-trust.".into(),
-                    ));
-                    continue;
-                }
-                let brief = parsed_peer
-                    .get("path")
-                    .or_else(|| parsed_peer.get("pattern"))
-                    .and_then(|x| x.as_str())
-                    .map(ToString::to_string)
-                    .unwrap_or_default();
-                let resp_txt = match tools::execute_tool_with_auth(cname, &args, caller_workspace, &boundary, false).await {
-                    Ok(o) => {
-                        trace.push(format!("{cname}({brief}) -> {} line(s)", o.lines().count()));
-                        o
-                    }
-                    Err(e) => {
-                        trace.push(format!("{cname}({brief}) -> error: {e}"));
-                        format!("[tool error] {e}")
-                    }
-                };
-                peer_history.push(ChatMessage::tool_response(cid, resp_txt));
+            let parsed_peer = serde_json::from_str::<Value>(&args).unwrap_or_else(|_| json!({}));
+            if tools::is_env_tool_blocked(cname, &parsed_peer, &boundary) {
+                trace.push(format!("{cname}: denied (.env is zero-trust)"));
+                peer_history.push(ChatMessage::tool_response(
+                    cid,
+                    "[denied] .env is always zero-trust.".into(),
+                ));
+                continue;
             }
+            let brief = parsed_peer
+                .get("path")
+                .or_else(|| parsed_peer.get("pattern"))
+                .and_then(|x| x.as_str())
+                .map(ToString::to_string)
+                .unwrap_or_default();
+            let resp_txt = match tools::execute_tool_with_auth(
+                cname,
+                &args,
+                caller_workspace,
+                &boundary,
+                false,
+            )
+            .await
+            {
+                Ok(o) => {
+                    trace.push(format!("{cname}({brief}) -> {} line(s)", o.lines().count()));
+                    o
+                }
+                Err(e) => {
+                    trace.push(format!("{cname}({brief}) -> error: {e}"));
+                    format!("[tool error] {e}")
+                }
+            };
+            peer_history.push(ChatMessage::tool_response(cid, resp_txt));
         }
+    }
     Err("Peer call exceeded max rounds".into())
 }
 
@@ -4473,7 +5474,6 @@ async fn write_http_json(stream: &mut TcpStream, status: u16, body: &Value) -> R
     stream.write_all(txt.as_bytes()).await?;
     Ok(())
 }
-
 
 // Cap at 10 MiB raw audio so base64 stays safely under Gemini's 20 MB inline limit.
 const MAX_VOICE_AUDIO_BYTES: usize = 10 * 1024 * 1024;
@@ -4585,13 +5585,25 @@ fn b64_encode_into(data: &[u8], out: &mut String) {
         let n = (b0 << 16) | (b1 << 8) | b2;
         out.push(T[((n >> 18) & 63) as usize] as char);
         out.push(T[((n >> 12) & 63) as usize] as char);
-        out.push(if c.len() > 1 { T[((n >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if c.len() > 2 { T[(n & 63) as usize] as char } else { '=' });
+        out.push(if c.len() > 1 {
+            T[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if c.len() > 2 {
+            T[(n & 63) as usize] as char
+        } else {
+            '='
+        });
     }
 }
 
 fn query_param(query: &str, key: &str) -> Option<String> {
-    query.split('&').find_map(|p| p.split_once('=').filter(|(k, _)| *k == key).map(|(_, v)| url_decode(v)))
+    query.split('&').find_map(|p| {
+        p.split_once('=')
+            .filter(|(k, _)| *k == key)
+            .map(|(_, v)| url_decode(v))
+    })
 }
 
 fn ct_eq(a: &str, b: &str) -> bool {
@@ -4613,11 +5625,17 @@ fn get_or_create_voice_token(root: &Path) -> String {
         }
     }
     let mut bytes = [0u8; 16];
-    let ok = fs::File::open("/dev/urandom").and_then(|mut f| std::io::Read::read_exact(&mut f, &mut bytes)).is_ok();
+    let ok = fs::File::open("/dev/urandom")
+        .and_then(|mut f| std::io::Read::read_exact(&mut f, &mut bytes))
+        .is_ok();
     if !ok {
-        let ns = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(1);
+        let ns = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(1);
         let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed) as u128;
-        bytes = (ns ^ (std::process::id() as u128).wrapping_mul(0x9e3779b97f4a7c15) ^ seq).to_le_bytes();
+        bytes = (ns ^ (std::process::id() as u128).wrapping_mul(0x9e3779b97f4a7c15) ^ seq)
+            .to_le_bytes();
     }
     let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
     let _ = fs::create_dir_all(root);
@@ -4641,19 +5659,35 @@ fn get_or_create_voice_token(root: &Path) -> String {
 }
 
 fn detect_tailscale_https_origin() -> Option<String> {
-    let out = std::process::Command::new("tailscale").args(["status", "--json"]).output().ok()?;
+    let out = std::process::Command::new("tailscale")
+        .args(["status", "--json"])
+        .output()
+        .ok()?;
     if !out.status.success() {
         return None;
     }
     let v: Value = serde_json::from_slice(&out.stdout).ok()?;
-    let dns = v.get("Self")?.get("DNSName")?.as_str()?.trim_end_matches('.');
-    if dns.is_empty() { None } else { Some(format!("https://{dns}")) }
+    let dns = v
+        .get("Self")?
+        .get("DNSName")?
+        .as_str()?
+        .trim_end_matches('.');
+    if dns.is_empty() {
+        None
+    } else {
+        Some(format!("https://{dns}"))
+    }
 }
 
 fn clean_transcript(raw: &str) -> String {
-    let clean: String = raw.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    let clean: String = raw
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect();
     let t = clean.split_whitespace().collect::<Vec<_>>().join(" ");
-    let low = t.trim_matches(|c: char| !c.is_alphanumeric()).to_ascii_lowercase();
+    let low = t
+        .trim_matches(|c: char| !c.is_alphanumeric())
+        .to_ascii_lowercase();
     if t.len() < 2 || matches!(low.as_str(), "silence" | "uh" | "um" | "mm" | "thank you") {
         return String::new();
     }
@@ -4674,7 +5708,8 @@ fn clean_audio_mime(raw_ct: &str) -> String {
     let m = raw_ct.split(';').next().unwrap_or("").trim();
     if m.starts_with("audio/")
         && m.len() <= 64
-        && m.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'+' | b'.'))
+        && m.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'+' | b'.'))
     {
         m.to_string()
     } else {
@@ -4682,7 +5717,12 @@ fn clean_audio_mime(raw_ct: &str) -> String {
     }
 }
 
-fn find_active_env_val(lines: &[&str], key: &str, require_valid_key: bool, check_proc_env: bool) -> Option<String> {
+fn find_active_env_val(
+    lines: &[&str],
+    key: &str,
+    require_valid_key: bool,
+    check_proc_env: bool,
+) -> Option<String> {
     for &l in lines {
         let t = l.trim();
         if t.starts_with('#') {
@@ -4706,7 +5746,11 @@ fn find_active_env_val(lines: &[&str], key: &str, require_valid_key: bool, check
     None
 }
 
-fn parse_upstream_json(status: reqwest::StatusCode, raw: &str, fallback_err: &str) -> std::result::Result<Value, String> {
+fn parse_upstream_json(
+    status: reqwest::StatusCode,
+    raw: &str,
+    fallback_err: &str,
+) -> std::result::Result<Value, String> {
     let parsed = serde_json::from_str::<Value>(raw);
     if !status.is_success() {
         if let Ok(v) = parsed {
@@ -4719,14 +5763,21 @@ fn parse_upstream_json(status: reqwest::StatusCode, raw: &str, fallback_err: &st
         for c in raw.chars() {
             match c {
                 '<' => in_tag = true,
-                '>' => { in_tag = false; plain.push(' '); }
+                '>' => {
+                    in_tag = false;
+                    plain.push(' ');
+                }
                 _ if !in_tag => plain.push(if c.is_control() { ' ' } else { c }),
                 _ => {}
             }
         }
         let snippet = plain.split_whitespace().collect::<Vec<_>>().join(" ");
         let short = truncate_chars(&snippet, 180);
-        return Err(if short.is_empty() { format!("HTTP {status}: {fallback_err}") } else { format!("HTTP {status}: {short}") });
+        return Err(if short.is_empty() {
+            format!("HTTP {status}: {fallback_err}")
+        } else {
+            format!("HTTP {status}: {short}")
+        });
     }
     parsed.map_err(|_| format!("Invalid transcription JSON ({status})"))
 }
@@ -4748,9 +5799,25 @@ async fn transcribe_voice_with_lines(
     let mime = clean_audio_mime(raw_ct);
 
     if let Some(vurl) = find_active_env_val(lines, "VOICE_URL", false, check_proc_env) {
-        let ext = if mime.contains("mp4") { "m4a" } else if mime.contains("ogg") { "ogg" } else if mime.contains("wav") { "wav" } else if mime.contains("mpeg") { "mp3" } else if mime.contains("flac") { "flac" } else { "webm" };
-        let vmodel_raw = find_active_env_val(lines, "VOICE_MODEL", false, check_proc_env).unwrap_or_else(|| "whisper-1".into());
-        let vmodel: String = vmodel_raw.chars().filter(|&c| !matches!(c, '\r' | '\n' | '"')).collect();
+        let ext = if mime.contains("mp4") {
+            "m4a"
+        } else if mime.contains("ogg") {
+            "ogg"
+        } else if mime.contains("wav") {
+            "wav"
+        } else if mime.contains("mpeg") {
+            "mp3"
+        } else if mime.contains("flac") {
+            "flac"
+        } else {
+            "webm"
+        };
+        let vmodel_raw = find_active_env_val(lines, "VOICE_MODEL", false, check_proc_env)
+            .unwrap_or_else(|| "whisper-1".into());
+        let vmodel: String = vmodel_raw
+            .chars()
+            .filter(|&c| !matches!(c, '\r' | '\n' | '"'))
+            .collect();
         let vkey = find_active_env_val(lines, "VOICE_API_KEY", true, check_proc_env)
             .or_else(|| find_active_env_val(lines, "OPENAI_API_KEY", true, check_proc_env));
         let boundary = "----rbVoiceBoundary7e2a9c";
@@ -4763,7 +5830,10 @@ async fn transcribe_voice_with_lines(
         let mut req = http
             .post(&vurl)
             .timeout(std::time::Duration::from_secs(60))
-            .header("Content-Type", format!("multipart/form-data; boundary={boundary}"))
+            .header(
+                "Content-Type",
+                format!("multipart/form-data; boundary={boundary}"),
+            )
             .body(mp);
         if let Some(k) = vkey {
             req = req.bearer_auth(k);
@@ -4772,17 +5842,30 @@ async fn transcribe_voice_with_lines(
         let status = resp.status();
         let raw_resp = resp.text().await.map_err(|e| e.to_string())?;
         let val = parse_upstream_json(status, &raw_resp, "VOICE_URL transcription failed")?;
-        return Ok(clean_transcript(val.get("text").and_then(|v| v.as_str()).unwrap_or("")));
+        return Ok(clean_transcript(
+            val.get("text").and_then(|v| v.as_str()).unwrap_or(""),
+        ));
     }
 
     let gkey = find_active_env_val(lines, "GEM_VOICE", true, check_proc_env)
         .or_else(|| find_active_env_val(lines, "GEMINI_API_KEY", true, check_proc_env))
-        .ok_or_else(|| "Set GEM_VOICE, GEMINI_API_KEY, or VOICE_URL in .env for voice transcription".to_string())?;
-    let gmodel = find_active_env_val(lines, "GEM_VOICE_MODEL", false, check_proc_env).unwrap_or_else(|| "gemini-2.5-flash".into());
-    if gmodel.is_empty() || gmodel.chars().any(|c| matches!(c, '/' | '?' | '#') || c.is_whitespace()) {
+        .ok_or_else(|| {
+            "Set GEM_VOICE, GEMINI_API_KEY, or VOICE_URL in .env for voice transcription"
+                .to_string()
+        })?;
+    let gmodel = find_active_env_val(lines, "GEM_VOICE_MODEL", false, check_proc_env)
+        .unwrap_or_else(|| "gemini-2.5-flash".into());
+    if gmodel.is_empty()
+        || gmodel
+            .chars()
+            .any(|c| matches!(c, '/' | '?' | '#') || c.is_whitespace())
+    {
         return Err("Invalid GEM_VOICE_MODEL".into());
     }
-    let url = format!("{}/v1beta/models/{gmodel}:generateContent", gemini_origin.trim_end_matches('/'));
+    let url = format!(
+        "{}/v1beta/models/{gmodel}:generateContent",
+        gemini_origin.trim_end_matches('/')
+    );
     let mut payload = String::with_capacity(audio.len().div_ceil(3) * 4 + 256);
     payload.push_str(r#"{"contents":[{"parts":[{"inline_data":{"mime_type":"#);
     payload.push_str(&serde_json::to_string(&mime).unwrap_or_else(|_| "\"audio/webm\"".into()));
@@ -4802,11 +5885,18 @@ async fn transcribe_voice_with_lines(
     let status = resp.status();
     let raw_resp = resp.text().await.map_err(|e| e.to_string())?;
     let val = parse_upstream_json(status, &raw_resp, "Gemini transcription failed")?;
-    let raw = val.pointer("/candidates/0/content/parts/0/text").and_then(|v| v.as_str()).unwrap_or("");
+    let raw = val
+        .pointer("/candidates/0/content/parts/0/text")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     Ok(clean_transcript(raw))
 }
 
-async fn transcribe_voice_audio(http: &reqwest::Client, audio: Vec<u8>, raw_ct: &str) -> std::result::Result<String, String> {
+async fn transcribe_voice_audio(
+    http: &reqwest::Client,
+    audio: Vec<u8>,
+    raw_ct: &str,
+) -> std::result::Result<String, String> {
     if audio.is_empty() {
         return Ok(String::new());
     }
@@ -4815,7 +5905,15 @@ async fn transcribe_voice_audio(http: &reqwest::Client, audio: Vec<u8>, raw_ct: 
     }
     let env_content = fs::read_to_string(get_env_path()).unwrap_or_default();
     let lines: Vec<&str> = env_content.lines().collect();
-    transcribe_voice_with_lines(http, audio, raw_ct, &lines, "https://generativelanguage.googleapis.com", true).await
+    transcribe_voice_with_lines(
+        http,
+        audio,
+        raw_ct,
+        &lines,
+        "https://generativelanguage.googleapis.com",
+        true,
+    )
+    .await
 }
 
 async fn write_http_err(stream: &mut TcpStream, status: u16, msg: &str) -> Result<()> {
@@ -4904,18 +6002,26 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             has_fwd = true;
         }
     }
-    let is_voice_route = app.voice_enabled.load(Ordering::SeqCst) && ((method == "GET" && path == "/voice") || (method == "POST" && path == "/api/voice/upload"));
+    let is_voice_route = app.voice_enabled.load(Ordering::SeqCst)
+        && ((method == "GET" && path == "/voice")
+            || (method == "POST" && path == "/api/voice/upload"));
     let local_ok = host_ok && origin_ok && fetch_site_ok && !has_fwd;
     if !local_ok {
         if !is_voice_route {
             return write_http_err(&mut stream, 403, "Forbidden origin/host").await;
         }
-        let tok = query_param(query, "token").filter(|t| !t.is_empty()).unwrap_or_else(|| x_voice_token.clone());
+        let tok = query_param(query, "token")
+            .filter(|t| !t.is_empty())
+            .unwrap_or_else(|| x_voice_token.clone());
         if !ct_eq(&tok, app.voice_token()) {
             return write_http_err(&mut stream, 401, "Unauthorized voice token").await;
         }
     }
-    let max_body = if path == "/api/voice/upload" { MAX_VOICE_AUDIO_BYTES } else { 16 * 1024 * 1024 };
+    let max_body = if path == "/api/voice/upload" {
+        MAX_VOICE_AUDIO_BYTES
+    } else {
+        16 * 1024 * 1024
+    };
     if content_len > max_body {
         return write_http_err(&mut stream, 413, "Payload too large").await;
     }
@@ -4954,11 +6060,16 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "GET" && path == "/api/health" {
-        return write_http_json(&mut stream, 200, &json!({
-            "status": "ok",
-            "version": env!("CARGO_PKG_VERSION"),
-            "pid": std::process::id(),
-        })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({
+                "status": "ok",
+                "version": env!("CARGO_PKG_VERSION"),
+                "pid": std::process::id(),
+            }),
+        )
+        .await;
     }
 
     if method == "GET" && path == "/voice" {
@@ -4985,7 +6096,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             .ok()
             .flatten()
             .map(|orig| format!("{orig}{rel}"));
-        return write_http_json(&mut stream, 200, &json!({ "path": rel, "tailscale_url": ts_url })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "path": rel, "tailscale_url": ts_url }),
+        )
+        .await;
     }
 
     if method == "POST" && path == "/api/voice/upload" {
@@ -4998,9 +6114,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 if is_remote && !txt.is_empty() {
                     let _ = app.voice_tx.send(txt.clone());
                 }
-                return write_http_json(&mut stream, 200, &json!({ "ok": true, "text": txt })).await;
+                return write_http_json(&mut stream, 200, &json!({ "ok": true, "text": txt }))
+                    .await;
             }
-            Err(e) => return write_http_json(&mut stream, 400, &json!({ "ok": false, "error": e })).await,
+            Err(e) => {
+                return write_http_json(&mut stream, 400, &json!({ "ok": false, "error": e })).await
+            }
         }
     }
 
@@ -5062,18 +6181,29 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "GET" && path == "/api/themes" {
         let td = app.root.join("themes");
-        let sync = query.split('&').find_map(|p| p.strip_prefix("sync=")).unwrap_or("");
+        let sync = query
+            .split('&')
+            .find_map(|p| p.strip_prefix("sync="))
+            .unwrap_or("");
         let mut out = Vec::new();
         match sync {
             "omarchy" => {
-                if let Some(t) = load_live_theme(&td, "omarchy") { out.push(t); }
+                if let Some(t) = load_live_theme(&td, "omarchy") {
+                    out.push(t);
+                }
             }
             "noctalia" => {
-                if let Some(t) = load_live_theme(&td, "noctalia") { out.push(t); }
+                if let Some(t) = load_live_theme(&td, "noctalia") {
+                    out.push(t);
+                }
             }
             "all" => {
-                if let Some(t) = load_live_theme(&td, "omarchy") { out.push(t); }
-                if let Some(t) = load_live_theme(&td, "noctalia") { out.push(t); }
+                if let Some(t) = load_live_theme(&td, "omarchy") {
+                    out.push(t);
+                }
+                if let Some(t) = load_live_theme(&td, "noctalia") {
+                    out.push(t);
+                }
             }
             _ => {}
         }
@@ -5083,7 +6213,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "GET" && path == "/api/noctalia/catalog" {
         let force = query.split('&').any(|p| p == "refresh=1");
-        let scope = query.split('&').find_map(|p| p.strip_prefix("scope=")).unwrap_or("all");
+        let scope = query
+            .split('&')
+            .find_map(|p| p.strip_prefix("scope="))
+            .unwrap_or("all");
         let (palettes, warning) = match scope {
             "core" => (builtin_noctalia_list(), None),
             "community" => fetch_community_catalog(&app, force).await,
@@ -5094,12 +6227,20 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 (all, warn)
             }
         };
-        return write_http_json(&mut stream, 200, &json!({ "palettes": palettes, "warning": warning })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "palettes": palettes, "warning": warning }),
+        )
+        .await;
     }
 
-
     if method == "GET" && path == "/api/fs/dirs" {
-        let raw_p = query.split('&').find_map(|p| p.strip_prefix("path=")).map(url_decode).unwrap_or_default();
+        let raw_p = query
+            .split('&')
+            .find_map(|p| p.strip_prefix("path="))
+            .map(url_decode)
+            .unwrap_or_default();
         let allow_dot_config = query.split('&').any(|p| p == "extra=1");
         let base = if raw_p.trim().is_empty() {
             dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"))
@@ -5122,7 +6263,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     continue;
                 }
                 let p = ent.path();
-                let Ok(meta) = fs::symlink_metadata(&p) else { continue };
+                let Ok(meta) = fs::symlink_metadata(&p) else {
+                    continue;
+                };
                 if meta.file_type().is_symlink() || !meta.is_dir() || is_forbidden_sys_path(&p) {
                     continue;
                 }
@@ -5140,7 +6283,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             .parent()
             .filter(|pr| !is_forbidden_sys_path(pr))
             .map(|pr| pr.display().to_string());
-        let selectable = validate_external_workspace_path(&canon.display().to_string(), &app.root).is_ok();
+        let selectable =
+            validate_external_workspace_path(&canon.display().to_string(), &app.root).is_ok();
         let extra_selectable = validate_extra_root_path(&canon.display().to_string()).is_ok();
         return write_http_json(
             &mut stream,
@@ -5204,7 +6348,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "GET" && path == "/api/file" {
-        let rel = query.split('&').find_map(|p| p.strip_prefix("path=")).map(url_decode).unwrap_or_default();
+        let rel = query
+            .split('&')
+            .find_map(|p| p.strip_prefix("path="))
+            .map(url_decode)
+            .unwrap_or_default();
         let active = app.active_project.lock().await.clone();
         let rcfg = RailConfig::load(&app.root.join("config.json"));
         let proj_dir = project_dir_in(&app.root, &rcfg, &active);
@@ -5223,11 +6371,20 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         let Ok(content) = String::from_utf8(bytes) else {
             return write_http_err(&mut stream, 400, "Binary file cannot be previewed").await;
         };
-        return write_http_json(&mut stream, 200, &json!({ "path": rel, "content": content })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "path": rel, "content": content }),
+        )
+        .await;
     }
 
     if method == "GET" && path == "/api/profile" {
-        let name = query.split('&').find_map(|p| p.strip_prefix("name=")).map(url_decode).unwrap_or_default();
+        let name = query
+            .split('&')
+            .find_map(|p| p.strip_prefix("name="))
+            .map(url_decode)
+            .unwrap_or_default();
         let prof_dir = app.root.join("profiles");
         let bnd = SecurityBoundary::new_headless(&prof_dir);
         if let Some(target) = resolve_profile_file(&prof_dir, &name) {
@@ -5235,8 +6392,17 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 return write_http_err(&mut stream, 403, "Forbidden path").await;
             }
             let content = fs::read_to_string(&target)?;
-            let rel = target.strip_prefix(&prof_dir).unwrap_or(&target).display().to_string();
-            return write_http_json(&mut stream, 200, &json!({ "name": name, "path": rel, "content": content })).await;
+            let rel = target
+                .strip_prefix(&prof_dir)
+                .unwrap_or(&target)
+                .display()
+                .to_string();
+            return write_http_json(
+                &mut stream,
+                200,
+                &json!({ "name": name, "path": rel, "content": content }),
+            )
+            .await;
         }
         return write_http_err(&mut stream, 404, "Profile not found").await;
     }
@@ -5269,7 +6435,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "GET" && path == "/api/state" {
         let state_provider = ProviderConfig::load().await;
-        let explicit_proj = query.split('&').find_map(|p| p.strip_prefix("project=")).map(url_decode).filter(|s| !s.is_empty());
+        let explicit_proj = query
+            .split('&')
+            .find_map(|p| p.strip_prefix("project="))
+            .map(url_decode)
+            .filter(|s| !s.is_empty());
         if let Some(sel) = explicit_proj {
             let rail_cfg = RailConfig::load(&app.root.join("config.json"));
             if is_valid_slug(&sel) && project_dir_in(&app.root, &rail_cfg, &sel).is_dir() {
@@ -5285,9 +6455,23 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         }
 
         let active_name = app.active_project.lock().await.clone();
-        let (sess_proj, sess_ws, sess_prof, sess_agent, sess_ctx, sess_hud, r_str, pr_str, active_skills, ui_history, last_stats) = {
+        let (
+            sess_proj,
+            sess_ws,
+            sess_prof,
+            sess_agent,
+            sess_ctx,
+            sess_hud,
+            r_str,
+            pr_str,
+            active_skills,
+            ui_history,
+            last_stats,
+        ) = {
             let mut lock = app.sessions.lock().await;
-            let sess = lock.entry(active_name.clone()).or_insert_with(|| app.load_or_init_session(&active_name));
+            let sess = lock
+                .entry(active_name.clone())
+                .or_insert_with(|| app.load_or_init_session(&active_name));
             set_profile_max_tokens(sess.ctx_override);
             (
                 sess.project_name.clone(),
@@ -5306,6 +6490,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
         let root_c = app.root.clone();
         let active_blocking = active_name.clone();
+        let dsp_running = dispatch_running_projects(&app).await;
         let (mut body, env_tok, max_rounds, state_rail_cfg) = tokio::task::spawn_blocking(move || {
             let rail_cfg = RailConfig::load(&root_c.join("config.json"));
             let profiles_dir = root_c.join("profiles");
@@ -5445,6 +6630,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 "providers": slots,
                 "themes": load_custom_themes(&root_c.join("themes")),
                 "mcp_servers": mcp_list,
+                "dispatch": load_dispatch_store(&sess_ws),
+                "dispatch_running": dsp_running,
                 "ui_prefs": {
                     "show_right_panel": rail_cfg.show_right_panel,
                     "bot_mode": rail_cfg.bot_mode,
@@ -5471,12 +6658,21 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         .await?;
 
         let local_port = get_local_port();
-        let has_script = body.pointer("/ui_prefs/local_has_script").and_then(|v| v.as_bool()) == Some(true);
+        let has_script = body
+            .pointer("/ui_prefs/local_has_script")
+            .and_then(|v| v.as_bool())
+            == Some(true);
         let multi_local = if has_script {
             true
         } else {
             let m_url = format!("http://127.0.0.1:{local_port}/v1/models");
-            match app.http.get(&m_url).timeout(std::time::Duration::from_millis(100)).send().await {
+            match app
+                .http
+                .get(&m_url)
+                .timeout(std::time::Duration::from_millis(100))
+                .send()
+                .await
+            {
                 Ok(resp) if resp.status().is_success() => resp
                     .json::<Value>()
                     .await
@@ -5487,8 +6683,22 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             }
         };
         body["ui_prefs"]["local_hud"] = json!(multi_local);
-        let ap_prof = body["active_project"]["profile_name"].as_str().unwrap_or("chat").to_string();
-        let provider = resolve_active_project_provider(&app.http, &app.root, &state_rail_cfg, &active_name, &ap_prof, sess_ctx, state_provider.clone(), false).await.unwrap_or_else(|_| apply_ctx_override(state_provider, sess_ctx));
+        let ap_prof = body["active_project"]["profile_name"]
+            .as_str()
+            .unwrap_or("chat")
+            .to_string();
+        let provider = resolve_active_project_provider(
+            &app.http,
+            &app.root,
+            &state_rail_cfg,
+            &active_name,
+            &ap_prof,
+            sess_ctx,
+            state_provider.clone(),
+            false,
+        )
+        .await
+        .unwrap_or_else(|_| apply_ctx_override(state_provider, sess_ctx));
         body["version"] = json!(env!("CARGO_PKG_VERSION"));
         body["botpack"] = load_botpack(&botpack_path(&app.root));
         body["provider"] = json!({
@@ -5520,7 +6730,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     let payload: Value = serde_json::from_slice(&body).unwrap_or_else(|_| json!({}));
 
     if method == "POST" && path == "/api/profile/delete" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         if !is_safe_profile_name(name) {
             return write_http_err(&mut stream, 400, "Invalid profile name").await;
         }
@@ -5547,7 +6761,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 .iter()
                 .filter(|(_, s)| {
                     s.profile_name == name
-                        || resolve_profile_file(&prof_dir, &s.profile_name).as_deref() == Some(target.as_path())
+                        || resolve_profile_file(&prof_dir, &s.profile_name).as_deref()
+                            == Some(target.as_path())
                 })
                 .map(|(k, _)| k.clone())
                 .collect()
@@ -5565,14 +6780,22 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/profile/save" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
-        let content = payload.get("content").and_then(|v| v.as_str()).unwrap_or("");
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        let content = payload
+            .get("content")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         if !is_safe_profile_name(name) {
             return write_http_err(&mut stream, 400, "Invalid profile name").await;
         }
         let prof_dir = app.root.join("profiles");
         let bnd = SecurityBoundary::new_headless(&prof_dir);
-        let target = resolve_profile_file(&prof_dir, name).unwrap_or_else(|| prof_dir.join(format!("{name}.md")));
+        let target = resolve_profile_file(&prof_dir, name)
+            .unwrap_or_else(|| prof_dir.join(format!("{name}.md")));
         if bnd.is_outside(&target) {
             return write_http_err(&mut stream, 403, "Forbidden path").await;
         }
@@ -5601,7 +6824,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 delegate: sess.delegate,
             };
             let _ = cfg.save(&sess.workspace);
-            let sys = build_system_prompt(&loaded, &sess.workspace, sess.is_agent, &sess.active_skills);
+            let sys =
+                build_system_prompt(&loaded, &sess.workspace, sess.is_agent, &sess.active_skills);
             if let Some(first) = sess.llm_history.first_mut() {
                 first.content = Value::String(sys);
             }
@@ -5611,8 +6835,15 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/file/save" {
-        let rel = payload.get("path").and_then(|v| v.as_str()).unwrap_or("").trim();
-        let content = payload.get("content").and_then(|v| v.as_str()).unwrap_or("");
+        let rel = payload
+            .get("path")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        let content = payload
+            .get("content")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let active = app.active_project.lock().await.clone();
         let rcfg = RailConfig::load(&app.root.join("config.json"));
         let proj_dir = project_dir_in(&app.root, &rcfg, &active);
@@ -5626,7 +6857,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/botpack/install" {
-        let raw_url = payload.get("url").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let raw_url = payload
+            .get("url")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         let replace_all = payload.get("replace").and_then(|v| v.as_bool()) == Some(true);
         let candidates = match resolve_botpack_urls(raw_url) {
             Ok(c) => c,
@@ -5635,7 +6870,13 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         let mut fetched: Option<String> = None;
         let mut last_err = "Failed to fetch botpack".to_string();
         for u in candidates {
-            match app.http.get(&u).timeout(std::time::Duration::from_secs(10)).send().await {
+            match app
+                .http
+                .get(&u)
+                .timeout(std::time::Duration::from_secs(10))
+                .send()
+                .await
+            {
                 Ok(resp) if resp.status().is_success() => {
                     if resp.content_length().is_some_and(|n| n > 1024 * 1024) {
                         return write_http_err(&mut stream, 413, "Bot pack exceeds 1 MB").await;
@@ -5645,7 +6886,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             fetched = Some(String::from_utf8_lossy(&b).into_owned());
                             break;
                         }
-                        Ok(_) => return write_http_err(&mut stream, 413, "Bot pack exceeds 1 MB").await,
+                        Ok(_) => {
+                            return write_http_err(&mut stream, 413, "Bot pack exceeds 1 MB").await
+                        }
                         Err(e) => last_err = format!("Read error: {e}"),
                     }
                 }
@@ -5669,7 +6912,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 if let Some(new_bots) = incoming.get("bots").and_then(|x| x.as_array()) {
                     for nb in new_bots {
                         let nid = nb.get("id").and_then(|x| x.as_str()).unwrap_or("");
-                        if let Some(pos) = list.iter().position(|x| x.get("id").and_then(|s| s.as_str()) == Some(nid)) {
+                        if let Some(pos) = list
+                            .iter()
+                            .position(|x| x.get("id").and_then(|s| s.as_str()) == Some(nid))
+                        {
                             list[pos] = nb.clone();
                         } else if list.len() < 256 {
                             list.push(nb.clone());
@@ -5688,19 +6934,32 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         if let Err(e) = save_botpack_atomic(&bp, &serialized) {
             return write_http_err(&mut stream, 500, &format!("Save failed: {e}")).await;
         }
-        return write_http_json(&mut stream, 200, &json!({ "botpack": merged, "single_id": single_id })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "botpack": merged, "single_id": single_id }),
+        )
+        .await;
     }
 
     if method == "POST" && path == "/api/botpack/remove" {
         let bp = botpack_path(&app.root);
-        if let Some(rm_id) = payload.get("id").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(rm_id) = payload
+            .get("id")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
             let mut cur = load_botpack(&bp);
             if let Some(arr) = cur.get_mut("bots").and_then(|x| x.as_array_mut()) {
                 arr.retain(|b| b.get("id").and_then(|s| s.as_str()) != Some(rm_id));
                 if arr.is_empty() {
                     let _ = fs::remove_file(&bp);
                 } else {
-                    let _ = save_botpack_atomic(&bp, &serde_json::to_string_pretty(&cur).unwrap_or_default());
+                    let _ = save_botpack_atomic(
+                        &bp,
+                        &serde_json::to_string_pretty(&cur).unwrap_or_default(),
+                    );
                 }
             }
         } else {
@@ -5711,7 +6970,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "POST" && path == "/api/noctalia/install" {
         let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("");
-        let mode = payload.get("mode").and_then(|v| v.as_str()).unwrap_or("dark");
+        let mode = payload
+            .get("mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("dark");
         return match install_noctalia_theme(&app, name, mode).await {
             Ok(res) => write_http_json(&mut stream, 200, &res).await,
             Err(e) => write_http_err(&mut stream, 400, &e.to_string()).await,
@@ -5728,7 +6990,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "POST" && path == "/api/authorize" {
         let req_id = payload.get("req_id").and_then(|v| v.as_u64()).unwrap_or(0);
-        let allow = payload.get("allow").and_then(|v| v.as_bool()).unwrap_or(false);
+        let allow = payload
+            .get("allow")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         if let Some(tx) = app.pending_perms.lock().await.remove(&req_id) {
             let _ = tx.send(allow);
         }
@@ -5762,7 +7027,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/update/apply" {
-        let force = payload.get("force").and_then(|v| v.as_bool()).unwrap_or(false);
+        let force = payload
+            .get("force")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         let (code, body_val) = self_updater::start_apply(Arc::clone(&app), force).await;
         return write_http_json(&mut stream, code, &body_val).await;
     }
@@ -5806,11 +7074,17 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             Ok(p) => p,
             Err((status, msg)) => return write_http_err(&mut stream, status, &msg).await,
         };
-        let Some(ui_idx) = payload.get("ui_index").and_then(|v| v.as_u64()).map(|n| n as usize) else {
+        let Some(ui_idx) = payload
+            .get("ui_index")
+            .and_then(|v| v.as_u64())
+            .map(|n| n as usize)
+        else {
             return write_http_err(&mut stream, 400, "Missing ui_index").await;
         };
         let mut lock = app.sessions.lock().await;
-        let sess = lock.entry(active.clone()).or_insert_with(|| app.load_or_init_session(&active));
+        let sess = lock
+            .entry(active.clone())
+            .or_insert_with(|| app.load_or_init_session(&active));
         return match rewind_session_at(sess, ui_idx) {
             Ok(()) => write_http_json(&mut stream, 200, &json!({ "ok": true })).await,
             Err(msg) => write_http_err(&mut stream, 400, msg).await,
@@ -5818,21 +7092,39 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/compact" {
-        let arg = payload.get("arg").and_then(|v| v.as_str()).unwrap_or("").trim();
-        let raw_cmd = if arg.is_empty() { "/com".to_string() } else { format!("/com {arg}") };
+        let arg = payload
+            .get("arg")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        let raw_cmd = if arg.is_empty() {
+            "/com".to_string()
+        } else {
+            format!("/com {arg}")
+        };
         let Some(cmd) = crate::state::parse_compact_cmd(&raw_cmd) else {
             return write_http_err(&mut stream, 400, "Usage: /com [N|on|off]").await;
         };
         let active = app.active_project.lock().await.clone();
         let mut lock = app.sessions.lock().await;
-        let sess = lock.entry(active.clone()).or_insert_with(|| app.load_or_init_session(&active));
+        let sess = lock
+            .entry(active.clone())
+            .or_insert_with(|| app.load_or_init_session(&active));
         let msg = match cmd {
             crate::state::CompactCmd::Now(keep) => {
-                let d = crate::state::compact_messages(Some(&sess.workspace), &mut sess.llm_history, keep);
+                let d = crate::state::compact_messages(
+                    Some(&sess.workspace),
+                    &mut sess.llm_history,
+                    keep,
+                );
                 if d == 0 {
                     format!("Nothing to compact yet (keeping last {keep} turn(s)).")
                 } else {
-                    let chars: usize = sess.llm_history.iter().map(|m| m.content_as_str().chars().count()).sum();
+                    let chars: usize = sess
+                        .llm_history
+                        .iter()
+                        .map(|m| m.content_as_str().chars().count())
+                        .sum();
                     if let Some(ref mut st) = sess.last_stats {
                         st.prompt_tokens = (chars * 10) / 36;
                         st.completion_tokens = 0;
@@ -5860,17 +7152,36 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             return write_http_err(&mut stream, 404, "Session not found").await;
         };
         let (rel, content) = export_session_markdown(sess)?;
-        return write_http_json(&mut stream, 200, &json!({ "ok": true, "path": rel, "content": content })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "ok": true, "path": rel, "content": content }),
+        )
+        .await;
+    }
+
+    if method == "POST" && path == "/api/dispatch" {
+        let rcfg = RailConfig::load(&app.root.join("config.json"));
+        match handle_dispatch_api(&app, &rcfg, &payload).await {
+            Ok(val) => return write_http_json(&mut stream, 200, &val).await,
+            Err((code, msg)) => return write_http_err(&mut stream, code, &msg).await,
+        }
     }
 
     if method == "POST" && path == "/api/memory" {
-        let content = payload.get("content").and_then(|v| v.as_str()).unwrap_or("");
+        let content = payload
+            .get("content")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let active = app.active_project.lock().await.clone();
         let mut lock = app.sessions.lock().await;
-        let sess = lock.entry(active.clone()).or_insert_with(|| app.load_or_init_session(&active));
+        let sess = lock
+            .entry(active.clone())
+            .or_insert_with(|| app.load_or_init_session(&active));
         atomic_write(&sess.workspace.join(".rs/memory.md"), content)?;
         if let Some(loaded) = Profile::load(&sess.profile_name) {
-            let sys = build_system_prompt(&loaded, &sess.workspace, sess.is_agent, &sess.active_skills);
+            let sys =
+                build_system_prompt(&loaded, &sess.workspace, sess.is_agent, &sess.active_skills);
             if let Some(first) = sess.llm_history.first_mut() {
                 first.content = Value::String(sys);
             }
@@ -5879,9 +7190,22 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/project/create" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim().to_ascii_lowercase();
-        let prof_name = payload.get("profile").and_then(|v| v.as_str()).unwrap_or("lfm3").trim();
-        let raw_ext = payload.get("path").and_then(|v| v.as_str()).map(str::trim).unwrap_or("");
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        let prof_name = payload
+            .get("profile")
+            .and_then(|v| v.as_str())
+            .unwrap_or("lfm3")
+            .trim();
+        let raw_ext = payload
+            .get("path")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .unwrap_or("");
         if !is_valid_slug(&name) || name == "chat" {
             return write_http_err(&mut stream, 400, "Invalid project slug").await;
         }
@@ -5904,7 +7228,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 if rcfg.project_paths.contains_key(&name) || d.exists() {
                     return Err((409, "Project name already exists".into()));
                 }
-                if let Some((other, _)) = rcfg.project_paths.iter().find(|(_, p)| p.as_str() == canon_str) {
+                if let Some((other, _)) = rcfg
+                    .project_paths
+                    .iter()
+                    .find(|(_, p)| p.as_str() == canon_str)
+                {
                     return Err((409, format!("Folder already linked as '{other}'")));
                 }
                 sweep_rail_config(&app.root, &mut rcfg, Some(&name));
@@ -5931,7 +7259,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         };
         let is_agent = !is_chat_profile(prof_name);
         let cfg = WorkspaceConfig {
-            profile_name: if is_agent { prof_name.to_string() } else { "chat".into() },
+            profile_name: if is_agent {
+                prof_name.to_string()
+            } else {
+                "chat".into()
+            },
             is_agent,
             tier: prof.tier,
             adapters: prof.adapters,
@@ -5947,7 +7279,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/project/unlink" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         if !is_valid_slug(name) {
             return write_http_err(&mut stream, 400, "Invalid project slug").await;
         }
@@ -5979,7 +7315,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/project/git" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         let Some(enable) = payload.get("enable").and_then(|v| v.as_bool()) else {
             return write_http_err(&mut stream, 400, "Missing 'enable' boolean").await;
         };
@@ -5989,14 +7329,18 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         let rcfg = RailConfig::load(&app.root.join("config.json"));
         let is_ext = rcfg.project_paths.contains_key(name);
         if is_ext && !enable {
-            return write_http_err(&mut stream, 403, "Cannot remove .git of an external folder").await;
+            return write_http_err(&mut stream, 403, "Cannot remove .git of an external folder")
+                .await;
         }
         let proj_dir = if is_ext {
             project_dir_in(&app.root, &rcfg, name)
         } else {
             let projects_root = app.root.join("projects").canonicalize()?;
             let d = projects_root.join(name);
-            if !d.canonicalize().is_ok_and(|c| c.starts_with(&projects_root)) {
+            if !d
+                .canonicalize()
+                .is_ok_and(|c| c.starts_with(&projects_root))
+            {
                 return write_http_err(&mut stream, 404, "Project not found").await;
             }
             d
@@ -6005,33 +7349,50 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             return write_http_err(&mut stream, 404, "Project not found").await;
         }
         return match set_project_git(&proj_dir, enable) {
-            Ok(has_git) => write_http_json(&mut stream, 200, &json!({ "ok": true, "has_git": has_git })).await,
+            Ok(has_git) => {
+                write_http_json(&mut stream, 200, &json!({ "ok": true, "has_git": has_git })).await
+            }
             Err(e) => write_http_err(&mut stream, 500, &e.to_string()).await,
         };
     }
 
     if method == "POST" && path == "/api/project/delete" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         if !is_valid_slug(name) || name == "chat" {
             return write_http_err(&mut stream, 400, "Invalid or protected project slug").await;
         }
         let rcfg = RailConfig::load(&app.root.join("config.json"));
         if rcfg.project_paths.contains_key(name) {
-            return write_http_err(&mut stream, 403, "Cannot delete an external folder; unlink it instead").await;
+            return write_http_err(
+                &mut stream,
+                403,
+                "Cannot delete an external folder; unlink it instead",
+            )
+            .await;
         }
         let projects_root = app.root.join("projects").canonicalize()?;
         let proj_dir = projects_root.join(name);
         let Ok(meta) = fs::symlink_metadata(&proj_dir) else {
             return write_http_err(&mut stream, 404, "Project not found").await;
         };
-        if meta.file_type().is_symlink() || !meta.is_dir() || !proj_dir.canonicalize().is_ok_and(|c| c.starts_with(&projects_root) && c != projects_root) {
+        if meta.file_type().is_symlink()
+            || !meta.is_dir()
+            || !proj_dir
+                .canonicalize()
+                .is_ok_and(|c| c.starts_with(&projects_root) && c != projects_root)
+        {
             return write_http_err(&mut stream, 403, "Forbidden project path").await;
         }
         fs::remove_dir_all(&proj_dir)?;
         let res: std::result::Result<(), (u16, String)> = (|| {
             let _guard = RAIL_CFG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let cfg_path = app.root.join("config.json");
-            let mut cfg = RailConfig::load_for_write(&cfg_path).map_err(|e| (500, e.to_string()))?;
+            let mut cfg =
+                RailConfig::load_for_write(&cfg_path).map_err(|e| (500, e.to_string()))?;
             if !sweep_rail_config(&app.root, &mut cfg, Some(name)).is_empty() {
                 cfg.save(&cfg_path).map_err(|e| (500, e.to_string()))?;
             }
@@ -6051,7 +7412,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/project/prune" {
-        let dry_run = payload.get("dry_run").and_then(|v| v.as_bool()).unwrap_or(false);
+        let dry_run = payload
+            .get("dry_run")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         let cfg_path = app.root.join("config.json");
         let stale = if dry_run {
             let mut cfg = RailConfig::load(&cfg_path);
@@ -6059,7 +7423,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         } else {
             let res: std::result::Result<Vec<String>, (u16, String)> = (|| {
                 let _guard = RAIL_CFG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut cfg = RailConfig::load_for_write(&cfg_path).map_err(|e| (500, e.to_string()))?;
+                let mut cfg =
+                    RailConfig::load_for_write(&cfg_path).map_err(|e| (500, e.to_string()))?;
                 let dead = sweep_rail_config(&app.root, &mut cfg, None);
                 if !dead.is_empty() {
                     cfg.save(&cfg_path).map_err(|e| (500, e.to_string()))?;
@@ -6086,21 +7451,39 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 Err((status, msg)) => return write_http_err(&mut stream, status, &msg).await,
             }
         };
-        return write_http_json(&mut stream, 200, &json!({ "ok": true, "count": stale.len(), "stale": stale })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "ok": true, "count": stale.len(), "stale": stale }),
+        )
+        .await;
     }
 
     if method == "POST" && path == "/api/project/clean" {
-        let name = payload.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let name = payload
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         if !is_valid_slug(name) {
             return write_http_err(&mut stream, 400, "Invalid project slug").await;
         }
         let rcfg = RailConfig::load(&app.root.join("config.json"));
         if rcfg.project_paths.contains_key(name) {
-            return write_http_err(&mut stream, 403, "Cannot wipe an external folder; unlink it instead").await;
+            return write_http_err(
+                &mut stream,
+                403,
+                "Cannot wipe an external folder; unlink it instead",
+            )
+            .await;
         }
         let projects_root = app.root.join("projects").canonicalize()?;
         let proj_dir = projects_root.join(name);
-        if !proj_dir.is_dir() || !proj_dir.canonicalize().is_ok_and(|c| c.starts_with(&projects_root)) {
+        if !proj_dir.is_dir()
+            || !proj_dir
+                .canonicalize()
+                .is_ok_and(|c| c.starts_with(&projects_root))
+        {
             return write_http_err(&mut stream, 404, "Project not found").await;
         }
         let removed = clean_project_dir(&proj_dir)?;
@@ -6108,7 +7491,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/file/delete" {
-        let rel = payload.get("path").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let rel = payload
+            .get("path")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         let active = app.active_project.lock().await.clone();
         let rcfg = RailConfig::load(&app.root.join("config.json"));
         let proj_dir = project_dir_in(&app.root, &rcfg, &active);
@@ -6155,7 +7542,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     Some("") => None,
                     Some(s) => match s.parse::<u16>() {
                         Ok(n) if n > 0 => Some(n.to_string()),
-                        _ => return write_http_err(&mut stream, 400, "Invalid port (1-65535)").await,
+                        _ => {
+                            return write_http_err(&mut stream, 400, "Invalid port (1-65535)").await
+                        }
                     },
                     None => None,
                 },
@@ -6172,13 +7561,19 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         let cfg_res: std::result::Result<RailConfig, (u16, String)> = (|| {
             let _guard = RAIL_CFG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let cfg_path = app.root.join("config.json");
-            let mut cfg = RailConfig::load_for_write(&cfg_path).map_err(|e| (500, e.to_string()))?;
+            let mut cfg =
+                RailConfig::load_for_write(&cfg_path).map_err(|e| (500, e.to_string()))?;
             if let Some(raw_scr) = payload.get("local_script").and_then(|v| v.as_str()) {
                 let s = raw_scr.trim();
                 cfg.local_script = if s.is_empty() {
                     None
                 } else {
-                    Some(validate_local_script(s).map_err(|e| (400, e))?.display().to_string())
+                    Some(
+                        validate_local_script(s)
+                            .map_err(|e| (400, e))?
+                            .display()
+                            .to_string(),
+                    )
                 };
                 cfg.save(&cfg_path).map_err(|e| (500, e.to_string()))?;
             }
@@ -6191,7 +7586,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     }
 
     if method == "POST" && path == "/api/local/load" {
-        let id = payload.get("id").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let id = payload
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         if id.is_empty() || id.chars().any(char::is_control) {
             return write_http_err(&mut stream, 400, "Missing model id").await;
         }
@@ -6204,21 +7603,38 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             };
             let port_s = port.to_string();
             return match run_script_json(&sp, &["--load", id, "--port", &port_s]).await {
-                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => write_http_json(&mut stream, 200, &v).await,
-                Ok(v) => write_http_err(&mut stream, 400, v.get("error").and_then(|x| x.as_str()).unwrap_or("Failed to load model")).await,
+                Ok(v) if v.get("ok").and_then(|x| x.as_bool()) == Some(true) => {
+                    write_http_json(&mut stream, 200, &v).await
+                }
+                Ok(v) => {
+                    write_http_err(
+                        &mut stream,
+                        400,
+                        v.get("error")
+                            .and_then(|x| x.as_str())
+                            .unwrap_or("Failed to load model"),
+                    )
+                    .await
+                }
                 Err(e) => write_http_err(&mut stream, 500, &e).await,
             };
         }
         set_env_kv(&get_env_path(), "LOCAL_MODEL", Some(id))?;
         let load_url = format!("http://127.0.0.1:{port}/models/load");
-        let router_ok = app.http
+        let router_ok = app
+            .http
             .post(&load_url)
             .json(&json!({ "model": id }))
             .timeout(std::time::Duration::from_secs(3))
             .send()
             .await
             .is_ok_and(|r| r.status().is_success());
-        return write_http_json(&mut stream, 200, &json!({ "ok": true, "routed": if router_ok { "router" } else { "env" } })).await;
+        return write_http_json(
+            &mut stream,
+            200,
+            &json!({ "ok": true, "routed": if router_ok { "router" } else { "env" } }),
+        )
+        .await;
     }
 
     if method == "POST" && path == "/api/local/unload" {
@@ -6234,12 +7650,23 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 Err(e) => write_http_err(&mut stream, 500, &e).await,
             };
         }
-        let target = payload.get("id").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(ToString::to_string)
+        let target = payload
+            .get("id")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToString::to_string)
             .or_else(|| read_local_model_env(&get_env_path()));
         set_env_kv(&get_env_path(), "LOCAL_MODEL", None)?;
         if let Some(id) = target {
             let unload_url = format!("http://127.0.0.1:{port}/models/unload");
-            let _ = app.http.post(&unload_url).json(&json!({ "model": id })).timeout(std::time::Duration::from_secs(2)).send().await;
+            let _ = app
+                .http
+                .post(&unload_url)
+                .json(&json!({ "model": id }))
+                .timeout(std::time::Duration::from_secs(2))
+                .send()
+                .await;
         }
         return write_http_json(&mut stream, 200, &json!({ "ok": true })).await;
     }
@@ -6247,8 +7674,14 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     if method == "POST" && path == "/api/settings/provider" {
         let toggle = payload.get("toggle_slot").and_then(|v| v.as_str());
         let model = payload.get("model").and_then(|v| v.as_str());
-        let max_tok = payload.get("max_tokens").and_then(|v| v.as_u64()).map(|n| n as usize);
-        let max_rnd = payload.get("max_rounds").and_then(|v| v.as_u64()).map(|n| n as usize);
+        let max_tok = payload
+            .get("max_tokens")
+            .and_then(|v| v.as_u64())
+            .map(|n| n as usize);
+        let max_rnd = payload
+            .get("max_rounds")
+            .and_then(|v| v.as_u64())
+            .map(|n| n as usize);
         update_env_file(&get_env_path(), toggle, model, max_tok, max_rnd)?;
         return write_http_json(&mut stream, 200, &json!({ "ok": true })).await;
     }
@@ -6256,7 +7689,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     if method == "POST" && path == "/api/settings/profile" {
         let active = app.active_project.lock().await.clone();
         let mut lock = app.sessions.lock().await;
-        let sess = lock.entry(active.clone()).or_insert_with(|| app.load_or_init_session(&active));
+        let sess = lock
+            .entry(active.clone())
+            .or_insert_with(|| app.load_or_init_session(&active));
 
         if let Some(new_prof) = payload.get("profile_name").and_then(|v| v.as_str()) {
             if let Some(loaded) = Profile::load(new_prof) {
@@ -6281,7 +7716,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     delegate: sess.delegate,
                 };
                 let _ = cfg.save(&sess.workspace);
-                let sys = build_system_prompt(&loaded, &sess.workspace, is_agent_now, &sess.active_skills);
+                let sys = build_system_prompt(
+                    &loaded,
+                    &sess.workspace,
+                    is_agent_now,
+                    &sess.active_skills,
+                );
                 if let Some(first) = sess.llm_history.first_mut() {
                     first.content = Value::String(sys);
                 }
@@ -6307,15 +7747,21 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             skills_dirty = true;
         }
         if skills_dirty {
-            let loaded = Profile::load(&sess.profile_name).unwrap_or_else(|| Profile::parse("ROLE: Assistant."));
-            let sys = build_system_prompt(&loaded, &sess.workspace, sess.is_agent, &sess.active_skills);
+            let loaded = Profile::load(&sess.profile_name)
+                .unwrap_or_else(|| Profile::parse("ROLE: Assistant."));
+            let sys =
+                build_system_prompt(&loaded, &sess.workspace, sess.is_agent, &sess.active_skills);
             if let Some(first) = sess.llm_history.first_mut() {
                 first.content = Value::String(sys);
             }
         }
 
         if let Some(r_raw) = payload.get("reasoning").and_then(|v| v.as_str()) {
-            sess.reasoning = if r_raw.is_empty() { None } else { ReasoningSetting::parse(r_raw) };
+            sess.reasoning = if r_raw.is_empty() {
+                None
+            } else {
+                ReasoningSetting::parse(r_raw)
+            };
         }
         save_rail_session(sess);
         return write_http_json(&mut stream, 200, &json!({ "ok": true })).await;
@@ -6353,13 +7799,20 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 cfg.project_names = sanitize_project_names(obj);
                 dirty_cfg = true;
             }
-            if let Some(obj) = payload.get("project_descriptions").and_then(|v| v.as_object()) {
+            if let Some(obj) = payload
+                .get("project_descriptions")
+                .and_then(|v| v.as_object())
+            {
                 cfg.project_descriptions = sanitize_project_descriptions(obj);
                 dirty_cfg = true;
             }
             if let Some(obj) = payload.get("project_bots").and_then(|v| v.as_object()) {
-                cfg.project_bots = sanitize_project_bots_with_ext(obj, &app.root.join("projects"), &cfg.project_paths)
-                    .map_err(|msg| (409, msg))?;
+                cfg.project_bots = sanitize_project_bots_with_ext(
+                    obj,
+                    &app.root.join("projects"),
+                    &cfg.project_paths,
+                )
+                .map_err(|msg| (409, msg))?;
                 dirty_cfg = true;
             }
             if let Some(obj) = payload.get("project_providers").and_then(|v| v.as_object()) {
@@ -6441,25 +7894,49 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
     if method == "POST" && path == "/api/settings/mcp" {
         if let Some(srv) = payload.get("inspect").and_then(|v| v.as_str()) {
             match mcp::get_server_tools_schema(srv).await {
-                Ok(tools) => return write_http_json(&mut stream, 200, &json!({ "tools": tools })).await,
+                Ok(tools) => {
+                    return write_http_json(&mut stream, 200, &json!({ "tools": tools })).await
+                }
                 Err(e) => return write_http_err(&mut stream, 500, &e).await,
             }
         }
         if let Some(add_obj) = payload.get("add") {
-            let name = add_obj.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
-            let command = add_obj.get("command").and_then(|v| v.as_str()).unwrap_or("").trim();
+            let name = add_obj
+                .get("name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
+            let command = add_obj
+                .get("command")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
             let args: Vec<String> = add_obj
                 .get("args")
                 .and_then(|v| v.as_array())
-                .map(|a| a.iter().filter_map(|x| x.as_str().map(ToString::to_string)).collect())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str().map(ToString::to_string))
+                        .collect()
+                })
                 .unwrap_or_default();
             if name.is_empty() || command.is_empty() {
                 return write_http_err(&mut stream, 400, "Missing server name or command").await;
             }
             let mcp_path = app.root.join("plugins/mcp/servers.json");
             let mut servers = mcp::load_servers_config();
-            servers.insert(name.to_string(), McpServerConfig { command: command.into(), args, env: HashMap::new() });
-            atomic_write(&mcp_path, &serde_json::to_string_pretty(&json!({ "servers": servers }))?)?;
+            servers.insert(
+                name.to_string(),
+                McpServerConfig {
+                    command: command.into(),
+                    args,
+                    env: HashMap::new(),
+                },
+            );
+            atomic_write(
+                &mcp_path,
+                &serde_json::to_string_pretty(&json!({ "servers": servers }))?,
+            )?;
             return write_http_json(&mut stream, 200, &json!({ "ok": true })).await;
         }
         return write_http_err(&mut stream, 400, "Unknown MCP request").await;
@@ -6467,13 +7944,25 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "POST" && path == "/api/bot/call" {
         let _active_run = ActiveRunGuard::enter();
-        let target = payload.get("target").and_then(|v| v.as_str()).unwrap_or("").trim();
-        let mode = match payload.get("mode").and_then(|v| v.as_str()).unwrap_or("last_turn") {
+        let target = payload
+            .get("target")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
+        let mode = match payload
+            .get("mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("last_turn")
+        {
             "full" => "full",
             "none" => "none",
             _ => "last_turn",
         };
-        let prompt = payload.get("prompt").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let prompt = payload
+            .get("prompt")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim();
         if prompt.is_empty() {
             return write_http_err(&mut stream, 400, "Empty prompt").await;
         }
@@ -6497,7 +7986,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
         let (caller_ws, history, cancel_flag, start_gen) = {
             let mut lock = app.sessions.lock().await;
-            let sess = lock.entry(active.clone()).or_insert_with(|| app.load_or_init_session(&active));
+            let sess = lock
+                .entry(active.clone())
+                .or_insert_with(|| app.load_or_init_session(&active));
             sess.cancel_flag.store(false, Ordering::SeqCst);
             (
                 sess.workspace.clone(),
@@ -6528,11 +8019,19 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     brief: Some(prompt.into()),
                     ok: Some(true),
                     summary: Some({
-                        let mode_lbl = match mode { "none" => "prompt only", "full" => "full", _ => "last turn" };
+                        let mode_lbl = match mode {
+                            "none" => "prompt only",
+                            "full" => "full",
+                            _ => "last turn",
+                        };
                         if out.trace.is_empty() {
                             format!("{mode_lbl} · {}", out.provider_tag)
                         } else {
-                            format!("{mode_lbl} · {} · {} read(s)", out.provider_tag, out.trace.len())
+                            format!(
+                                "{mode_lbl} · {} · {} read(s)",
+                                out.provider_tag,
+                                out.trace.len()
+                            )
                         }
                     }),
                     content: Some(out.synthesis.clone()),
@@ -6549,7 +8048,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     if let Some(sess) = lock.get_mut(&active) {
                         if sess.generation == start_gen {
                             sess.ui_history.push(item.clone());
-                            let cap = peer_reply_cap(sess.ctx_override.unwrap_or_else(get_max_tokens));
+                            let cap =
+                                peer_reply_cap(sess.ctx_override.unwrap_or_else(get_max_tokens));
                             let condensed = condense_for_caller(&out.synthesis, cap);
                             if sess.llm_history.last().is_some_and(|m| m.role == "user") {
                                 sess.llm_history.push(ChatMessage::assistant(format!(
@@ -6578,7 +8078,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
     if method == "POST" && path == "/api/chat" {
         let _active_run = ActiveRunGuard::enter();
-        let raw_msg = payload.get("message").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        let raw_msg = payload
+            .get("message")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
         let images: Vec<String> = payload
             .get("images")
             .and_then(|v| v.as_array())
@@ -6616,10 +8121,13 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         stream.write_all(head.as_bytes()).await?;
 
         let (tx, mut rx) = mpsc::unbounded_channel::<String>();
-        let emit = move |ev: &str, data: Value| -> String { format!("event: {ev}\ndata: {data}\n\n") };
+        let emit =
+            move |ev: &str, data: Value| -> String { format!("event: {ev}\ndata: {data}\n\n") };
         let req_cancel = {
             let mut lock = app.sessions.lock().await;
-            let sess = lock.entry(active.clone()).or_insert_with(|| app.load_or_init_session(&active));
+            let sess = lock
+                .entry(active.clone())
+                .or_insert_with(|| app.load_or_init_session(&active));
             sess.cancel_flag.store(false, Ordering::SeqCst);
             sess.cancel_flag.clone()
         };
@@ -6644,7 +8152,9 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 start_gen,
             ) = {
                 let mut lock = app_clone.sessions.lock().await;
-                let sess = lock.entry(active.clone()).or_insert_with(|| app_clone.load_or_init_session(&active));
+                let sess = lock
+                    .entry(active.clone())
+                    .or_insert_with(|| app_clone.load_or_init_session(&active));
                 (
                     sess.workspace.clone(),
                     sess.profile_name.clone(),
@@ -6664,7 +8174,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             };
 
             let is_task = raw_msg == "/task" || raw_msg.starts_with("/task ");
-            let sub_prompt = if is_agent { strip_sub_prefix(&raw_msg) } else { None };
+            let sub_prompt = if is_agent {
+                strip_sub_prefix(&raw_msg)
+            } else {
+                None
+            };
             let is_sub = sub_prompt.is_some();
             let effective_prompt = if is_task {
                 let arg = raw_msg.strip_prefix("/task").unwrap_or("").trim();
@@ -6673,7 +8187,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 } else if let Some(spec) = tools::read_task_spec(&workspace) {
                     spec
                 } else {
-                    let _ = tx.send(emit("error", json!({ "message": "No goal given and no TASK.md found." })));
+                    let _ = tx.send(emit(
+                        "error",
+                        json!({ "message": "No goal given and no TASK.md found." }),
+                    ));
                     let _ = tx.send(emit("done", json!({})));
                     return;
                 }
@@ -6684,7 +8201,18 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             };
 
             let global_prov = ProviderConfig::load().await;
-            let provider = match resolve_active_project_provider(&app_clone.http, &app_clone.root, &rcfg_chat, &active, &profile_name, ctx_override, global_prov, true).await {
+            let provider = match resolve_active_project_provider(
+                &app_clone.http,
+                &app_clone.root,
+                &rcfg_chat,
+                &active,
+                &profile_name,
+                ctx_override,
+                global_prov,
+                true,
+            )
+            .await
+            {
                 Ok(p) => p,
                 Err(msg) => {
                     let _ = tx.send(emit("error", json!({ "message": msg })));
@@ -6693,7 +8221,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 }
             };
             if !images.is_empty() && is_local_endpoint(&provider.base_url) {
-                let _ = tx.send(emit("error", json!({ "message": "Switch to a cloud model to send images." })));
+                let _ = tx.send(emit(
+                    "error",
+                    json!({ "message": "Switch to a cloud model to send images." }),
+                ));
                 let _ = tx.send(emit("done", json!({})));
                 return;
             }
@@ -6704,7 +8235,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             if let Some(ref r_target) = rescue_manual {
                 let r_ctx = build_rescue_context(&prior_ui);
                 match run_peer_call(
-        &app_clone.http,
+                    &app_clone.http,
                     &app_clone.root,
                     &active,
                     &workspace,
@@ -6721,7 +8252,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         let sum = if out.trace.is_empty() {
                             format!("rescue · {}", out.provider_tag)
                         } else {
-                            format!("rescue · {} · {} read(s)", out.provider_tag, out.trace.len())
+                            format!(
+                                "rescue · {} · {} read(s)",
+                                out.provider_tag,
+                                out.trace.len()
+                            )
                         };
                         let raw_tr = Some(if out.trace.is_empty() {
                             format!("Model: {}", out.model_info)
@@ -6739,11 +8274,17 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             raw: raw_tr,
                             ..Default::default()
                         };
-                        let _ = tx.send(emit("peer_call", serde_json::to_value(&item).unwrap_or(json!({}))));
+                        let _ = tx.send(emit(
+                            "peer_call",
+                            serde_json::to_value(&item).unwrap_or(json!({})),
+                        ));
                         new_ui_items.push(item);
                         history.push(ChatMessage::user(format!(
                             "[Rescue from @{r_target}]:\n{}\n\nApply this exact fix now.",
-                            condense_for_caller(&out.synthesis, peer_reply_cap(ctx_override.unwrap_or_else(get_max_tokens)))
+                            condense_for_caller(
+                                &out.synthesis,
+                                peer_reply_cap(ctx_override.unwrap_or_else(get_max_tokens))
+                            )
                         )));
                         rescued_once = true;
                     }
@@ -6760,8 +8301,16 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         if sess.generation == start_gen {
                             sess.ui_history.push(UiTurnItem {
                                 role: "user".into(),
-                                images: if images.is_empty() { None } else { Some(images.clone()) },
-                                content: if raw_msg.is_empty() { None } else { Some(raw_msg) },
+                                images: if images.is_empty() {
+                                    None
+                                } else {
+                                    Some(images.clone())
+                                },
+                                content: if raw_msg.is_empty() {
+                                    None
+                                } else {
+                                    Some(raw_msg)
+                                },
                                 ..Default::default()
                             });
                         }
@@ -6778,7 +8327,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 .project_rescue
                 .get(&active)
                 .and_then(|s| parse_rescue_val(s))
-                .and_then(|(t, auto)| (auto && t != active && project_dir_in(&app_clone.root, &rail_cfg_chat, &t).is_dir()).then_some(t));
+                .and_then(|(t, auto)| {
+                    (auto
+                        && t != active
+                        && project_dir_in(&app_clone.root, &rail_cfg_chat, &t).is_dir())
+                    .then_some(t)
+                });
             let (allow_edits, allow_cmds) = resolve_sec_flags(&rail_cfg_chat, &active);
             let (collabs, collab_mode) = if is_agent && bot_mode {
                 resolve_collaborators(&app_clone.root, &active, &profile_name)
@@ -6787,7 +8341,13 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             };
             let active_tools = if is_agent {
                 let enable_delegate = delegate || is_sub;
-            let mut base = tools::get_tools_schema_with_mcp(&tier, enable_delegate, &mcp_servers, &mcp_tools).await;
+                let mut base = tools::get_tools_schema_with_mcp(
+                    &tier,
+                    enable_delegate,
+                    &mcp_servers,
+                    &mcp_tools,
+                )
+                .await;
                 if !collabs.is_empty() {
                     if let Value::Array(ref mut arr) = base {
                         arr.push(call_bot_schema(&collabs));
@@ -6826,10 +8386,14 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         Some(reasoning.clone()),
                         move |slice, is_t| {
                             if is_t {
-                                think_ms_c.store(llm_t0.elapsed().as_millis() as u64, Ordering::Relaxed);
+                                think_ms_c
+                                    .store(llm_t0.elapsed().as_millis() as u64, Ordering::Relaxed);
                             }
                             let ev = if is_t { "thinking" } else { "chunk" };
-                            let _ = tx_chunk.send(format!("event: {ev}\ndata: {}\n\n", json!({ "text": slice })));
+                            let _ = tx_chunk.send(format!(
+                                "event: {ev}\ndata: {}\n\n",
+                                json!({ "text": slice })
+                            ));
                         },
                     )
                     .await;
@@ -6843,7 +8407,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             round0_failed = true;
                         }
                         if !cancel_flag.load(Ordering::SeqCst) {
-                            let _ = tx.send(emit("error", json!({ "message": e.to_string(), "rolled_back": rolled_back })));
+                            let _ = tx.send(emit(
+                                "error",
+                                json!({ "message": e.to_string(), "rolled_back": rolled_back }),
+                            ));
                         }
                         exited_early = true;
                         break;
@@ -6854,7 +8421,11 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 let prompt_tokens = if stats.prompt_tokens > 0 {
                     stats.prompt_tokens
                 } else {
-                    history.iter().map(|m| m.content_as_str().chars().count()).sum::<usize>() / 4
+                    history
+                        .iter()
+                        .map(|m| m.content_as_str().chars().count())
+                        .sum::<usize>()
+                        / 4
                 };
                 let (completion_tokens, reasoning_tokens, tps) = compute_turn_metrics(
                     prompt_tokens,
@@ -6881,10 +8452,20 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
 
                 if !reply.is_empty() || opt_reasoning.is_some() {
                     let ms = think_ms.load(Ordering::Relaxed);
-                    let think_s = opt_reasoning.as_ref().map(|_| if ms > 0 { (ms as f64 / 1000.0).max(0.1) } else { llm_elapsed });
+                    let think_s = opt_reasoning.as_ref().map(|_| {
+                        if ms > 0 {
+                            (ms as f64 / 1000.0).max(0.1)
+                        } else {
+                            llm_elapsed
+                        }
+                    });
                     new_ui_items.push(UiTurnItem {
                         role: "assistant".into(),
-                        content: if reply.is_empty() { None } else { Some(reply.clone()) },
+                        content: if reply.is_empty() {
+                            None
+                        } else {
+                            Some(reply.clone())
+                        },
                         reasoning: opt_reasoning.clone(),
                         elapsed_s: think_s,
                         served_model: round_fallback,
@@ -6893,14 +8474,20 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 }
 
                 let Some(calls) = tool_calls.filter(|c| !c.is_empty() && is_agent) else {
-                    if cancel_flag.load(Ordering::SeqCst) && reply.is_empty() && opt_reasoning.is_none() {
+                    if cancel_flag.load(Ordering::SeqCst)
+                        && reply.is_empty()
+                        && opt_reasoning.is_none()
+                    {
                         if new_ui_items.is_empty() {
                             round0_failed = true;
                         }
                         exited_early = true;
                         break;
                     }
-                    history.push(ChatMessage::assistant_with_reasoning(reply.clone(), opt_reasoning));
+                    history.push(ChatMessage::assistant_with_reasoning(
+                        reply.clone(),
+                        opt_reasoning,
+                    ));
                     if cancel_flag.load(Ordering::SeqCst) {
                         exited_early = true;
                         break;
@@ -6950,17 +8537,27 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     if tools::is_read_only_tool(fn_name) {
                         let mut batch_end = idx + 1;
                         while batch_end < calls.len()
-                            && tools::is_read_only_tool(calls[batch_end]["function"]["name"].as_str().unwrap_or("tool"))
+                            && tools::is_read_only_tool(
+                                calls[batch_end]["function"]["name"]
+                                    .as_str()
+                                    .unwrap_or("tool"),
+                            )
                         {
                             batch_end += 1;
                         }
                         let mut futs = Vec::new();
                         for c in &calls[idx..batch_end] {
                             let c_id = c["id"].as_str().unwrap_or("call_0").to_string();
-                            let c_name = c["function"]["name"].as_str().unwrap_or("tool").to_string();
+                            let c_name =
+                                c["function"]["name"].as_str().unwrap_or("tool").to_string();
                             let raw_a = c["function"]["arguments"].as_str().unwrap_or("{}");
-                            let args = if adapters { adapter::repair_tool_args(&c_name, raw_a) } else { raw_a.into() };
-                            let parsed_ro = serde_json::from_str::<Value>(&args).unwrap_or_else(|_| json!({}));
+                            let args = if adapters {
+                                adapter::repair_tool_args(&c_name, raw_a)
+                            } else {
+                                raw_a.into()
+                            };
+                            let parsed_ro =
+                                serde_json::from_str::<Value>(&args).unwrap_or_else(|_| json!({}));
                             let brief = parsed_ro
                                 .get("pattern")
                                 .or_else(|| parsed_ro.get("path"))
@@ -6970,7 +8567,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             let ws = workspace.clone();
                             let bnd = boundary.child(&ws);
                             let env_blocked = tools::is_env_tool_blocked(&c_name, &parsed_ro, &bnd);
-                            let is_dup = !seen_calls.insert((c_name.clone(), args.trim().to_string()));
+                            let is_dup =
+                                !seen_calls.insert((c_name.clone(), args.trim().to_string()));
                             futs.push(async move {
                                 let t0 = Instant::now();
                                 let out = if env_blocked {
@@ -6983,11 +8581,18 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                                 (c_id, c_name, brief, out, t0.elapsed().as_secs_f64())
                             });
                         }
-                        for (c_id, c_name, brief, res, elapsed) in futures_util::future::join_all(futs).await {
+                        for (c_id, c_name, brief, res, elapsed) in
+                            futures_util::future::join_all(futs).await
+                        {
                             let (ok, summary, raw_txt, resp_txt) = match res {
                                 Ok(o) => {
                                     round_progress = true;
-                                    (true, format!("{} line(s)", o.lines().count()), Some(o.clone()), o)
+                                    (
+                                        true,
+                                        format!("{} line(s)", o.lines().count()),
+                                        Some(o.clone()),
+                                        o,
+                                    )
                                 }
                                 Err(e) => (false, e.clone(), None, format!("[tool error] {e}")),
                             };
@@ -7001,7 +8606,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                                 raw: raw_txt,
                                 ..Default::default()
                             };
-                            let _ = tx.send(emit("tool_result", serde_json::to_value(&item).unwrap_or(json!({}))));
+                            let _ = tx.send(emit(
+                                "tool_result",
+                                serde_json::to_value(&item).unwrap_or(json!({})),
+                            ));
                             new_ui_items.push(item);
                             history.push(ChatMessage::tool_response(c_id, resp_txt));
                         }
@@ -7014,9 +8622,20 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     let raw_args = call["function"]["arguments"].as_str().unwrap_or("{}");
                     if fn_name == "call_bot" {
                         let clean_args = strip_json_fence(raw_args);
-                        let parsed: Value = serde_json::from_str(&clean_args).unwrap_or_else(|_| json!({}));
-                        let target = parsed.get("target").and_then(|v| v.as_str()).unwrap_or("").trim().to_ascii_lowercase();
-                        let task = parsed.get("task").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+                        let parsed: Value =
+                            serde_json::from_str(&clean_args).unwrap_or_else(|_| json!({}));
+                        let target = parsed
+                            .get("target")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .trim()
+                            .to_ascii_lowercase();
+                        let task = parsed
+                            .get("task")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .trim()
+                            .to_string();
                         let extra_ctx = parsed
                             .get("context")
                             .and_then(|v| v.as_str())
@@ -7026,10 +8645,27 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         let (ok, summary, synthesis, elapsed_s, raw_trace, tool_resp) =
                             if target.is_empty() || task.is_empty() {
                                 let e = "Missing required 'target' or 'task' argument".to_string();
-                                (false, e.clone(), e.clone(), 0.0, None, format!("[tool error] {e}"))
+                                (
+                                    false,
+                                    e.clone(),
+                                    e.clone(),
+                                    0.0,
+                                    None,
+                                    format!("[tool error] {e}"),
+                                )
                             } else if !collabs.contains(&target) {
-                                let e = format!("Target '{target}' is not in collaborators ({})", collabs.join(", "));
-                                (false, e.clone(), e.clone(), 0.0, None, format!("[tool error] {e}"))
+                                let e = format!(
+                                    "Target '{target}' is not in collaborators ({})",
+                                    collabs.join(", ")
+                                );
+                                (
+                                    false,
+                                    e.clone(),
+                                    e.clone(),
+                                    0.0,
+                                    None,
+                                    format!("[tool error] {e}"),
+                                )
                             } else {
                                 match run_peer_call(
                                     &app_clone.http,
@@ -7049,26 +8685,43 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                                         let sum = if out.trace.is_empty() {
                                             format!("auto · {}", out.provider_tag)
                                         } else {
-                                            format!("auto · {} · {} read(s)", out.provider_tag, out.trace.len())
+                                            format!(
+                                                "auto · {} · {} read(s)",
+                                                out.provider_tag,
+                                                out.trace.len()
+                                            )
                                         };
                                         let raw_tr = Some(if out.trace.is_empty() {
                                             format!("Model: {}", out.model_info)
                                         } else {
-                                            format!("Model: {}\n{}", out.model_info, out.trace.join("\n"))
+                                            format!(
+                                                "Model: {}\n{}",
+                                                out.model_info,
+                                                out.trace.join("\n")
+                                            )
                                         });
                                         round_progress = true;
                                         let resp = out.synthesis.clone();
                                         (true, sum, out.synthesis, out.elapsed_s, raw_tr, resp)
                                     }
-                                    Err(e) => {
-                                        (false, "peer call failed".into(), e.clone(), 0.0, None, format!("[tool error] {e}"))
-                                    }
+                                    Err(e) => (
+                                        false,
+                                        "peer call failed".into(),
+                                        e.clone(),
+                                        0.0,
+                                        None,
+                                        format!("[tool error] {e}"),
+                                    ),
                                 }
                             };
 
                         let item = UiTurnItem {
                             role: "peer_call".into(),
-                            name: Some(if target.is_empty() { "peer".into() } else { target }),
+                            name: Some(if target.is_empty() {
+                                "peer".into()
+                            } else {
+                                target
+                            }),
                             brief: Some(task),
                             ok: Some(ok),
                             summary: Some(summary),
@@ -7077,14 +8730,22 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             raw: raw_trace,
                             ..Default::default()
                         };
-                        let _ = tx.send(emit("peer_call", serde_json::to_value(&item).unwrap_or(json!({}))));
+                        let _ = tx.send(emit(
+                            "peer_call",
+                            serde_json::to_value(&item).unwrap_or(json!({})),
+                        ));
                         new_ui_items.push(item);
                         history.push(ChatMessage::tool_response(call_id, tool_resp));
                         idx += 1;
                         continue;
                     }
-                    let final_args = if adapters { adapter::repair_tool_args(fn_name, raw_args) } else { raw_args.into() };
-                    let parsed_args: Value = serde_json::from_str(&final_args).unwrap_or_else(|_| json!({}));
+                    let final_args = if adapters {
+                        adapter::repair_tool_args(fn_name, raw_args)
+                    } else {
+                        raw_args.into()
+                    };
+                    let parsed_args: Value =
+                        serde_json::from_str(&final_args).unwrap_or_else(|_| json!({}));
                     let brief = parsed_args
                         .get("path")
                         .or_else(|| parsed_args.get("command"))
@@ -7094,7 +8755,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         .to_string();
 
                     if !seen_calls.insert((fn_name.to_string(), final_args.trim().to_string())) {
-                        let msg = "Duplicate call skipped (no workspace changes since last run)".to_string();
+                        let msg = "Duplicate call skipped (no workspace changes since last run)"
+                            .to_string();
                         let item = UiTurnItem {
                             role: "tool_card".into(),
                             name: Some(fn_name.into()),
@@ -7104,9 +8766,15 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             elapsed_s: Some(0.0),
                             ..Default::default()
                         };
-                        let _ = tx.send(emit("tool_result", serde_json::to_value(&item).unwrap_or(json!({}))));
+                        let _ = tx.send(emit(
+                            "tool_result",
+                            serde_json::to_value(&item).unwrap_or(json!({})),
+                        ));
                         new_ui_items.push(item);
-                        history.push(ChatMessage::tool_response(call_id, format!("[tool error] {msg}")));
+                        history.push(ChatMessage::tool_response(
+                            call_id,
+                            format!("[tool error] {msg}"),
+                        ));
                         idx += 1;
                         continue;
                     }
@@ -7122,16 +8790,25 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             elapsed_s: Some(0.0),
                             ..Default::default()
                         };
-                        let _ = tx.send(emit("tool_result", serde_json::to_value(&item).unwrap_or(json!({}))));
+                        let _ = tx.send(emit(
+                            "tool_result",
+                            serde_json::to_value(&item).unwrap_or(json!({})),
+                        ));
                         new_ui_items.push(item);
-                        history.push(ChatMessage::tool_response(call_id, format!("[denied] {msg}")));
+                        history.push(ChatMessage::tool_response(
+                            call_id,
+                            format!("[denied] {msg}"),
+                        ));
                         idx += 1;
                         continue;
                     }
 
                     let mut preauthorized = false;
                     let gate_info: Option<(&str, String, bool)> = if fn_name == "run_command" {
-                        let cmd_str = parsed_args.get("command").and_then(|v| v.as_str()).unwrap_or("");
+                        let cmd_str = parsed_args
+                            .get("command")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("");
                         if let Some(reason) = boundary.check_command(cmd_str) {
                             Some((reason, cmd_str.to_string(), true))
                         } else if !allow_cmds {
@@ -7180,7 +8857,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                                 elapsed_s: Some(0.0),
                                 ..Default::default()
                             };
-                            let _ = tx.send(emit("tool_result", serde_json::to_value(&item).unwrap_or(json!({}))));
+                            let _ = tx.send(emit(
+                                "tool_result",
+                                serde_json::to_value(&item).unwrap_or(json!({})),
+                            ));
                             new_ui_items.push(item);
                             finish_denied_batch(&mut history, &calls, idx, &msg);
                             exited_early = true;
@@ -7191,15 +8871,28 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         }
                     }
 
-                    let pre_txt = if (fn_name == "edit_file" || fn_name == "write_file") && !brief.is_empty() {
+                    let pre_txt = if (fn_name == "edit_file" || fn_name == "write_file")
+                        && !brief.is_empty()
+                    {
                         let p = boundary.resolve_path(&brief);
-                        if !boundary.is_outside(&p) { fs::read_to_string(&p).ok() } else { None }
+                        if !boundary.is_outside(&p) {
+                            fs::read_to_string(&p).ok()
+                        } else {
+                            None
+                        }
                     } else {
                         None
                     };
 
                     let t0 = Instant::now();
-                    let res = tools::execute_tool_with_auth(fn_name, &final_args, &workspace, &boundary, preauthorized).await;
+                    let res = tools::execute_tool_with_auth(
+                        fn_name,
+                        &final_args,
+                        &workspace,
+                        &boundary,
+                        preauthorized,
+                    )
+                    .await;
                     let elapsed = t0.elapsed().as_secs_f64();
 
                     let (ok, summary, diff, raw_txt, resp_txt) = match res {
@@ -7210,15 +8903,26 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             }
                             if fn_name == "edit_file" || fn_name == "write_file" {
                                 let p = boundary.resolve_path(&brief);
-                                let new_txt = if !boundary.is_outside(&p) { fs::read_to_string(&p).ok() } else { None };
+                                let new_txt = if !boundary.is_outside(&p) {
+                                    fs::read_to_string(&p).ok()
+                                } else {
+                                    None
+                                };
                                 if let Some(nt) = new_txt {
                                     let d = compute_diff(pre_txt.as_deref().unwrap_or(""), &nt);
-                                    (true, format!("Updated {} (+{} -{})", brief, d.adds, d.rems), Some(d), None, o)
+                                    (
+                                        true,
+                                        format!("Updated {} (+{} -{})", brief, d.adds, d.rems),
+                                        Some(d),
+                                        None,
+                                        o,
+                                    )
                                 } else {
                                     (true, format!("Updated {brief}"), None, None, o)
                                 }
                             } else {
-                                let first = o.lines().next().unwrap_or("(no output)").trim().to_string();
+                                let first =
+                                    o.lines().next().unwrap_or("(no output)").trim().to_string();
                                 (true, first, None, Some(o.clone()), o)
                             }
                         }
@@ -7236,7 +8940,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         raw: raw_txt,
                         ..Default::default()
                     };
-                    let _ = tx.send(emit("tool_result", serde_json::to_value(&item).unwrap_or(json!({}))));
+                    let _ = tx.send(emit(
+                        "tool_result",
+                        serde_json::to_value(&item).unwrap_or(json!({})),
+                    ));
                     new_ui_items.push(item);
                     history.push(ChatMessage::tool_response(call_id, resp_txt));
                     idx += 1;
@@ -7310,7 +9017,8 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                             }
                         }
                     }
-                    let note = "Stopped: no progress (repeated errors or duplicate calls).".to_string();
+                    let note =
+                        "Stopped: no progress (repeated errors or duplicate calls).".to_string();
                     let _ = tx.send(emit("chunk", json!({ "text": note })));
                     let _ = tx.send(emit("stalled", json!({})));
                     new_ui_items.push(UiTurnItem {
@@ -7325,7 +9033,12 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 }
             }
 
-            if let Some(note) = round_limit_note(is_agent, exited_early, cancel_flag.load(Ordering::SeqCst), max_rounds) {
+            if let Some(note) = round_limit_note(
+                is_agent,
+                exited_early,
+                cancel_flag.load(Ordering::SeqCst),
+                max_rounds,
+            ) {
                 let _ = tx.send(emit("chunk", json!({ "text": note })));
                 new_ui_items.push(UiTurnItem {
                     role: "assistant".into(),
@@ -7344,7 +9057,10 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                                 sess.ui_history.pop();
                             }
                         } else {
-                            let used_tok = last_stats.as_ref().map(|s| s.prompt_tokens + s.completion_tokens).unwrap_or(0);
+                            let used_tok = last_stats
+                                .as_ref()
+                                .map(|s| s.prompt_tokens + s.completion_tokens)
+                                .unwrap_or(0);
                             let _ = crate::state::auto_compact_if_needed(
                                 &sess.workspace,
                                 &mut history,
@@ -7425,7 +9141,10 @@ fn resolve_railbot_port(default_port: &str) -> String {
 
 #[tokio::main(worker_threads = 4)]
 async fn main() -> Result<()> {
-    if std::env::args().nth(1).is_some_and(|a| a == "--version" || a == "-V") {
+    if std::env::args()
+        .nth(1)
+        .is_some_and(|a| a == "--version" || a == "-V")
+    {
         println!("railbot {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
@@ -7435,6 +9154,7 @@ async fn main() -> Result<()> {
     println!("● railbot listening on http://{addr}");
 
     let app = Arc::new(AppRuntime::new());
+    tokio::spawn(dispatch_scheduler_loop(Arc::clone(&app)));
     loop {
         let (socket, _) = match listener.accept().await {
             Ok(p) => p,
@@ -7470,10 +9190,22 @@ mod updater_tests {
 
     #[test]
     fn release_asset_mapping_covers_linux_and_macos() {
-        assert_eq!(self_updater::release_asset_name_for("linux", "x86_64"), Some("railbot-linux-x86_64.tar.gz"));
-        assert_eq!(self_updater::release_asset_name_for("linux", "aarch64"), Some("railbot-linux-arm64.tar.gz"));
-        assert_eq!(self_updater::release_asset_name_for("macos", "aarch64"), Some("railbot-darwin-arm64.tar.gz"));
-        assert_eq!(self_updater::release_asset_name_for("macos", "x86_64"), Some("railbot-darwin-x86_64.tar.gz"));
+        assert_eq!(
+            self_updater::release_asset_name_for("linux", "x86_64"),
+            Some("railbot-linux-x86_64.tar.gz")
+        );
+        assert_eq!(
+            self_updater::release_asset_name_for("linux", "aarch64"),
+            Some("railbot-linux-arm64.tar.gz")
+        );
+        assert_eq!(
+            self_updater::release_asset_name_for("macos", "aarch64"),
+            Some("railbot-darwin-arm64.tar.gz")
+        );
+        assert_eq!(
+            self_updater::release_asset_name_for("macos", "x86_64"),
+            Some("railbot-darwin-x86_64.tar.gz")
+        );
     }
 }
 
@@ -7502,7 +9234,10 @@ mod tests {
         }
         .save(tmp.join("projects/missingprof"))
         .unwrap();
-        assert!(app.load_or_init_session("missingprof").profile_name.is_empty());
+        assert!(app
+            .load_or_init_session("missingprof")
+            .profile_name
+            .is_empty());
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -7535,14 +9270,26 @@ mod tests {
         update_env_file(&tmp, Some("GEMINI"), None, Some(65536), Some(20)).unwrap();
         let (slots, tok, rnd) = read_env_slots(&tmp);
         assert!(slots.iter().find(|s| s.id == "GEMINI").unwrap().is_active);
-        assert!(slots.iter().find(|s| s.id == "OPENROUTER").unwrap().is_active);
+        assert!(
+            slots
+                .iter()
+                .find(|s| s.id == "OPENROUTER")
+                .unwrap()
+                .is_active
+        );
         assert_eq!(tok, 65536);
         assert_eq!(rnd, 20);
 
         update_env_file(&tmp, Some("OPENROUTER"), None, None, None).unwrap();
         let (slots2, _, _) = read_env_slots(&tmp);
         assert!(slots2.iter().find(|s| s.id == "GEMINI").unwrap().is_active);
-        assert!(!slots2.iter().find(|s| s.id == "OPENROUTER").unwrap().is_active);
+        assert!(
+            !slots2
+                .iter()
+                .find(|s| s.id == "OPENROUTER")
+                .unwrap()
+                .is_active
+        );
 
         update_env_file(&tmp, Some("NONE"), None, None, None).unwrap();
         let (slots3, _, _) = read_env_slots(&tmp);
@@ -7562,7 +9309,10 @@ mod tests {
         let (slots, _, _) = read_env_slots(&tmp);
         let _ = fs::remove_file(&tmp);
         assert!(slots[0].is_active);
-        assert_eq!(slots[0].model, "Gemma-4-31B-IT, Qwen3.8-27B, DeepSeek-V4.1-Flash");
+        assert_eq!(
+            slots[0].model,
+            "Gemma-4-31B-IT, Qwen3.8-27B, DeepSeek-V4.1-Flash"
+        );
     }
 
     #[test]
@@ -7578,16 +9328,25 @@ mod tests {
         let tmp = std::env::temp_dir().join(format!("rs_rail_themes_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(tmp.join("themes")).unwrap();
-        fs::write(tmp.join("themes/claude.json"), r##"{"name":"Claude","bg":"#141413","accent":"#d97757"}"##).unwrap();
-        fs::write(tmp.join("colors.toml"), "background = \"#0a1220\"\naccent = \"#78dce8\" # hex comment\n").unwrap();
+        fs::write(
+            tmp.join("themes/claude.json"),
+            r##"{"name":"Claude","bg":"#141413","accent":"#d97757"}"##,
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("colors.toml"),
+            "background = \"#0a1220\"\naccent = \"#78dce8\" # hex comment\n",
+        )
+        .unwrap();
 
         let om = parse_omarchy_toml(&tmp).unwrap();
         assert_eq!(om["accent"], "#78dce8");
         assert_eq!(om["mode"], "dark");
 
-
         let custom = load_custom_themes(&tmp.join("themes"));
-        assert!(custom.iter().any(|t| t["id"] == "custom:claude" && t["accent"] == "#d97757"));
+        assert!(custom
+            .iter()
+            .any(|t| t["id"] == "custom:claude" && t["accent"] == "#d97757"));
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -7640,11 +9399,20 @@ mod tests {
         assert_eq!(files, vec!["__pycache__/a.pyc", "a.py", "src/b.rs"]);
         let mut with_rs = Vec::new();
         list_workspace_files(&tmp, &tmp, true, &mut with_rs);
-        assert_eq!(with_rs, vec![".rs/config.json", "__pycache__/a.pyc", "a.py", "src/b.rs"]);
+        assert_eq!(
+            with_rs,
+            vec![".rs/config.json", "__pycache__/a.pyc", "a.py", "src/b.rs"]
+        );
 
         let rcfg_path = tmp.join("rail_cfg.json");
         assert!(!RailConfig::load(&rcfg_path).show_right_panel);
-        RailConfig { show_right_panel: true, last_project: Some("ling-tiny".into()), ..Default::default() }.save(&rcfg_path).unwrap();
+        RailConfig {
+            show_right_panel: true,
+            last_project: Some("ling-tiny".into()),
+            ..Default::default()
+        }
+        .save(&rcfg_path)
+        .unwrap();
         let loaded_rcfg = RailConfig::load(&rcfg_path);
         assert!(loaded_rcfg.show_right_panel);
         assert_eq!(loaded_rcfg.last_project.as_deref(), Some("ling-tiny"));
@@ -7666,7 +9434,11 @@ mod tests {
             profile_reasoning: None,
             active_skills: Vec::new(),
             llm_history: Vec::new(),
-            ui_history: vec![UiTurnItem { role: "user".into(), content: Some("hi".into()), ..Default::default() }],
+            ui_history: vec![UiTurnItem {
+                role: "user".into(),
+                content: Some("hi".into()),
+                ..Default::default()
+            }],
             last_stats: None,
             cancel_flag: Arc::new(AtomicBool::new(false)),
             generation: 0,
@@ -7841,7 +9613,11 @@ mod tests {
         fs::create_dir_all(&cfg).unwrap();
         fs::create_dir_all(&st).unwrap();
         fs::create_dir_all(&th).unwrap();
-        fs::write(st.join("settings.toml"), "[theme]\nsource = \"wallpaper\"\nbuiltin = \"Nord\"\nmode = \"dark\"\n").unwrap();
+        fs::write(
+            st.join("settings.toml"),
+            "[theme]\nsource = \"wallpaper\"\nbuiltin = \"Nord\"\nmode = \"dark\"\n",
+        )
+        .unwrap();
         fs::write(th.join("noctalia.json"), r##"{"name":"Noctalia","mode":"dark","bg":"#292714","accent":"#e4d467","cyan":"#a9d65c"}"##).unwrap();
         let t = parse_noctalia_live_in_with_themes(&cfg, &st, &th).unwrap();
         assert_eq!(t["id"], "noctalia");
@@ -7859,7 +9635,10 @@ mod tests {
         fs::write(tmp.join("claude.json"), "{}").unwrap();
 
         assert_eq!(palette_slug("Rosé Pine", "dark"), "rose-pine");
-        assert_eq!(palette_slug("Catppuccin Mocha", "light"), "catppuccin-mocha-light");
+        assert_eq!(
+            palette_slug("Catppuccin Mocha", "light"),
+            "catppuccin-mocha-light"
+        );
         assert!(delete_custom_theme(&tmp, "omarchy").is_err());
         assert!(delete_custom_theme(&tmp, "noctalia").is_err());
         assert!(delete_custom_theme(&tmp, "custom:../claude").is_err());
@@ -7872,7 +9651,9 @@ mod tests {
     fn test_builtin_noctalia_list_is_core_and_offline() {
         let list = builtin_noctalia_list();
         assert_eq!(list.len(), BUILTIN_NOCTALIA.len());
-        assert!(list.iter().all(|v| v["core"] == true && v["base"] == "Core"));
+        assert!(list
+            .iter()
+            .all(|v| v["core"] == true && v["base"] == "Core"));
     }
 
     #[test]
@@ -7897,23 +9678,56 @@ mod tests {
         fs::create_dir_all(tmp.join("projects/custom")).unwrap();
         fs::create_dir_all(tmp.join("projects/chat")).unwrap();
 
-        fs::write(tmp.join("profiles/artcraft/photocraft.md"), "---\nmcp: photocraft\n---\nhi").unwrap();
+        fs::write(
+            tmp.join("profiles/artcraft/photocraft.md"),
+            "---\nmcp: photocraft\n---\nhi",
+        )
+        .unwrap();
         fs::write(tmp.join("profiles/nemo.md"), "---\ncore4: true\n---\nhi").unwrap();
-        fs::write(tmp.join("profiles/custom.md"), "---\nlabels: [\"mcp-work\", \"rust\"]\n---\nhi").unwrap();
+        fs::write(
+            tmp.join("profiles/custom.md"),
+            "---\nlabels: [\"mcp-work\", \"rust\"]\n---\nhi",
+        )
+        .unwrap();
 
-        WorkspaceConfig { profile_name: "artcraft/photocraft".into(), is_agent: true, tier: ToolTier::Smol, adapters: true, delegate: false }
-            .save(tmp.join("projects/photocraft")).unwrap();
-        WorkspaceConfig { profile_name: "nemo".into(), is_agent: true, tier: ToolTier::Core4, adapters: false, delegate: false }
-            .save(tmp.join("projects/nemo")).unwrap();
+        WorkspaceConfig {
+            profile_name: "artcraft/photocraft".into(),
+            is_agent: true,
+            tier: ToolTier::Smol,
+            adapters: true,
+            delegate: false,
+        }
+        .save(tmp.join("projects/photocraft"))
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "nemo".into(),
+            is_agent: true,
+            tier: ToolTier::Core4,
+            adapters: false,
+            delegate: false,
+        }
+        .save(tmp.join("projects/nemo"))
+        .unwrap();
 
         let mut cfg = RailConfig::default();
-        cfg.project_labels.insert("nemo".into(), vec!["my-cloud".into()]); // manual override must stick
-        cfg.project_labels.insert("photocraft".into(), vec!["local".into()]); // stale auto-tag refreshes on profile change
+        cfg.project_labels
+            .insert("nemo".into(), vec!["my-cloud".into()]); // manual override must stick
+        cfg.project_labels
+            .insert("photocraft".into(), vec!["local".into()]); // stale auto-tag refreshes on profile change
         let added = apply_auto_labels(&tmp, &mut cfg);
         assert_eq!(added, 2);
-        assert_eq!(cfg.project_labels.get("photocraft").unwrap(), &vec!["mcp".to_string()]);
-        assert_eq!(cfg.project_labels.get("custom").unwrap(), &vec!["mcp-work".to_string(), "rust".to_string()]);
-        assert_eq!(cfg.project_labels.get("nemo").unwrap(), &vec!["my-cloud".to_string()]);
+        assert_eq!(
+            cfg.project_labels.get("photocraft").unwrap(),
+            &vec!["mcp".to_string()]
+        );
+        assert_eq!(
+            cfg.project_labels.get("custom").unwrap(),
+            &vec!["mcp-work".to_string(), "rust".to_string()]
+        );
+        assert_eq!(
+            cfg.project_labels.get("nemo").unwrap(),
+            &vec!["my-cloud".to_string()]
+        );
         assert!(!cfg.project_labels.contains_key("chat"));
 
         cfg.hidden_projects = vec!["custom".into()];
@@ -7922,7 +9736,10 @@ mod tests {
         raw_names.insert("chat".into(), json!("chat")); // identical to slug -> omitted
         raw_names.insert("../bad".into(), json!("nope"));
         cfg.project_names = sanitize_project_names(&raw_names);
-        assert_eq!(cfg.project_names.get("nemo").map(String::as_str), Some("Cloud API"));
+        assert_eq!(
+            cfg.project_names.get("nemo").map(String::as_str),
+            Some("Cloud API")
+        );
         assert!(!cfg.project_names.contains_key("chat"));
         assert!(!cfg.project_names.contains_key("../bad"));
 
@@ -7930,8 +9747,14 @@ mod tests {
         cfg.save(&cfg_p).unwrap();
         let reloaded = RailConfig::load(&cfg_p);
         assert_eq!(reloaded.hidden_projects, vec!["custom".to_string()]);
-        assert_eq!(reloaded.project_labels.get("photocraft").unwrap(), &vec!["mcp".to_string()]);
-        assert_eq!(reloaded.project_names.get("nemo").map(String::as_str), Some("Cloud API"));
+        assert_eq!(
+            reloaded.project_labels.get("photocraft").unwrap(),
+            &vec!["mcp".to_string()]
+        );
+        assert_eq!(
+            reloaded.project_names.get("nemo").map(String::as_str),
+            Some("Cloud API")
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -7943,16 +9766,43 @@ mod tests {
         fs::write(tmp.join(".rs/config.json"), "{}").unwrap();
         fs::write(tmp.join("notes.txt"), "hi").unwrap();
 
-        assert_eq!(reasoning_to_string(&Some(ReasoningSetting::Tokens(200))), "200");
+        assert_eq!(
+            reasoning_to_string(&Some(ReasoningSetting::Tokens(200))),
+            "200"
+        );
         assert_eq!(reasoning_to_string(&None), "");
         assert!(is_protected_delete_path("", &tmp, &tmp));
-        assert!(is_protected_delete_path(".rs/config.json", &tmp.join(".rs/config.json"), &tmp));
-        assert!(is_protected_delete_path("./.rs/config.json", &tmp.join("./.rs/config.json"), &tmp));
-        assert!(is_protected_delete_path(".rs//memory.md", &tmp.join(".rs//memory.md"), &tmp));
-        assert!(is_protected_delete_path(".git/HEAD", &tmp.join(".git/HEAD"), &tmp));
+        assert!(is_protected_delete_path(
+            ".rs/config.json",
+            &tmp.join(".rs/config.json"),
+            &tmp
+        ));
+        assert!(is_protected_delete_path(
+            "./.rs/config.json",
+            &tmp.join("./.rs/config.json"),
+            &tmp
+        ));
+        assert!(is_protected_delete_path(
+            ".rs//memory.md",
+            &tmp.join(".rs//memory.md"),
+            &tmp
+        ));
+        assert!(is_protected_delete_path(
+            ".git/HEAD",
+            &tmp.join(".git/HEAD"),
+            &tmp
+        ));
         assert!(is_protected_delete_path(".env", &tmp.join(".env"), &tmp));
-        assert!(!is_protected_delete_path(".rs/session.json", &tmp.join(".rs/session.json"), &tmp));
-        assert!(!is_protected_delete_path("notes.txt", &tmp.join("notes.txt"), &tmp));
+        assert!(!is_protected_delete_path(
+            ".rs/session.json",
+            &tmp.join(".rs/session.json"),
+            &tmp
+        ));
+        assert!(!is_protected_delete_path(
+            "notes.txt",
+            &tmp.join("notes.txt"),
+            &tmp
+        ));
 
         let mut raw = serde_json::Map::new();
         raw.insert("demo".into(), json!([]));
@@ -7977,13 +9827,17 @@ mod tests {
         let (ok, _) = parse_botpack_json(
             r#"{"name":"T","viewBox":"0 0 16 16","bots":[{"id":"grok","shell":"M0 0h16v16H0Z"}]}"#,
             Some("https://github.com/j5onrf/railbot-bots"),
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(ok["bots"][0]["id"], "grok");
 
         let tmp = std::env::temp_dir().join(format!("rs_rail_bp_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
-        let shared = serde_json::json!({"a":"p:grok","b":"p:grok"}).as_object().unwrap().clone();
+        let shared = serde_json::json!({"a":"p:grok","b":"p:grok"})
+            .as_object()
+            .unwrap()
+            .clone();
         let clean = sanitize_project_bots(&shared, &tmp).unwrap();
         assert_eq!(clean.get("a").map(String::as_str), Some("p:grok"));
         assert_eq!(clean.get("b").map(String::as_str), Some("p:grok"));
@@ -8006,14 +9860,23 @@ mod tests {
         let mut ok_map = serde_json::Map::new();
         ok_map.insert("nemo".into(), json!(format!("b:{unique_mask:04x}")));
         let clean = sanitize_project_bots(&ok_map, &tmp).unwrap();
-        assert_eq!(clean.get("nemo").map(String::as_str), Some(format!("b:{unique_mask:04x}").as_str()));
+        assert_eq!(
+            clean.get("nemo").map(String::as_str),
+            Some(format!("b:{unique_mask:04x}").as_str())
+        );
 
         let mut shared_pack = serde_json::Map::new();
         shared_pack.insert("flint".into(), json!("p:chat-bubble"));
         shared_pack.insert("nemo".into(), json!("p:chat-bubble"));
         let pack_clean = sanitize_project_bots(&shared_pack, &tmp).unwrap();
-        assert_eq!(pack_clean.get("flint").map(String::as_str), Some("p:chat-bubble"));
-        assert_eq!(pack_clean.get("nemo").map(String::as_str), Some("p:chat-bubble"));
+        assert_eq!(
+            pack_clean.get("flint").map(String::as_str),
+            Some("p:chat-bubble")
+        );
+        assert_eq!(
+            pack_clean.get("nemo").map(String::as_str),
+            Some("p:chat-bubble")
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
     #[test]
@@ -8031,7 +9894,14 @@ mod tests {
         ];
         let files = vec!["test_calc.py".into(), "README.md".into()];
 
-        let lt = build_peer_envelope("surogate37", "last_turn", "Check edge cases", None, &history, &files);
+        let lt = build_peer_envelope(
+            "surogate37",
+            "last_turn",
+            "Check edge cases",
+            None,
+            &history,
+            &files,
+        );
         assert!(lt.contains("Workspace files: test_calc.py, README.md"));
         assert!(lt.contains("Write test_calc.py"));
         assert!(lt.contains("Implemented add and subtract."));
@@ -8039,14 +9909,28 @@ mod tests {
         assert!(!lt.contains("SECRET_LAST_THINKING"));
         assert!(!lt.contains("SECRET_OLD_THINKING"));
 
-        let full = build_peer_envelope("surogate37", "full", "Full audit", Some("Focus on NaN"), &history, &files);
+        let full = build_peer_envelope(
+            "surogate37",
+            "full",
+            "Full audit",
+            Some("Focus on NaN"),
+            &history,
+            &files,
+        );
         assert!(full.contains("Old prompt"));
         assert!(full.contains("Old summary"));
         assert!(full.contains("Focus on NaN"));
         assert!(!full.contains("SECRET_OLD_THINKING"));
         assert!(!full.contains("SECRET_LAST_THINKING"));
 
-        let none = build_peer_envelope("surogate37", "none", "Pure prompt question", None, &history, &files);
+        let none = build_peer_envelope(
+            "surogate37",
+            "none",
+            "Pure prompt question",
+            None,
+            &history,
+            &files,
+        );
         assert!(none.contains("Pure prompt question"));
         assert!(!none.contains("Write test_calc.py"));
         assert!(!none.contains("Implemented add and subtract."));
@@ -8081,7 +9965,10 @@ mod tests {
         assert!(validate_peer_target(&tmp, "surogate37", "../evil").is_err());
         assert!(validate_peer_target(&tmp, "surogate37", "missing-bot").is_err());
         assert!(validate_peer_target(&tmp, "surogate37", "nemo").is_ok());
-        assert_eq!(strip_json_fence("```json\n{\"target\":\"nemo\"}\n```"), "{\"target\":\"nemo\"}");
+        assert_eq!(
+            strip_json_fence("```json\n{\"target\":\"nemo\"}\n```"),
+            "{\"target\":\"nemo\"}"
+        );
         assert_eq!(condense_for_caller("a\n\n\nb\n", 10), "a\n\nb");
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -8115,7 +10002,10 @@ mod tests {
 
         let c3 = resolve_slot_provider_from_env(env, "CUSTOM3", 16384).unwrap();
         assert_eq!(c3.api_key, "aq-active-456");
-        assert_eq!(c3.base_url, "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+        assert_eq!(
+            c3.base_url,
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        );
         assert_eq!(c3.model, "gemini-4-hydrogen");
 
         let loc = resolve_slot_provider_from_env(env, "local", 8192).unwrap();
@@ -8123,10 +10013,16 @@ mod tests {
         assert!(resolve_slot_provider_from_env(env, "OPENAI", 8192).is_err());
 
         assert_eq!(
-            parse_profile_provider_raw("---\nprovider: gemini # cloud reviewer\n---\nROLE: Reviewer.").as_deref(),
+            parse_profile_provider_raw(
+                "---\nprovider: gemini # cloud reviewer\n---\nROLE: Reviewer."
+            )
+            .as_deref(),
             Some("GEMINI")
         );
-        assert_eq!(parse_profile_provider_raw("---\ncore4: true\n---\nROLE: Coder."), None);
+        assert_eq!(
+            parse_profile_provider_raw("---\ncore4: true\n---\nROLE: Coder."),
+            None
+        );
     }
     #[test]
     fn test_peer_reply_cap_scales_with_ctx() {
@@ -8152,13 +10048,28 @@ mod tests {
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
-        fs::write(tmp.join("role_only.md"), "---\ncore4: true\n---\n\nROLE: NVIDIA Nemotron Systems Architect. Keep it lean.").unwrap();
-        fs::write(tmp.join("plain.md"), "# Conversational Assistant\nExplore ideas.").unwrap();
-        fs::write(tmp.join("explicit.md"), "---\ntagline: \"Fast cloud reviewer\"\n---\nROLE: Ignored.").unwrap();
+        fs::write(
+            tmp.join("role_only.md"),
+            "---\ncore4: true\n---\n\nROLE: NVIDIA Nemotron Systems Architect. Keep it lean.",
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("plain.md"),
+            "# Conversational Assistant\nExplore ideas.",
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("explicit.md"),
+            "---\ntagline: \"Fast cloud reviewer\"\n---\nROLE: Ignored.",
+        )
+        .unwrap();
 
         assert_eq!(profile_tagline_in(&tmp, "role_only"), None);
         assert_eq!(profile_tagline_in(&tmp, "plain"), None);
-        assert_eq!(profile_tagline_in(&tmp, "explicit").as_deref(), Some("Fast cloud reviewer"));
+        assert_eq!(
+            profile_tagline_in(&tmp, "explicit").as_deref(),
+            Some("Fast cloud reviewer")
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
     #[test]
@@ -8171,12 +10082,34 @@ mod tests {
         fs::create_dir_all(tmp.join("projects/flint")).unwrap();
         fs::create_dir_all(&tmp).unwrap();
 
-        fs::write(tmp.join("profiles/gem35.md"), "---\nprovider: GEMINI\n---\nROLE: Reviewer.").unwrap();
-        fs::write(tmp.join("profiles/surogate37.md"), "---\ncollaborators: [gem35]\n---\nROLE: Coder.").unwrap();
-        WorkspaceConfig { profile_name: "gem35".into(), is_agent: true, tier: ToolTier::Core4, adapters: false, delegate: false }
-            .save(tmp.join("projects/gem35")).unwrap();
-        WorkspaceConfig { profile_name: "surogate37".into(), is_agent: true, tier: ToolTier::Smol, adapters: true, delegate: false }
-            .save(tmp.join("projects/surogate37")).unwrap();
+        fs::write(
+            tmp.join("profiles/gem35.md"),
+            "---\nprovider: GEMINI\n---\nROLE: Reviewer.",
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("profiles/surogate37.md"),
+            "---\ncollaborators: [gem35]\n---\nROLE: Coder.",
+        )
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "gem35".into(),
+            is_agent: true,
+            tier: ToolTier::Core4,
+            adapters: false,
+            delegate: false,
+        }
+        .save(tmp.join("projects/gem35"))
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "surogate37".into(),
+            is_agent: true,
+            tier: ToolTier::Smol,
+            adapters: true,
+            delegate: false,
+        }
+        .save(tmp.join("projects/surogate37"))
+        .unwrap();
 
         let mut prov_map = serde_json::Map::new();
         prov_map.insert("gem35".into(), json!("DEFAULT"));
@@ -8192,10 +10125,22 @@ mod tests {
         cfg.save(&tmp.join("config.json")).unwrap();
 
         let reloaded = RailConfig::load(&tmp.join("config.json"));
-        assert_eq!(effective_project_provider(&tmp, &reloaded, "gem35", "gem35"), None);
-        assert_eq!(effective_project_provider(&tmp, &reloaded, "flint", "flint").as_deref(), Some("CUSTOM2"));
-        assert_eq!(resolve_collaborators(&tmp, "surogate37", "surogate37").0, Vec::<String>::new());
-        assert_eq!(resolve_collaborators(&tmp, "flint", "flint").0, vec!["gem35".to_string()]);
+        assert_eq!(
+            effective_project_provider(&tmp, &reloaded, "gem35", "gem35"),
+            None
+        );
+        assert_eq!(
+            effective_project_provider(&tmp, &reloaded, "flint", "flint").as_deref(),
+            Some("CUSTOM2")
+        );
+        assert_eq!(
+            resolve_collaborators(&tmp, "surogate37", "surogate37").0,
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            resolve_collaborators(&tmp, "flint", "flint").0,
+            vec!["gem35".to_string()]
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
     #[test]
@@ -8218,15 +10163,18 @@ mod tests {
     #[test]
     fn test_sanitize_project_actions_bounds_and_slugs() {
         let mut map = serde_json::Map::new();
-        map.insert("surogate37".into(), json!([
-            { "cmd": "/call gem35", "desc": "Ask Gemini" },
-            { "cmd": "/call gem35", "desc": "Duplicate ignored" },
-            { "cmd": "", "desc": "empty" },
-            { "cmd": "bad\ncmd", "desc": "ctrl" },
-            { "cmd": "Create a handoff" },
-            { "cmd": "a".repeat(250), "desc": "é".repeat(60) },
-            { "cmd": "x".repeat(501), "desc": "too long" }
-        ]));
+        map.insert(
+            "surogate37".into(),
+            json!([
+                { "cmd": "/call gem35", "desc": "Ask Gemini" },
+                { "cmd": "/call gem35", "desc": "Duplicate ignored" },
+                { "cmd": "", "desc": "empty" },
+                { "cmd": "bad\ncmd", "desc": "ctrl" },
+                { "cmd": "Create a handoff" },
+                { "cmd": "a".repeat(250), "desc": "é".repeat(60) },
+                { "cmd": "x".repeat(501), "desc": "too long" }
+            ]),
+        );
         map.insert("emptyproj".into(), json!([]));
         map.insert("../bad".into(), json!([]));
         let clean = sanitize_project_actions(&map);
@@ -8260,9 +10208,12 @@ mod tests {
 
         let mut cfg = RailConfig::default();
         cfg.hidden_projects.push("hidden_bot".into());
-        cfg.project_collabs.insert("deleted_bot".into(), vec!["gem35".into()]);
-        cfg.project_collabs.insert("hidden_bot".into(), vec!["gem35".into()]);
-        cfg.project_collabs.insert("flint".into(), vec!["gem35".into(), "deleted_bot".into()]);
+        cfg.project_collabs
+            .insert("deleted_bot".into(), vec!["gem35".into()]);
+        cfg.project_collabs
+            .insert("hidden_bot".into(), vec!["gem35".into()]);
+        cfg.project_collabs
+            .insert("flint".into(), vec!["gem35".into(), "deleted_bot".into()]);
         cfg.project_collabs.insert("gem35".into(), Vec::new());
 
         let active = active_project_collabs(&tmp, &cfg);
@@ -8281,7 +10232,13 @@ mod tests {
         assert!(set_project_git(&tmp, true).unwrap());
         fs::write(tmp.join("a.txt"), "hi").unwrap();
         let (lbl, dirty) = git_status_brief(&tmp);
-        assert!(dirty && lbl.starts_with("git: ") && !lbl.starts_with("git: No ") && lbl.contains("1 modified"), "got: {lbl}");
+        assert!(
+            dirty
+                && lbl.starts_with("git: ")
+                && !lbl.starts_with("git: No ")
+                && lbl.contains("1 modified"),
+            "got: {lbl}"
+        );
         assert!(tmp.join(".git").is_dir());
         assert!(set_project_git(&tmp, true).unwrap());
 
@@ -8292,10 +10249,24 @@ mod tests {
     }
     #[test]
     fn test_short_provider_tag_maps_googleapis_to_gemini() {
-        assert_eq!(short_provider_tag("http://127.0.0.1:8080/v1/chat/completions"), "local");
-        assert_eq!(short_provider_tag("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"), "gemini");
-        assert_eq!(short_provider_tag("https://openrouter.ai/api/v1/chat/completions"), "openrouter");
-        assert_eq!(short_provider_tag("https://api.tokenlab.amd.com/v1/chat/completions"), "tokenlab");
+        assert_eq!(
+            short_provider_tag("http://127.0.0.1:8080/v1/chat/completions"),
+            "local"
+        );
+        assert_eq!(
+            short_provider_tag(
+                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+            ),
+            "gemini"
+        );
+        assert_eq!(
+            short_provider_tag("https://openrouter.ai/api/v1/chat/completions"),
+            "openrouter"
+        );
+        assert_eq!(
+            short_provider_tag("https://api.tokenlab.amd.com/v1/chat/completions"),
+            "tokenlab"
+        );
     }
     #[test]
     fn test_sanitize_project_descriptions_bounds_and_controls() {
@@ -8306,7 +10277,10 @@ mod tests {
         map.insert("toolong".into(), json!("x".repeat(101)));
         map.insert("../bad".into(), json!("nope"));
         let clean = sanitize_project_descriptions(&map);
-        assert_eq!(clean.get("surogate37").map(String::as_str), Some("This is a bot project"));
+        assert_eq!(
+            clean.get("surogate37").map(String::as_str),
+            Some("This is a bot project")
+        );
         assert!(!clean.contains_key("empty"));
         assert!(!clean.contains_key("ctrl"));
         assert!(!clean.contains_key("toolong"));
@@ -8320,49 +10294,102 @@ mod tests {
         fs::create_dir_all(tmp.join("projects/gem35")).unwrap();
         fs::create_dir_all(tmp.join("projects/surogate37")).unwrap();
 
-        fs::write(tmp.join("profiles/gem35.md"), "---
+        fs::write(
+            tmp.join("profiles/gem35.md"),
+            "---
 core4: true
 provider: GEMINI
 ---
-hi").unwrap();
-        fs::write(tmp.join("profiles/surogate37.md"), "---
+hi",
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("profiles/surogate37.md"),
+            "---
 collaborators: [gem35]
 ---
-hi").unwrap();
+hi",
+        )
+        .unwrap();
 
         fs::create_dir_all(tmp.join("projects/gem4")).unwrap();
-        fs::write(tmp.join("profiles/gem4.md"), "---
+        fs::write(
+            tmp.join("profiles/gem4.md"),
+            "---
 core4: true
 provider: GEMINI
 ---
-hi").unwrap();
-        WorkspaceConfig { profile_name: "gem35".into(), is_agent: true, tier: ToolTier::Core4, adapters: false, delegate: false }
-            .save(tmp.join("projects/gem35")).unwrap();
-        WorkspaceConfig { profile_name: "surogate37".into(), is_agent: true, tier: ToolTier::Smol, adapters: false, delegate: false }
-            .save(tmp.join("projects/surogate37")).unwrap();
-        WorkspaceConfig { profile_name: "gem4".into(), is_agent: true, tier: ToolTier::Core4, adapters: false, delegate: false }
-            .save(tmp.join("projects/gem4")).unwrap();
+hi",
+        )
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "gem35".into(),
+            is_agent: true,
+            tier: ToolTier::Core4,
+            adapters: false,
+            delegate: false,
+        }
+        .save(tmp.join("projects/gem35"))
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "surogate37".into(),
+            is_agent: true,
+            tier: ToolTier::Smol,
+            adapters: false,
+            delegate: false,
+        }
+        .save(tmp.join("projects/surogate37"))
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "gem4".into(),
+            is_agent: true,
+            tier: ToolTier::Core4,
+            adapters: false,
+            delegate: false,
+        }
+        .save(tmp.join("projects/gem4"))
+        .unwrap();
 
         let mut cfg = RailConfig::default();
-        cfg.project_providers.insert("gem4".into(), "CUSTOM3".into());
+        cfg.project_providers
+            .insert("gem4".into(), "CUSTOM3".into());
         apply_auto_labels(&tmp, &mut cfg);
 
-        assert_eq!(cfg.project_labels.get("gem35").unwrap(), &vec!["cloud".to_string(), "railbot".to_string()]);
-        assert_eq!(cfg.project_labels.get("surogate37").unwrap(), &vec!["local".to_string(), "railbot".to_string()]);
-        assert_eq!(cfg.project_labels.get("gem4").unwrap(), &vec!["cloud".to_string()]);
+        assert_eq!(
+            cfg.project_labels.get("gem35").unwrap(),
+            &vec!["cloud".to_string(), "railbot".to_string()]
+        );
+        assert_eq!(
+            cfg.project_labels.get("surogate37").unwrap(),
+            &vec!["local".to_string(), "railbot".to_string()]
+        );
+        assert_eq!(
+            cfg.project_labels.get("gem4").unwrap(),
+            &vec!["cloud".to_string()]
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
 
     #[test]
     fn test_find_cloud_slot_for_model_and_linked_project() {
-        let slots = vec![
-            EnvSlotView { id: "GEMINI".into(), name: "Google Gemini".into(), model: "gemini-3.5-flash-lite, gemini-4-hydrogen".into(), is_active: false },
-        ];
-        assert_eq!(find_cloud_slot_for_model(&slots, "gemini-4-hydrogen").as_deref(), Some("GEMINI"));
+        let slots = vec![EnvSlotView {
+            id: "GEMINI".into(),
+            name: "Google Gemini".into(),
+            model: "gemini-3.5-flash-lite, gemini-4-hydrogen".into(),
+            is_active: false,
+        }];
+        assert_eq!(
+            find_cloud_slot_for_model(&slots, "gemini-4-hydrogen").as_deref(),
+            Some("GEMINI")
+        );
         assert_eq!(find_cloud_slot_for_model(&slots, "Groot-19B-A3B"), None);
         let mut cfg = RailConfig::default();
-        cfg.model_projects.insert("gemini-4-hydrogen".into(), "gem4".into());
-        assert_eq!(linked_model_for_project(&cfg, "gem4").as_deref(), Some("gemini-4-hydrogen"));
+        cfg.model_projects
+            .insert("gemini-4-hydrogen".into(), "gem4".into());
+        assert_eq!(
+            linked_model_for_project(&cfg, "gem4").as_deref(),
+            Some("gemini-4-hydrogen")
+        );
         assert_eq!(linked_model_for_project(&cfg, "chatbot"), None);
     }
 
@@ -8376,18 +10403,38 @@ hi").unwrap();
 
         let mut cfg = RailConfig::default();
         cfg.last_project = Some("scaledown".into());
-        cfg.project_paths.insert("extproj".into(), tmp.join("projects/extproj").display().to_string());
+        cfg.project_paths.insert(
+            "extproj".into(),
+            tmp.join("projects/extproj").display().to_string(),
+        );
         cfg.hidden_projects = vec!["scaledown".into(), "extproj".into()];
-        cfg.project_labels.insert("scaledown".into(), vec!["cloud".into()]);
-        cfg.project_security.insert("scaledown".into(), "allow".into());
-        cfg.project_rescue.insert("gem35".into(), "?scaledown".into());
-        cfg.project_collabs.insert("gem35".into(), vec!["scaledown".into(), "extproj".into()]);
-        cfg.project_actions.insert("gem35".into(), vec![
-            ActionItem { cmd: "/call".into(), desc: "Picker".into() },
-            ActionItem { cmd: "/call scaledown".into(), desc: "Dead".into() },
-            ActionItem { cmd: "/call extproj".into(), desc: "Alive".into() },
-        ]);
-        cfg.model_projects.insert("scaledown/toolcall:free".into(), "scaledown".into());
+        cfg.project_labels
+            .insert("scaledown".into(), vec!["cloud".into()]);
+        cfg.project_security
+            .insert("scaledown".into(), "allow".into());
+        cfg.project_rescue
+            .insert("gem35".into(), "?scaledown".into());
+        cfg.project_collabs
+            .insert("gem35".into(), vec!["scaledown".into(), "extproj".into()]);
+        cfg.project_actions.insert(
+            "gem35".into(),
+            vec![
+                ActionItem {
+                    cmd: "/call".into(),
+                    desc: "Picker".into(),
+                },
+                ActionItem {
+                    cmd: "/call scaledown".into(),
+                    desc: "Dead".into(),
+                },
+                ActionItem {
+                    cmd: "/call extproj".into(),
+                    desc: "Alive".into(),
+                },
+            ],
+        );
+        cfg.model_projects
+            .insert("scaledown/toolcall:free".into(), "scaledown".into());
 
         let dead = sweep_rail_config(&tmp, &mut cfg, None);
         assert_eq!(dead, vec!["scaledown".to_string()]);
@@ -8396,14 +10443,24 @@ hi").unwrap();
         assert!(!cfg.project_labels.contains_key("scaledown"));
         assert!(!cfg.project_security.contains_key("scaledown"));
         assert!(!cfg.project_rescue.contains_key("gem35"));
-        assert_eq!(cfg.project_collabs.get("gem35"), Some(&vec!["extproj".to_string()]));
-        let acts: Vec<&str> = cfg.project_actions["gem35"].iter().map(|a| a.cmd.as_str()).collect();
+        assert_eq!(
+            cfg.project_collabs.get("gem35"),
+            Some(&vec!["extproj".to_string()])
+        );
+        let acts: Vec<&str> = cfg.project_actions["gem35"]
+            .iter()
+            .map(|a| a.cmd.as_str())
+            .collect();
         assert_eq!(acts, vec!["/call", "/call extproj"]);
         assert!(cfg.model_projects.is_empty());
 
         fs::create_dir_all(tmp.join("projects/scaledown")).unwrap();
-        cfg.project_labels.insert("scaledown".into(), vec!["cloud".into()]);
-        assert_eq!(sweep_rail_config(&tmp, &mut cfg, Some("scaledown")), vec!["scaledown".to_string()]);
+        cfg.project_labels
+            .insert("scaledown".into(), vec!["cloud".into()]);
+        assert_eq!(
+            sweep_rail_config(&tmp, &mut cfg, Some("scaledown")),
+            vec!["scaledown".to_string()]
+        );
         assert!(!cfg.project_labels.contains_key("scaledown"));
         assert!(sweep_rail_config(&tmp, &mut cfg, None).is_empty());
         let _ = fs::remove_dir_all(&tmp);
@@ -8415,10 +10472,16 @@ hi").unwrap();
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(tmp.join(".git")).unwrap(); // mimics ~/.git outside projects/
         fs::create_dir_all(tmp.join("sub/projects/nogit")).unwrap();
-        assert_eq!(git_status_brief(&tmp.join("sub/projects/nogit")), (String::new(), false));
+        assert_eq!(
+            git_status_brief(&tmp.join("sub/projects/nogit")),
+            (String::new(), false)
+        );
 
         fs::create_dir_all(tmp.join("sub/projects/broken/.git")).unwrap();
-        assert_eq!(git_status_brief(&tmp.join("sub/projects/broken")), (String::new(), false));
+        assert_eq!(
+            git_status_brief(&tmp.join("sub/projects/broken")),
+            (String::new(), false)
+        );
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -8462,16 +10525,22 @@ hi").unwrap();
 
         assert!(validate_external_workspace_path("/", &app_root).is_err());
         assert!(validate_external_workspace_path("/etc", &app_root).is_err());
-        assert!(validate_external_workspace_path(&app_root.display().to_string(), &app_root).is_err());
+        assert!(
+            validate_external_workspace_path(&app_root.display().to_string(), &app_root).is_err()
+        );
         if let Some(h) = dirs::home_dir() {
             assert!(validate_external_workspace_path(&h.display().to_string(), &app_root).is_err());
         }
 
-        let canon_ext = validate_external_workspace_path(&ext_dir.display().to_string(), &app_root).unwrap();
+        let canon_ext =
+            validate_external_workspace_path(&ext_dir.display().to_string(), &app_root).unwrap();
         let mut cfg = RailConfig::default();
-        cfg.project_paths.insert("my-rust-app".into(), canon_ext.display().to_string());
+        cfg.project_paths
+            .insert("my-rust-app".into(), canon_ext.display().to_string());
         assert_eq!(project_dir_in(&app_root, &cfg, "my-rust-app"), canon_ext);
-        assert!(list_all_project_dirs(&app_root, &cfg).iter().any(|(n, _, ext)| n == "my-rust-app" && *ext));
+        assert!(list_all_project_dirs(&app_root, &cfg)
+            .iter()
+            .any(|(n, _, ext)| n == "my-rust-app" && *ext));
 
         let bnd = SecurityBoundary::new_headless(&canon_ext);
         assert!(bnd.is_outside(&bnd.resolve_path("../secret.txt")));
@@ -8486,11 +10555,31 @@ hi").unwrap();
         fs::create_dir_all(&tmp).unwrap();
         let bnd = SecurityBoundary::new_headless(&tmp);
 
-        assert!(tools::is_env_tool_blocked("read_file", &json!({ "path": ".env" }), &bnd));
-        assert!(tools::is_env_tool_blocked("edit_file", &json!({ "path": "./.env.local" }), &bnd));
-        assert!(tools::is_env_tool_blocked("run_command", &json!({ "command": "cat ~/.config/railbot/.env" }), &bnd));
-        assert!(!tools::is_env_tool_blocked("read_file", &json!({ "path": "src/main.rs" }), &bnd));
-        assert!(!tools::is_env_tool_blocked("run_command", &json!({ "command": "cargo test" }), &bnd));
+        assert!(tools::is_env_tool_blocked(
+            "read_file",
+            &json!({ "path": ".env" }),
+            &bnd
+        ));
+        assert!(tools::is_env_tool_blocked(
+            "edit_file",
+            &json!({ "path": "./.env.local" }),
+            &bnd
+        ));
+        assert!(tools::is_env_tool_blocked(
+            "run_command",
+            &json!({ "command": "cat ~/.config/railbot/.env" }),
+            &bnd
+        ));
+        assert!(!tools::is_env_tool_blocked(
+            "read_file",
+            &json!({ "path": "src/main.rs" }),
+            &bnd
+        ));
+        assert!(!tools::is_env_tool_blocked(
+            "run_command",
+            &json!({ "command": "cargo test" }),
+            &bnd
+        ));
 
         let mut sec_map = serde_json::Map::new();
         sec_map.insert("flint".into(), json!("allow"));
@@ -8505,7 +10594,11 @@ hi").unwrap();
         assert!(!clean.contains_key("bogus"));
         assert!(!clean.contains_key("../bad"));
 
-        let mut cfg = RailConfig { trust_all: true, project_security: clean, ..Default::default() };
+        let mut cfg = RailConfig {
+            trust_all: true,
+            project_security: clean,
+            ..Default::default()
+        };
         assert_eq!(resolve_sec_flags(&cfg, "flint"), (true, true));
         assert_eq!(resolve_sec_flags(&cfg, "sage"), (true, false));
         assert_eq!(resolve_sec_flags(&cfg, "nemo"), (false, false));
@@ -8533,14 +10626,25 @@ hi").unwrap();
         let mut map = serde_json::Map::new();
         map.insert(
             "gem4".into(),
-            json!([dir_a.display().to_string(), dir_a.display().to_string(), "/etc", "~"]),
+            json!([
+                dir_a.display().to_string(),
+                dir_a.display().to_string(),
+                "/etc",
+                "~"
+            ]),
         );
         map.insert("../bad".into(), json!([dir_a.display().to_string()]));
         let clean = sanitize_project_roots(&map);
-        assert_eq!(clean.get("gem4"), Some(&vec![canon_a.display().to_string()]));
+        assert_eq!(
+            clean.get("gem4"),
+            Some(&vec![canon_a.display().to_string()])
+        );
         assert!(!clean.contains_key("../bad"));
 
-        let cfg = RailConfig { project_roots: clean, ..Default::default() };
+        let cfg = RailConfig {
+            project_roots: clean,
+            ..Default::default()
+        };
         let bnd = SecurityBoundary::new_headless(&ws)
             .with_extra_roots(resolve_project_extra_roots(&cfg, "gem4"));
         assert!(!bnd.is_outside(&canon_a.join("src/main.rs")));
@@ -8559,22 +10663,25 @@ hi").unwrap();
 
     #[test]
     fn test_finish_denied_batch_closes_all_tool_call_ids() {
-        let calls = vec![
-            json!({ "id": "call_a" }),
-            json!({ "id": "call_b" }),
-        ];
+        let calls = vec![json!({ "id": "call_a" }), json!({ "id": "call_b" })];
         let mut history = Vec::new();
         finish_denied_batch(&mut history, &calls, 0, "Denied by user (Zero Trust)");
         assert_eq!(history.len(), 2);
         assert_eq!(history[0].tool_call_id.as_deref(), Some("call_a"));
-        assert_eq!(history[0].content_as_str(), "[denied] Denied by user (Zero Trust)");
+        assert_eq!(
+            history[0].content_as_str(),
+            "[denied] Denied by user (Zero Trust)"
+        );
         assert_eq!(history[1].tool_call_id.as_deref(), Some("call_b"));
         assert_eq!(history[1].content_as_str(), "[Cancelled]");
     }
 
     #[test]
     fn test_round_limit_note_only_triggers_when_agent_hits_cap() {
-        assert_eq!(round_limit_note(true, false, false, 10).as_deref(), Some("Stopped: reached 10 step limit (`AI_MAX_AGENT_ROUNDS`)."));
+        assert_eq!(
+            round_limit_note(true, false, false, 10).as_deref(),
+            Some("Stopped: reached 10 step limit (`AI_MAX_AGENT_ROUNDS`).")
+        );
         assert_eq!(round_limit_note(false, false, false, 1), None);
         assert_eq!(round_limit_note(true, true, false, 10), None);
         assert_eq!(round_limit_note(true, false, true, 10), None);
@@ -8584,8 +10691,15 @@ hi").unwrap();
     #[test]
     fn test_parse_port_from_env_skips_comments_and_invalid() {
         assert_eq!(parse_port_from_env("#RAILBOT_PORT=\"24999\"\n"), None);
-        assert_eq!(parse_port_from_env("RAILBOT_PORT=\"notaport\"\nRS_RAIL_PORT=\"24501\"\n").as_deref(), Some("24501"));
-        assert_eq!(parse_port_from_env("RS_RAIL_PORT=\"24501\"\nRAILBOT_PORT=\"24502\" # override\n").as_deref(), Some("24502"));
+        assert_eq!(
+            parse_port_from_env("RAILBOT_PORT=\"notaport\"\nRS_RAIL_PORT=\"24501\"\n").as_deref(),
+            Some("24501")
+        );
+        assert_eq!(
+            parse_port_from_env("RS_RAIL_PORT=\"24501\"\nRAILBOT_PORT=\"24502\" # override\n")
+                .as_deref(),
+            Some("24502")
+        );
         assert_eq!(parse_port_from_env("RAILBOT_PORT=\"0\"\n"), None);
     }
 
@@ -8599,17 +10713,38 @@ hi").unwrap();
     #[test]
     fn test_compute_turn_metrics_avoids_double_count_and_recovers_hidden_thinking() {
         // OpenRouter/OpenAI: completion_tokens (150) already includes reasoning_tokens (120)
-        let (vis, r, tps) = compute_turn_metrics(1000, 150, 120, 1150, None, Some(1.0), "done", Some("think"), 1.5);
+        let (vis, r, tps) = compute_turn_metrics(
+            1000,
+            150,
+            120,
+            1150,
+            None,
+            Some(1.0),
+            "done",
+            Some("think"),
+            1.5,
+        );
         assert_eq!((vis, r), (30, 120));
         assert!((tps - 150.0).abs() < 0.01);
 
         // Google Gemini: hidden thinking omitted from completion_tokens (40), included in total_tokens (1240)
-        let (vis_g, r_g, tps_g) = compute_turn_metrics(1000, 40, 0, 1240, None, Some(0.1), "ok", None, 2.0);
+        let (vis_g, r_g, tps_g) =
+            compute_turn_metrics(1000, 40, 0, 1240, None, Some(0.1), "ok", None, 2.0);
         assert_eq!((vis_g, r_g), (40, 200));
         assert!((tps_g - 120.0).abs() < 0.01);
 
         // Local llama.cpp: prefers hardware predicted_tps
-        let (_, _, tps_l) = compute_turn_metrics(500, 100, 40, 600, Some(87.4), Some(1.2), "ok", Some("t"), 1.3);
+        let (_, _, tps_l) = compute_turn_metrics(
+            500,
+            100,
+            40,
+            600,
+            Some(87.4),
+            Some(1.2),
+            "ok",
+            Some("t"),
+            1.3,
+        );
         assert!((tps_l - 87.4).abs() < 0.01);
     }
 
@@ -8630,8 +10765,14 @@ hi").unwrap();
         cfg.model_projects = sanitize_model_projects(&raw, &tmp, &cfg);
 
         assert_eq!(cfg.model_projects.len(), 2);
-        assert_eq!(resolve_project_for_model(&tmp, &cfg, "Qwen3.8-35B-Distill").as_deref(), Some("qwen38"));
-        assert_eq!(resolve_project_for_model(&tmp, &cfg, "gemini-3.5-flash-lite").as_deref(), Some("gem35"));
+        assert_eq!(
+            resolve_project_for_model(&tmp, &cfg, "Qwen3.8-35B-Distill").as_deref(),
+            Some("qwen38")
+        );
+        assert_eq!(
+            resolve_project_for_model(&tmp, &cfg, "gemini-3.5-flash-lite").as_deref(),
+            Some("gem35")
+        );
         assert_eq!(resolve_project_for_model(&tmp, &cfg, "local-model"), None);
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -8664,16 +10805,33 @@ hi").unwrap();
         fs::create_dir_all(tmp.join("profiles")).unwrap();
         fs::create_dir_all(tmp.join("projects/chatbot")).unwrap();
         fs::create_dir_all(tmp.join("projects/ling-tiny")).unwrap();
-        fs::write(tmp.join("profiles/lingtiny.md"), "---\ndescription: \"Ling-3.0-tiny Agent\"\n---\nhi").unwrap();
-        WorkspaceConfig { profile_name: "lingtiny".into(), is_agent: true, tier: ToolTier::Smol, adapters: true, delegate: false }
-            .save(tmp.join("projects/ling-tiny")).unwrap();
+        fs::write(
+            tmp.join("profiles/lingtiny.md"),
+            "---\ndescription: \"Ling-3.0-tiny Agent\"\n---\nhi",
+        )
+        .unwrap();
+        WorkspaceConfig {
+            profile_name: "lingtiny".into(),
+            is_agent: true,
+            tier: ToolTier::Smol,
+            adapters: true,
+            delegate: false,
+        }
+        .save(tmp.join("projects/ling-tiny"))
+        .unwrap();
 
         let mut cfg = RailConfig::default();
-        assert_eq!(resolve_project_for_model(&tmp, &cfg, "Ling-3.0-tiny.gguf").as_deref(), Some("ling-tiny"));
+        assert_eq!(
+            resolve_project_for_model(&tmp, &cfg, "Ling-3.0-tiny.gguf").as_deref(),
+            Some("ling-tiny")
+        );
 
         // Opt-out via model_unlinked stops auto-selection
         cfg.model_unlinked = vec!["ling-tiny".into()];
-        assert_eq!(resolve_project_for_model(&tmp, &cfg, "Ling-3.0-tiny.gguf"), None);
+        assert_eq!(
+            resolve_project_for_model(&tmp, &cfg, "Ling-3.0-tiny.gguf"),
+            None
+        );
 
         // chatbot is never allowed in model_projects
         let mut raw = serde_json::Map::new();
@@ -8689,9 +10847,18 @@ hi").unwrap();
         fs::create_dir_all(tmp.join("projects/alpha")).unwrap();
         let cfg = RailConfig::default();
 
-        assert_eq!(resolve_req_project(&tmp, &cfg, None, "chat").unwrap(), "chat");
-        assert_eq!(resolve_req_project(&tmp, &cfg, Some(""), "chat").unwrap(), "chat");
-        assert_eq!(resolve_req_project(&tmp, &cfg, Some(" alpha "), "chat").unwrap(), "alpha");
+        assert_eq!(
+            resolve_req_project(&tmp, &cfg, None, "chat").unwrap(),
+            "chat"
+        );
+        assert_eq!(
+            resolve_req_project(&tmp, &cfg, Some(""), "chat").unwrap(),
+            "chat"
+        );
+        assert_eq!(
+            resolve_req_project(&tmp, &cfg, Some(" alpha "), "chat").unwrap(),
+            "alpha"
+        );
         assert!(resolve_req_project(&tmp, &cfg, Some("../evil"), "chat").is_err());
         assert!(resolve_req_project(&tmp, &cfg, Some("missing"), "chat").is_err());
         let _ = fs::remove_dir_all(&tmp);
@@ -8749,11 +10916,31 @@ hi").unwrap();
                 ChatMessage::assistant("ok2"),
             ],
             ui_history: vec![
-                UiTurnItem { role: "user".into(), content: Some("first".into()), ..Default::default() },
-                UiTurnItem { role: "assistant".into(), content: Some("ok1".into()), ..Default::default() },
-                UiTurnItem { role: "peer_call".into(), name: Some("gem35".into()), ..Default::default() },
-                UiTurnItem { role: "user".into(), content: Some("second".into()), ..Default::default() },
-                UiTurnItem { role: "assistant".into(), content: Some("ok2".into()), ..Default::default() },
+                UiTurnItem {
+                    role: "user".into(),
+                    content: Some("first".into()),
+                    ..Default::default()
+                },
+                UiTurnItem {
+                    role: "assistant".into(),
+                    content: Some("ok1".into()),
+                    ..Default::default()
+                },
+                UiTurnItem {
+                    role: "peer_call".into(),
+                    name: Some("gem35".into()),
+                    ..Default::default()
+                },
+                UiTurnItem {
+                    role: "user".into(),
+                    content: Some("second".into()),
+                    ..Default::default()
+                },
+                UiTurnItem {
+                    role: "assistant".into(),
+                    content: Some("ok2".into()),
+                    ..Default::default()
+                },
             ],
             last_stats: None,
             cancel_flag: Arc::new(AtomicBool::new(false)),
@@ -8763,7 +10950,10 @@ hi").unwrap();
         rewind_session_at(&mut sess, 3).unwrap();
         assert_eq!(sess.ui_history.len(), 3);
         assert_eq!(sess.llm_history.len(), 5);
-        assert_eq!(sess.llm_history.last().unwrap().content_as_str(), "[Peer @gem35]: looks good");
+        assert_eq!(
+            sess.llm_history.last().unwrap().content_as_str(),
+            "[Peer @gem35]: looks good"
+        );
 
         rewind_session_at(&mut sess, 0).unwrap();
         assert!(sess.ui_history.is_empty());
@@ -8784,7 +10974,6 @@ hi").unwrap();
     }
 }
 
-
 #[cfg(test)]
 mod voice_tests {
     use super::*;
@@ -8801,9 +10990,15 @@ mod voice_tests {
 
     #[test]
     fn test_find_active_env_val_ignores_commented_lines() {
-        let lines = ["# VOICE_URL=http://127.0.0.1:9999", "GEM_VOICE=\"AIzaRealKey123456\""];
+        let lines = [
+            "# VOICE_URL=http://127.0.0.1:9999",
+            "GEM_VOICE=\"AIzaRealKey123456\"",
+        ];
         assert_eq!(find_active_env_val(&lines, "VOICE_URL", false, false), None);
-        assert_eq!(find_active_env_val(&lines, "GEM_VOICE", true, false).as_deref(), Some("AIzaRealKey123456"));
+        assert_eq!(
+            find_active_env_val(&lines, "GEM_VOICE", true, false).as_deref(),
+            Some("AIzaRealKey123456")
+        );
         let active = ["VOICE_URL=http://127.0.0.1:8088/v1/audio/transcriptions"];
         assert_eq!(
             find_active_env_val(&active, "VOICE_URL", false, false).as_deref(),
@@ -8821,7 +11016,8 @@ mod voice_tests {
 
     #[test]
     fn test_voice_token_creation_is_0600_and_persists() {
-        let tmp = std::env::temp_dir().join(format!("rs_rail_standalone_vtok_{}", std::process::id()));
+        let tmp =
+            std::env::temp_dir().join(format!("rs_rail_standalone_vtok_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
@@ -8834,7 +11030,11 @@ mod voice_tests {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let mode = fs::metadata(tmp.join(".voice_token")).unwrap().permissions().mode() & 0o777;
+            let mode = fs::metadata(tmp.join(".voice_token"))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777;
             assert_eq!(mode, 0o600);
         }
         let _ = fs::remove_dir_all(&tmp);
@@ -8845,21 +11045,48 @@ mod voice_tests {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
         let http = reqwest::Client::new();
-        assert_eq!(transcribe_voice_with_lines(&http, Vec::new(), "audio/webm", &[], "http://127.0.0.1:1", false).await.unwrap(), "");
+        assert_eq!(
+            transcribe_voice_with_lines(
+                &http,
+                Vec::new(),
+                "audio/webm",
+                &[],
+                "http://127.0.0.1:1",
+                false
+            )
+            .await
+            .unwrap(),
+            ""
+        );
 
         let oversized = vec![0u8; MAX_VOICE_AUDIO_BYTES + 1];
-        let cap_err = transcribe_voice_with_lines(&http, oversized, "audio/webm", &[], "http://127.0.0.1:1", false)
-            .await
-            .unwrap_err();
+        let cap_err = transcribe_voice_with_lines(
+            &http,
+            oversized,
+            "audio/webm",
+            &[],
+            "http://127.0.0.1:1",
+            false,
+        )
+        .await
+        .unwrap_err();
         assert!(cap_err.contains("10 MiB"));
 
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         tokio::spawn(async move {
             let responses = [
-                ("502 Bad Gateway", "text/html", "<html><body>Bad Gateway</body></html>"),
+                (
+                    "502 Bad Gateway",
+                    "text/html",
+                    "<html><body>Bad Gateway</body></html>",
+                ),
                 ("200 OK", "application/json", r#"{"text":"hello\nworld"}"#),
-                ("200 OK", "application/json", r#"{"candidates":[{"content":{"parts":[{"text":"run tests"}]}}]}"#),
+                (
+                    "200 OK",
+                    "application/json",
+                    r#"{"candidates":[{"content":{"parts":[{"text":"run tests"}]}}]}"#,
+                ),
             ];
             for (status, ctype, body) in responses {
                 if let Ok((mut sock, _)) = listener.accept().await {
@@ -8876,21 +11103,45 @@ mod voice_tests {
         });
 
         let vurl_line = format!("VOICE_URL=http://{addr}/v1/audio/transcriptions");
-        let err = transcribe_voice_with_lines(&http, b"abc".to_vec(), "audio/webm", &[&vurl_line], "http://127.0.0.1:1", false)
-            .await
-            .unwrap_err();
+        let err = transcribe_voice_with_lines(
+            &http,
+            b"abc".to_vec(),
+            "audio/webm",
+            &[&vurl_line],
+            "http://127.0.0.1:1",
+            false,
+        )
+        .await
+        .unwrap_err();
         assert!(err.contains("502") && err.contains("Bad Gateway"));
 
-        let ok_whisper = transcribe_voice_with_lines(&http, b"abc".to_vec(), "audio/webm;codecs=opus", &[&vurl_line], "http://127.0.0.1:1", false)
-            .await
-            .unwrap();
+        let ok_whisper = transcribe_voice_with_lines(
+            &http,
+            b"abc".to_vec(),
+            "audio/webm;codecs=opus",
+            &[&vurl_line],
+            "http://127.0.0.1:1",
+            false,
+        )
+        .await
+        .unwrap();
         assert_eq!(ok_whisper, "hello world");
 
         let gem_origin = format!("http://{addr}");
-        let lines = ["# VOICE_URL=http://127.0.0.1:1/unused", "GEM_VOICE=AIzaRealTestKey12345"];
-        let ok_gem = transcribe_voice_with_lines(&http, b"abc".to_vec(), "audio/ogg;codecs=opus", &lines, &gem_origin, false)
-            .await
-            .unwrap();
+        let lines = [
+            "# VOICE_URL=http://127.0.0.1:1/unused",
+            "GEM_VOICE=AIzaRealTestKey12345",
+        ];
+        let ok_gem = transcribe_voice_with_lines(
+            &http,
+            b"abc".to_vec(),
+            "audio/ogg;codecs=opus",
+            &lines,
+            &gem_origin,
+            false,
+        )
+        .await
+        .unwrap();
         assert_eq!(ok_gem, "run tests");
     }
 
@@ -8898,7 +11149,8 @@ mod voice_tests {
     async fn test_voice_auth_blocks_proxy_bypass_and_validates_token() {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-        let tmp = std::env::temp_dir().join(format!("rs_rail_standalone_vauth_{}", std::process::id()));
+        let tmp =
+            std::env::temp_dir().join(format!("rs_rail_standalone_vauth_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
@@ -8921,21 +11173,44 @@ mod voice_tests {
             }
         };
 
-        assert!(send_req("GET /voice HTTP/1.1\r\nHost: 127.0.0.1:24244\r\n\r\n".into()).await.starts_with("HTTP/1.1 404"));
-        assert!(send_req("GET /voice HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n".into()).await.starts_with("HTTP/1.1 403"));
+        assert!(
+            send_req("GET /voice HTTP/1.1\r\nHost: 127.0.0.1:24244\r\n\r\n".into())
+                .await
+                .starts_with("HTTP/1.1 404")
+        );
+        assert!(
+            send_req("GET /voice HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n".into())
+                .await
+                .starts_with("HTTP/1.1 403")
+        );
         assert!(!tmp.join(".voice_token").exists());
 
         app.voice_enabled.store(true, Ordering::SeqCst);
         let tok = app.voice_token().to_string();
 
-        let spoof = send_req("GET /voice HTTP/1.1\r\nHost: 127.0.0.1:24244\r\nX-Forwarded-For: 100.64.0.9\r\n\r\n".into()).await;
+        let spoof = send_req(
+            "GET /voice HTTP/1.1\r\nHost: 127.0.0.1:24244\r\nX-Forwarded-For: 100.64.0.9\r\n\r\n"
+                .into(),
+        )
+        .await;
         assert!(spoof.starts_with("HTTP/1.1 401"));
 
-        let leak = send_req(format!("GET /api/voice/url?token={tok} HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n")).await;
+        let leak = send_req(format!(
+            "GET /api/voice/url?token={tok} HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n"
+        ))
+        .await;
         assert!(leak.starts_with("HTTP/1.1 403"));
 
-        assert!(send_req("GET /voice?token=bad HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n".into()).await.starts_with("HTTP/1.1 401"));
-        assert!(send_req(format!("GET /voice?token={tok} HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n")).await.starts_with("HTTP/1.1 200"));
+        assert!(
+            send_req("GET /voice?token=bad HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n".into())
+                .await
+                .starts_with("HTTP/1.1 401")
+        );
+        assert!(send_req(format!(
+            "GET /voice?token={tok} HTTP/1.1\r\nHost: omarchy.ts.net\r\n\r\n"
+        ))
+        .await
+        .starts_with("HTTP/1.1 200"));
         let big = format!("POST /api/voice/upload?token={tok} HTTP/1.1\r\nHost: omarchy.ts.net\r\nContent-Length: {}\r\n\r\n", MAX_VOICE_AUDIO_BYTES + 1);
         assert!(send_req(big).await.starts_with("HTTP/1.1 413"));
 
@@ -8952,7 +11227,10 @@ mod reasoning_resolve_tests {
         let p = Some(ReasoningSetting::Tokens(350));
         assert_eq!(resolve_reasoning(None, &p), p);
         assert_eq!(resolve_reasoning(Some(""), &p), None);
-        assert_eq!(resolve_reasoning(Some("250"), &p), Some(ReasoningSetting::Tokens(250)));
+        assert_eq!(
+            resolve_reasoning(Some("250"), &p),
+            Some(ReasoningSetting::Tokens(250))
+        );
         assert_eq!(resolve_reasoning(Some("bogus"), &p), None);
     }
 }
@@ -8967,7 +11245,11 @@ mod chat_cfg_tests {
         let profiles = tmp.join("profiles");
         fs::create_dir_all(&profiles).unwrap();
         fs::write(profiles.join("chat.md"), "---\ndescription: Chat\n---\nhi").unwrap();
-        fs::write(profiles.join("flint.md"), "---\ndescription: Flint\n---\nhi").unwrap();
+        fs::write(
+            profiles.join("flint.md"),
+            "---\ndescription: Flint\n---\nhi",
+        )
+        .unwrap();
 
         let chat2 = tmp.join("projects/chat2");
         fs::create_dir_all(&chat2).unwrap();
@@ -9010,28 +11292,41 @@ mod atomic_perm_tests {
         let d = std::env::temp_dir().join(format!("rb_aw_{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         atomic_write(&d.join("x.json"), "{}").unwrap();
-        assert_eq!(fs::metadata(d.join("x.json")).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(
+            fs::metadata(d.join("x.json")).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
         let _ = fs::remove_dir_all(&d);
     }
 }
-
 
 fn is_safe_profile_name(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('/')
         && !name.contains('\\')
-        && !name.split('/').any(|c| c.is_empty() || c == "." || c == "..")
+        && !name
+            .split('/')
+            .any(|c| c.is_empty() || c == "." || c == "..")
 }
 
 fn norm_profile_key(s: &str) -> String {
-    s.chars().filter(|c| *c != '-' && *c != '_').flat_map(|c| c.to_lowercase()).collect()
+    s.chars()
+        .filter(|c| *c != '-' && *c != '_')
+        .flat_map(|c| c.to_lowercase())
+        .collect()
 }
 
 fn find_md_norm(dir: &Path, norm: &str) -> Option<PathBuf> {
-    fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).find(|p| {
-        p.extension().and_then(|e| e.to_str()) == Some("md")
-            && p.file_stem().and_then(|s| s.to_str()).is_some_and(|s| norm_profile_key(s) == norm)
-    })
+    fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| {
+            p.extension().and_then(|e| e.to_str()) == Some("md")
+                && p.file_stem()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|s| norm_profile_key(s) == norm)
+        })
 }
 
 fn resolve_profile_file(profiles_dir: &Path, name: &str) -> Option<PathBuf> {
@@ -9046,9 +11341,16 @@ fn resolve_profile_file(profiles_dir: &Path, name: &str) -> Option<PathBuf> {
         if stem_req.contains('/') {
             return None;
         }
-        let cat_dir = fs::read_dir(profiles_dir).ok()?.flatten().map(|e| e.path()).find(|p| {
-            p.is_dir() && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.eq_ignore_ascii_case(cat))
-        })?;
+        let cat_dir = fs::read_dir(profiles_dir)
+            .ok()?
+            .flatten()
+            .map(|e| e.path())
+            .find(|p| {
+                p.is_dir()
+                    && p.file_name()
+                        .and_then(|n| n.to_str())
+                        .is_some_and(|n| n.eq_ignore_ascii_case(cat))
+            })?;
         return find_md_norm(&cat_dir, &norm_profile_key(stem_req));
     }
     let subdirs: Vec<PathBuf> = fs::read_dir(profiles_dir)
@@ -9057,13 +11359,23 @@ fn resolve_profile_file(profiles_dir: &Path, name: &str) -> Option<PathBuf> {
         .flatten()
         .flatten()
         .map(|e| e.path())
-        .filter(|p| p.is_dir() && !p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.')))
+        .filter(|p| {
+            p.is_dir()
+                && !p
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with('.'))
+        })
         .collect();
-    if let Some(exact_sub) = subdirs.iter().map(|d| d.join(format!("{name}.md"))).find(|p| p.is_file()) {
+    if let Some(exact_sub) = subdirs
+        .iter()
+        .map(|d| d.join(format!("{name}.md")))
+        .find(|p| p.is_file())
+    {
         return Some(exact_sub);
     }
     let norm = norm_profile_key(name);
-    find_md_norm(profiles_dir, &norm).or_else(|| subdirs.iter().find_map(|d| find_md_norm(d, &norm)))
+    find_md_norm(profiles_dir, &norm)
+        .or_else(|| subdirs.iter().find_map(|d| find_md_norm(d, &norm)))
 }
 
 #[cfg(test)]
@@ -9091,19 +11403,36 @@ mod profile_route_tests {
         fs::write(root.join("artcraft/photocraft-l.md"), "sub").unwrap();
         fs::write(root.join("lingtiny.md"), "norm").unwrap();
 
-        assert_eq!(resolve_profile_file(&root, "qwen4").unwrap(), root.join("qwen4.md"));
-        assert_eq!(resolve_profile_file(&root, "photocraft-l").unwrap(), root.join("artcraft/photocraft-l.md"));
-        assert_eq!(resolve_profile_file(&root, "artcraft/photocraft-l").unwrap(), root.join("artcraft/photocraft-l.md"));
+        assert_eq!(
+            resolve_profile_file(&root, "qwen4").unwrap(),
+            root.join("qwen4.md")
+        );
+        assert_eq!(
+            resolve_profile_file(&root, "photocraft-l").unwrap(),
+            root.join("artcraft/photocraft-l.md")
+        );
+        assert_eq!(
+            resolve_profile_file(&root, "artcraft/photocraft-l").unwrap(),
+            root.join("artcraft/photocraft-l.md")
+        );
         assert!(resolve_profile_file(&root, "other/photocraft-l").is_none());
-        assert_eq!(resolve_profile_file(&root, "ling-tiny").unwrap(), root.join("lingtiny.md"));
-        assert_eq!(resolve_profile_file(&root, "photocraftl").unwrap(), root.join("artcraft/photocraft-l.md"));
-        assert_eq!(resolve_profile_file(&root, "artcraft/photocraftl").unwrap(), root.join("artcraft/photocraft-l.md"));
+        assert_eq!(
+            resolve_profile_file(&root, "ling-tiny").unwrap(),
+            root.join("lingtiny.md")
+        );
+        assert_eq!(
+            resolve_profile_file(&root, "photocraftl").unwrap(),
+            root.join("artcraft/photocraft-l.md")
+        );
+        assert_eq!(
+            resolve_profile_file(&root, "artcraft/photocraftl").unwrap(),
+            root.join("artcraft/photocraft-l.md")
+        );
         assert!(resolve_profile_file(&root, "/etc/passwd").is_none());
 
         let _ = fs::remove_dir_all(&root);
     }
 }
-
 
 #[cfg(test)]
 mod noctalia_theme_tests {
@@ -9132,7 +11461,6 @@ mod noctalia_theme_tests {
     }
 }
 
-
 #[cfg(test)]
 mod theme_passthrough_tests {
     use super::*;
@@ -9143,18 +11471,23 @@ mod theme_passthrough_tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let f = dir.join("claude.json");
-        fs::write(&f, json!({
-            "id": "spoof",
-            "name": "Claude",
-            "bg": "#191919",
-            "accent": "#d97757",
-            "hover": "#303030",
-            "composer_border": "rgba(255, 255, 255, 0.10)",
-            "composer_highlight": false,
-            "composer_mode": "full",
-            "hud_pills": true,
-            "bad_css": "#000; background: url(x)"
-        }).to_string()).unwrap();
+        fs::write(
+            &f,
+            json!({
+                "id": "spoof",
+                "name": "Claude",
+                "bg": "#191919",
+                "accent": "#d97757",
+                "hover": "#303030",
+                "composer_border": "rgba(255, 255, 255, 0.10)",
+                "composer_highlight": false,
+                "composer_mode": "full",
+                "hud_pills": true,
+                "bad_css": "#000; background: url(x)"
+            })
+            .to_string(),
+        )
+        .unwrap();
         let parsed = parse_theme_json_file(&f).unwrap();
         assert_eq!(parsed["id"], "custom:claude");
         assert_eq!(parsed["hover"], "#303030");
@@ -9164,5 +11497,926 @@ mod theme_passthrough_tests {
         assert_eq!(parsed["hud_pills"], true);
         assert!(parsed.get("bad_css").is_none());
         let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct DispatchDiff {
+    path: String,
+    adds: usize,
+    dels: usize,
+    lines: Vec<DiffLine>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct DispatchJob {
+    id: String,
+    status: String,
+    title: String,
+    prompt: String,
+    schedule: String,
+    #[serde(default)]
+    isolated: bool,
+    #[serde(default)]
+    sec_mode: String,
+    #[serde(default)]
+    last_run_at: u64,
+    #[serde(default)]
+    last_run_label: String,
+    #[serde(default)]
+    last_summary: String,
+    #[serde(default)]
+    diffs: Vec<DispatchDiff>,
+}
+
+#[derive(Clone, Serialize, Deserialize, Default)]
+struct DispatchStore {
+    #[serde(default)]
+    enabled: bool,
+    #[serde(default)]
+    jobs: Vec<DispatchJob>,
+}
+
+fn unix_secs_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn dsp_truncate(s: &str, max_chars: usize) -> String {
+    let mut out: String = s.chars().take(max_chars).collect();
+    if s.chars().count() > max_chars {
+        out.push('…');
+    }
+    out
+}
+
+fn sanitize_schedule(raw: &str) -> &'static str {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "1h" | "every 1h" => "1h",
+        "6h" | "every 6h" => "6h",
+        "daily" | "24h" | "daily 09:00" => "daily",
+        _ => "off",
+    }
+}
+
+fn sanitize_job_status(raw: &str) -> &'static str {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "review" => "review",
+        "done" => "done",
+        _ => "queued",
+    }
+}
+
+fn schedule_interval_secs(sched: &str) -> Option<u64> {
+    match sched {
+        "1h" => Some(3600),
+        "6h" => Some(6 * 3600),
+        "daily" => Some(24 * 3600),
+        _ => None,
+    }
+}
+
+fn is_job_due(job: &DispatchJob, now_secs: u64) -> bool {
+    let Some(interval) = schedule_interval_secs(&job.schedule) else {
+        return false;
+    };
+    if !matches!(job.status.as_str(), "queued" | "done") {
+        return false;
+    }
+    if job.last_run_at == 0 {
+        return true;
+    }
+    now_secs.saturating_sub(job.last_run_at) >= interval
+}
+
+fn dispatch_tool_allowed(
+    fn_name: &str,
+    allow_edits: bool,
+    allow_cmds: bool,
+) -> std::result::Result<(), String> {
+    if tools::is_read_only_tool(fn_name) {
+        return Ok(());
+    }
+    if fn_name == "run_command" && !allow_cmds {
+        Err(
+            "Unattended dispatch blocked 'run_command' (workspace security requires approval)"
+                .into(),
+        )
+    } else if fn_name == "delegate_task" && !allow_cmds {
+        Err(
+            "Unattended dispatch blocked 'delegate_task' (workspace security requires approval)"
+                .into(),
+        )
+    } else if matches!(fn_name, "edit_file" | "write_file") && !allow_edits {
+        Err(format!(
+            "Unattended dispatch blocked '{fn_name}' (workspace security requires edits/auto)"
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+fn load_dispatch_store(workspace: &Path) -> DispatchStore {
+    let p = workspace.join(".rs/dispatch.json");
+    let Ok(raw) = fs::read_to_string(p) else {
+        return DispatchStore::default();
+    };
+    serde_json::from_str::<DispatchStore>(&raw).unwrap_or_default()
+}
+
+fn clear_oneoff_done(store: &mut DispatchStore) -> usize {
+    let before = store.jobs.len();
+    store
+        .jobs
+        .retain(|j| !(j.status == "done" && j.schedule == "off"));
+    before.saturating_sub(store.jobs.len())
+}
+
+fn save_dispatch_store(workspace: &Path, store: &DispatchStore) -> Result<()> {
+    let body = serde_json::to_string_pretty(store)?;
+    atomic_write(&workspace.join(".rs/dispatch.json"), &body)
+}
+
+async fn dispatch_running_projects(app: &AppRuntime) -> Vec<String> {
+    let lock = app.dispatch_running.lock().await;
+    let mut out: Vec<String> = lock.iter().cloned().collect();
+    out.sort();
+    out
+}
+
+fn next_dispatch_id(jobs: &[DispatchJob]) -> String {
+    let mut max_n = 0usize;
+    for j in jobs {
+        if let Some(n) =
+            j.id.strip_prefix("d-")
+                .and_then(|s| s.parse::<usize>().ok())
+        {
+            max_n = max_n.max(n);
+        }
+    }
+    format!("d-{}", max_n + 1)
+}
+
+fn recover_stale_dispatch_jobs(ws: &Path) -> usize {
+    let mut store = load_dispatch_store(ws);
+    let mut changed = 0usize;
+    for j in &mut store.jobs {
+        if j.status == "running" {
+            j.status = "queued".into();
+            j.last_run_label = "Interrupted".into();
+            changed += 1;
+        }
+    }
+    if changed > 0 {
+        if let Err(e) = save_dispatch_store(ws, &store) {
+            eprintln!("[dispatch] recovery save error: {e}");
+        }
+    }
+    changed
+}
+
+async fn handle_dispatch_api(
+    app: &Arc<AppRuntime>,
+    rcfg: &RailConfig,
+    payload: &Value,
+) -> std::result::Result<Value, (u16, String)> {
+    let _io_guard = app.dispatch_io_lock.lock().await;
+    let fallback = app.active_project.lock().await.clone();
+    let project = resolve_req_project(
+        &app.root,
+        rcfg,
+        payload.get("project").and_then(|v| v.as_str()),
+        &fallback,
+    )?;
+    let ws = project_dir_in(&app.root, rcfg, &project);
+    let action = payload
+        .get("action")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim();
+    let mut store = load_dispatch_store(&ws);
+
+    match action {
+        "toggle" => {
+            let en = payload
+                .get("enabled")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(!store.enabled);
+            store.enabled = en;
+            save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+        }
+        "add" => {
+            let title = payload
+                .get("title")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
+            if title.is_empty() {
+                return Err((400, "Job title required".into()));
+            }
+            if store.jobs.len() >= 64 {
+                return Err((400, "Maximum 64 dispatch jobs per workspace".into()));
+            }
+            let prompt_raw = payload
+                .get("prompt")
+                .and_then(|v| v.as_str())
+                .unwrap_or(title)
+                .trim();
+            let prompt = if prompt_raw.is_empty() {
+                title
+            } else {
+                prompt_raw
+            };
+            let job = DispatchJob {
+                id: next_dispatch_id(&store.jobs),
+                status: "queued".into(),
+                title: dsp_truncate(title, 160),
+                prompt: dsp_truncate(prompt, 4000),
+                schedule: sanitize_schedule(
+                    payload
+                        .get("schedule")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("off"),
+                )
+                .into(),
+                isolated: payload
+                    .get("isolated")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
+                sec_mode: String::new(),
+                last_run_at: 0,
+                last_run_label: "Never run".into(),
+                last_summary: String::new(),
+                diffs: Vec::new(),
+            };
+            store.enabled = true;
+            store.jobs.insert(0, job);
+            save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+        }
+        "update" => {
+            let id = payload
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
+            let Some(job) = store.jobs.iter_mut().find(|j| j.id == id) else {
+                return Err((404, "Job not found".into()));
+            };
+            if let Some(t) = payload
+                .get("title")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                job.title = dsp_truncate(t, 160);
+            }
+            if let Some(p) = payload
+                .get("prompt")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                job.prompt = dsp_truncate(p, 4000);
+            }
+            if let Some(s) = payload.get("schedule").and_then(|v| v.as_str()) {
+                job.schedule = sanitize_schedule(s).into();
+            }
+            if let Some(iso) = payload.get("isolated").and_then(|v| v.as_bool()) {
+                job.isolated = iso;
+            }
+            if let Some(st) = payload.get("status").and_then(|v| v.as_str()) {
+                let bg_running = app.dispatch_running.lock().await.contains(&project);
+                if !bg_running || job.status != "running" {
+                    job.status = sanitize_job_status(st).into();
+                }
+            }
+            save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+        }
+        "delete" => {
+            let id = payload
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
+            store.jobs.retain(|j| j.id != id);
+            save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+        }
+        "clear_done" => {
+            if clear_oneoff_done(&mut store) > 0 {
+                save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+            }
+        }
+        "start_ui" => {
+            if app.dispatch_running.lock().await.contains(&project) {
+                return Err((
+                    409,
+                    "An isolated dispatch job is already running in this project".into(),
+                ));
+            }
+            let id = payload
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
+            let Some(job) = store.jobs.iter_mut().find(|j| j.id == id) else {
+                return Err((404, "Job not found".into()));
+            };
+            job.status = "running".into();
+            job.last_run_label = "Running live…".into();
+            save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+        }
+        "finish_ui" => {
+            let id = payload
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim();
+            let Some(job) = store.jobs.iter_mut().find(|j| j.id == id) else {
+                return Err((404, "Job not found".into()));
+            };
+            let ok = payload.get("ok").and_then(|v| v.as_bool()).unwrap_or(true);
+            let summary = payload
+                .get("summary")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let label = payload.get("label").and_then(|v| v.as_str()).unwrap_or("");
+            let diffs: Vec<DispatchDiff> = payload
+                .get("diffs")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let mut diffs = diffs;
+            diffs.truncate(32);
+            job.status = if ok { "done" } else { "queued" }.into();
+            job.last_run_at = unix_secs_now();
+            job.last_run_label = if label.is_empty() {
+                if ok {
+                    format!("{} diff(s)", diffs.len())
+                } else {
+                    "Cancelled/Err".into()
+                }
+            } else {
+                dsp_truncate(label, 64)
+            };
+            job.last_summary = dsp_truncate(summary, 1400);
+            if ok {
+                job.diffs = diffs;
+            }
+            save_dispatch_store(&ws, &store).map_err(|e| (500, e.to_string()))?;
+        }
+        "run" => {
+            let target_id = payload
+                .get("id")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string)
+                .or_else(|| {
+                    store
+                        .jobs
+                        .iter()
+                        .find(|j| j.status == "queued")
+                        .map(|j| j.id.clone())
+                });
+            let Some(jid) = target_id else {
+                return Err((400, "No queued job to dispatch".into()));
+            };
+            if !store.jobs.iter().any(|j| j.id == jid) {
+                return Err((404, "Job not found".into()));
+            }
+            {
+                let mut run_lock = app.dispatch_running.lock().await;
+                if !run_lock.insert(project.clone()) {
+                    return Err((
+                        409,
+                        "A dispatch job is already running in this project".into(),
+                    ));
+                }
+            }
+            if let Some(j) = store.jobs.iter_mut().find(|j| j.id == jid) {
+                j.status = "running".into();
+                j.last_run_label = "Running…".into();
+            }
+            if let Err(e) = save_dispatch_store(&ws, &store) {
+                app.dispatch_running.lock().await.remove(&project);
+                return Err((500, e.to_string()));
+            }
+            let app_c = Arc::clone(app);
+            let proj_c = project.clone();
+            tokio::spawn(async move {
+                run_dispatch_job(app_c, proj_c, jid).await;
+            });
+        }
+        _ => return Err((400, "Unknown dispatch action".into())),
+    }
+
+    let running = dispatch_running_projects(app).await;
+    Ok(json!({ "ok": true, "dispatch": store, "dispatch_running": running }))
+}
+
+async fn run_dispatch_job(app: Arc<AppRuntime>, project: String, job_id: String) {
+    let _active_run = ActiveRunGuard::enter();
+
+    let rcfg = RailConfig::load(&app.root.join("config.json"));
+    let workspace = project_dir_in(&app.root, &rcfg, &project);
+    let mut store = load_dispatch_store(&workspace);
+    let Some(job_snapshot) = store.jobs.iter().find(|j| j.id == job_id).cloned() else {
+        app.dispatch_running.lock().await.remove(&project);
+        return;
+    };
+
+    let (
+        profile_name,
+        is_agent,
+        adapters,
+        delegate,
+        tier,
+        mcp_servers,
+        mcp_tools,
+        ctx_override,
+        reasoning,
+        active_skills,
+    ) = {
+        let mut lock = app.sessions.lock().await;
+        let sess = lock
+            .entry(project.clone())
+            .or_insert_with(|| app.load_or_init_session(&project));
+        (
+            sess.profile_name.clone(),
+            sess.is_agent,
+            sess.adapters,
+            sess.delegate,
+            sess.tier.clone(),
+            sess.mcp_servers.clone(),
+            sess.mcp_tools.clone(),
+            sess.ctx_override,
+            sess.reasoning.clone(),
+            sess.active_skills.clone(),
+        )
+    };
+
+    let prof = Profile::load(&profile_name).unwrap_or_else(|| Profile::parse("ROLE: Assistant."));
+    let sys_prompt = build_system_prompt(&prof, &workspace, is_agent, &active_skills);
+    let mut history = vec![
+        ChatMessage::system(sys_prompt),
+        ChatMessage::user(format!(
+            "[Dispatch Job: {}]\n{}",
+            job_snapshot.title, job_snapshot.prompt
+        )),
+    ];
+
+    let global_prov = ProviderConfig::load().await;
+    let t0 = Instant::now();
+    let provider = match resolve_active_project_provider(
+        &app.http,
+        &app.root,
+        &rcfg,
+        &project,
+        &profile_name,
+        ctx_override,
+        global_prov,
+        true,
+    )
+    .await
+    {
+        Ok(p) => p,
+        Err(msg) => {
+            {
+                let _io_guard = app.dispatch_io_lock.lock().await;
+                store = load_dispatch_store(&workspace);
+                if let Some(j) = store.jobs.iter_mut().find(|j| j.id == job_id) {
+                    j.status = "review".into();
+                    j.last_run_at = unix_secs_now();
+                    j.last_run_label = format!("Error · {:.1}s", t0.elapsed().as_secs_f64());
+                    j.last_summary = dsp_truncate(&msg, 1200);
+                }
+                if let Err(e) = save_dispatch_store(&workspace, &store) {
+                    eprintln!("[dispatch] save error: {e}");
+                }
+            }
+            app.dispatch_running.lock().await.remove(&project);
+            return;
+        }
+    };
+
+    let client = LlmClient::new(provider);
+    let extra_roots = resolve_project_extra_roots(&rcfg, &project);
+    let boundary = SecurityBoundary::new_headless(&workspace).with_extra_roots(extra_roots);
+    let (allow_edits, allow_cmds) = resolve_sec_flags(&rcfg, &project);
+    let active_tools = if is_agent {
+        Some(tools::get_tools_schema_with_mcp(&tier, delegate, &mcp_servers, &mcp_tools).await)
+    } else {
+        None
+    };
+    let max_rounds = if is_agent {
+        get_max_rounds().min(12)
+    } else {
+        1
+    };
+    let mut collected_diffs: Vec<DispatchDiff> = Vec::new();
+    let mut seen_calls: HashSet<(String, String)> = HashSet::new();
+    let mut final_reply = String::new();
+    let mut run_err: Option<String> = None;
+
+    'rounds: for _ in 0..max_rounds {
+        let res = client
+            .stream_chat_raw_with_reasoning(
+                &history,
+                active_tools.clone(),
+                None,
+                Some(reasoning.clone()),
+                |_, _| {},
+            )
+            .await;
+        let (reply, opt_reasoning, tool_calls, _) = match res {
+            Ok(v) => v,
+            Err(e) => {
+                run_err = Some(e.to_string());
+                break;
+            }
+        };
+        if !reply.is_empty() {
+            final_reply = reply.clone();
+        }
+        let Some(calls) = tool_calls.filter(|c| !c.is_empty() && is_agent) else {
+            history.push(ChatMessage::assistant_with_reasoning(reply, opt_reasoning));
+            break;
+        };
+
+        let mut assistant_msg = ChatMessage::assistant_with_reasoning(reply, opt_reasoning);
+        assistant_msg.tool_calls = Some(Value::Array(calls.clone()));
+        history.push(assistant_msg);
+
+        for call in calls {
+            let call_id = call["id"].as_str().unwrap_or("call_0").to_string();
+            let fn_name = call["function"]["name"].as_str().unwrap_or("tool");
+            let raw_args = call["function"]["arguments"].as_str().unwrap_or("{}");
+            let final_args = if adapters {
+                adapter::repair_tool_args(fn_name, raw_args)
+            } else {
+                raw_args.into()
+            };
+            let parsed_args: Value =
+                serde_json::from_str(&final_args).unwrap_or_else(|_| json!({}));
+            let brief = parsed_args
+                .get("path")
+                .or_else(|| parsed_args.get("command"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+
+            if !seen_calls.insert((fn_name.to_string(), final_args.trim().to_string())) {
+                history.push(ChatMessage::tool_response(
+                    call_id,
+                    "[tool error] Duplicate call skipped".into(),
+                ));
+                continue;
+            }
+            if tools::is_env_tool_blocked(fn_name, &parsed_args, &boundary) {
+                history.push(ChatMessage::tool_response(
+                    call_id,
+                    "[denied] .env is always zero-trust".into(),
+                ));
+                continue;
+            }
+            if let Err(msg) = dispatch_tool_allowed(fn_name, allow_edits, allow_cmds) {
+                history.push(ChatMessage::tool_response(
+                    call_id,
+                    format!("[denied] {msg}"),
+                ));
+                continue;
+            }
+            if fn_name == "run_command" {
+                let cmd_str = parsed_args
+                    .get("command")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                if let Some(reason) = boundary.check_command(cmd_str) {
+                    history.push(ChatMessage::tool_response(
+                        call_id,
+                        format!("[denied] {reason}"),
+                    ));
+                    continue;
+                }
+            }
+
+            let pre_txt = if matches!(fn_name, "edit_file" | "write_file") && !brief.is_empty() {
+                let p = boundary.resolve_path(&brief);
+                if !boundary.is_outside(&p) {
+                    fs::read_to_string(&p).ok()
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+
+            let resp_txt = match tools::execute_tool_with_auth(
+                fn_name,
+                &final_args,
+                &workspace,
+                &boundary,
+                false,
+            )
+            .await
+            {
+                Ok(out) => {
+                    if matches!(fn_name, "edit_file" | "write_file") {
+                        seen_calls.clear();
+                        let p = boundary.resolve_path(&brief);
+                        if !boundary.is_outside(&p) {
+                            if let Ok(nt) = fs::read_to_string(&p) {
+                                let d = compute_diff(pre_txt.as_deref().unwrap_or(""), &nt);
+                                collected_diffs.retain(|x| x.path != brief);
+                                collected_diffs.push(DispatchDiff {
+                                    path: brief.clone(),
+                                    adds: d.adds,
+                                    dels: d.rems,
+                                    lines: d.lines,
+                                });
+                            }
+                        }
+                    }
+                    out
+                }
+                Err(e) => format!("[tool error] {e}"),
+            };
+            history.push(ChatMessage::tool_response(call_id, resp_txt));
+            if history.len() > 48 {
+                break 'rounds;
+            }
+        }
+    }
+
+    let elapsed = t0.elapsed().as_secs_f64();
+    let tot_add: usize = collected_diffs.iter().map(|d| d.adds).sum();
+    let tot_del: usize = collected_diffs.iter().map(|d| d.dels).sum();
+    let diff_meta = if collected_diffs.is_empty() {
+        "0 diffs".to_string()
+    } else {
+        format!("+{} -{}", tot_add, tot_del)
+    };
+    let summary_txt = if let Some(ref err) = run_err {
+        format!("Error: {err}")
+    } else if final_reply.trim().is_empty() {
+        "(completed with no text summary)".to_string()
+    } else {
+        final_reply.trim().to_string()
+    };
+
+    if !job_snapshot.isolated {
+        let mut lock = app.sessions.lock().await;
+        if let Some(sess) = lock.get_mut(&project) {
+            let user_txt = format!("[dsp:{}] {}", job_snapshot.title, job_snapshot.prompt);
+            sess.ui_history.push(UiTurnItem {
+                role: "user".into(),
+                content: Some(user_txt.clone()),
+                ..Default::default()
+            });
+            sess.ui_history.push(UiTurnItem {
+                role: "assistant".into(),
+                content: Some(summary_txt.clone()),
+                ..Default::default()
+            });
+            sess.llm_history.push(ChatMessage::user(user_txt));
+            sess.llm_history
+                .push(ChatMessage::assistant(summary_txt.clone()));
+            save_rail_session(sess);
+        }
+    }
+
+    {
+        let _io_guard = app.dispatch_io_lock.lock().await;
+        store = load_dispatch_store(&workspace);
+        if let Some(j) = store.jobs.iter_mut().find(|j| j.id == job_id) {
+            j.status = if run_err.is_some() { "review" } else { "done" }.into();
+            j.last_run_at = unix_secs_now();
+            j.last_run_label = format!("{elapsed:.1}s · {diff_meta}");
+            j.last_summary = dsp_truncate(&summary_txt, 1400);
+            j.diffs = collected_diffs;
+        }
+        if let Err(e) = save_dispatch_store(&workspace, &store) {
+            eprintln!("[dispatch] save error: {e}");
+        }
+    }
+    app.dispatch_running.lock().await.remove(&project);
+}
+
+async fn dispatch_scheduler_loop(app: Arc<AppRuntime>) {
+    {
+        let _io_guard = app.dispatch_io_lock.lock().await;
+        let rcfg = RailConfig::load(&app.root.join("config.json"));
+        for (_, ws, _) in list_all_project_dirs(&app.root, &rcfg) {
+            recover_stale_dispatch_jobs(&ws);
+        }
+    }
+
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(30));
+    tick.tick().await;
+    loop {
+        tick.tick().await;
+        if ACTIVE_RUN_COUNT.load(Ordering::SeqCst) > 0 {
+            continue;
+        }
+
+        let rcfg = RailConfig::load(&app.root.join("config.json"));
+        let dirs = list_all_project_dirs(&app.root, &rcfg);
+        let now = unix_secs_now();
+        for (proj, ws, _) in dirs {
+            let due_id = {
+                let _io_guard = app.dispatch_io_lock.lock().await;
+                let mut store = load_dispatch_store(&ws);
+                if !store.enabled {
+                    continue;
+                }
+                let Some(due_id) = store
+                    .jobs
+                    .iter()
+                    .find(|j| is_job_due(j, now))
+                    .map(|j| j.id.clone())
+                else {
+                    continue;
+                };
+                {
+                    let mut run_lock = app.dispatch_running.lock().await;
+                    if !run_lock.insert(proj.clone()) {
+                        continue;
+                    }
+                }
+                if let Some(j) = store.jobs.iter_mut().find(|j| j.id == due_id) {
+                    j.status = "running".into();
+                    j.last_run_label = "Running…".into();
+                }
+                if let Err(e) = save_dispatch_store(&ws, &store) {
+                    eprintln!("[dispatch] scheduler save error: {e}");
+                    app.dispatch_running.lock().await.remove(&proj);
+                    continue;
+                }
+                due_id
+            };
+            let app_c = Arc::clone(&app);
+            tokio::spawn(async move {
+                run_dispatch_job(app_c, proj, due_id).await;
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod dispatch_tests {
+    use super::*;
+
+    #[test]
+    fn dispatch_store_missing_defaults_disabled() {
+        let dir = std::env::temp_dir().join(format!("rb_dsp_def_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let st = load_dispatch_store(&dir);
+        assert!(!st.enabled);
+        assert!(st.jobs.is_empty());
+    }
+
+    #[test]
+    fn dispatch_store_atomic_0600_roundtrip() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("rb_dsp_rt_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let store = DispatchStore {
+            enabled: true,
+            jobs: vec![DispatchJob {
+                id: "d-1".into(),
+                status: "queued".into(),
+                title: "Audit tests".into(),
+                prompt: "Run cargo test".into(),
+                schedule: "6h".into(),
+                isolated: true,
+                sec_mode: String::new(),
+                last_run_at: 100,
+                last_run_label: "Never run".into(),
+                last_summary: String::new(),
+                diffs: Vec::new(),
+            }],
+        };
+        save_dispatch_store(&dir, &store).unwrap();
+        let mode = fs::metadata(dir.join(".rs/dispatch.json"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o600);
+        let loaded = load_dispatch_store(&dir);
+        assert!(loaded.enabled);
+        assert_eq!(loaded.jobs.len(), 1);
+        assert_eq!(loaded.jobs[0].id, "d-1");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dispatch_due_and_security_gates() {
+        let mut job = DispatchJob {
+            id: "d-1".into(),
+            status: "queued".into(),
+            title: "t".into(),
+            prompt: "p".into(),
+            schedule: "1h".into(),
+            isolated: false,
+            sec_mode: String::new(),
+            last_run_at: 1000,
+            last_run_label: String::new(),
+            last_summary: String::new(),
+            diffs: Vec::new(),
+        };
+        assert!(!is_job_due(&job, 2000));
+        assert!(is_job_due(&job, 4600));
+        job.status = "review".into();
+        assert!(!is_job_due(&job, 9999));
+        job.status = "done".into();
+        assert!(is_job_due(&job, 9999));
+
+        assert!(dispatch_tool_allowed("read_file", false, false).is_ok());
+        assert!(dispatch_tool_allowed("edit_file", false, false).is_err());
+        assert!(dispatch_tool_allowed("edit_file", true, false).is_ok());
+        assert!(dispatch_tool_allowed("run_command", true, false).is_err());
+        assert!(dispatch_tool_allowed("run_command", true, true).is_ok());
+    }
+
+    #[test]
+    fn truncate_chars_handles_multibyte() {
+        let s = "hello 🚀 world";
+        assert_eq!(dsp_truncate(s, 7), "hello 🚀…");
+    }
+
+    #[test]
+    fn recover_stale_running_jobs_resets_only_running() {
+        let dir = std::env::temp_dir().join(format!("rb_dsp_rec_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let store = DispatchStore {
+            enabled: true,
+            jobs: vec![
+                DispatchJob {
+                    id: "d-1".into(),
+                    status: "running".into(),
+                    title: "Stale".into(),
+                    prompt: "p".into(),
+                    schedule: "off".into(),
+                    isolated: false,
+                    sec_mode: String::new(),
+                    last_run_at: 0,
+                    last_run_label: "Running…".into(),
+                    last_summary: String::new(),
+                    diffs: Vec::new(),
+                },
+                DispatchJob {
+                    id: "d-2".into(),
+                    status: "done".into(),
+                    title: "Done".into(),
+                    prompt: "p".into(),
+                    schedule: "off".into(),
+                    isolated: false,
+                    sec_mode: String::new(),
+                    last_run_at: 5,
+                    last_run_label: "1.0s".into(),
+                    last_summary: String::new(),
+                    diffs: Vec::new(),
+                },
+            ],
+        };
+        save_dispatch_store(&dir, &store).unwrap();
+        assert_eq!(recover_stale_dispatch_jobs(&dir), 1);
+        let loaded = load_dispatch_store(&dir);
+        assert_eq!(loaded.jobs[0].status, "queued");
+        assert_eq!(loaded.jobs[0].last_run_label, "Interrupted");
+        assert_eq!(loaded.jobs[1].status, "done");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn clear_oneoff_done_preserves_scheduled_and_queued() {
+        let mk = |id: &str, status: &str, schedule: &str| DispatchJob {
+            id: id.into(),
+            status: status.into(),
+            title: id.into(),
+            prompt: "p".into(),
+            schedule: schedule.into(),
+            isolated: false,
+            sec_mode: String::new(),
+            last_run_at: 0,
+            last_run_label: String::new(),
+            last_summary: String::new(),
+            diffs: Vec::new(),
+        };
+        let mut store = DispatchStore {
+            enabled: true,
+            jobs: vec![
+                mk("d-1", "done", "off"),
+                mk("d-2", "done", "1h"),
+                mk("d-3", "queued", "off"),
+            ],
+        };
+        assert_eq!(clear_oneoff_done(&mut store), 1);
+        let ids: Vec<&str> = store.jobs.iter().map(|j| j.id.as_str()).collect();
+        assert_eq!(ids, vec!["d-2", "d-3"]);
     }
 }

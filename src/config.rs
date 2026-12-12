@@ -66,7 +66,13 @@ pub struct WorkspaceConfig {
 
 impl Default for WorkspaceConfig {
     fn default() -> Self {
-        Self { profile_name: "chat".into(), is_agent: false, tier: ToolTier::Smol, adapters: false, delegate: false }
+        Self {
+            profile_name: "chat".into(),
+            is_agent: false,
+            tier: ToolTier::Smol,
+            adapters: false,
+            delegate: false,
+        }
     }
 }
 
@@ -105,11 +111,15 @@ pub struct ContextCeilings {
 }
 
 pub fn get_env_path() -> PathBuf {
-    dirs::home_dir().map(|h| h.join(".config/railbot/.env")).unwrap_or_else(|| PathBuf::from(".env"))
+    dirs::home_dir()
+        .map(|h| h.join(".config/railbot/.env"))
+        .unwrap_or_else(|| PathBuf::from(".env"))
 }
 
 pub fn parse_local_port(env_content: &str) -> Option<u16> {
-    get_env_val(env_content, "LOCAL_PORT").and_then(|v| v.parse::<u16>().ok()).filter(|&p| p > 0)
+    get_env_val(env_content, "LOCAL_PORT")
+        .and_then(|v| v.parse::<u16>().ok())
+        .filter(|&p| p > 0)
 }
 
 pub fn get_local_port() -> u16 {
@@ -118,17 +128,27 @@ pub fn get_local_port() -> u16 {
             return p;
         }
     }
-    std::env::var("LOCAL_PORT").ok().and_then(|v| v.parse::<u16>().ok()).filter(|&p| p > 0).unwrap_or(8080)
+    std::env::var("LOCAL_PORT")
+        .ok()
+        .and_then(|v| v.parse::<u16>().ok())
+        .filter(|&p| p > 0)
+        .unwrap_or(8080)
 }
 
 pub fn pick_active_model_from_list(json: &serde_json::Value) -> Option<String> {
     let arr = json.get("data").and_then(|d| d.as_array())?;
-    if let Some(loaded) = arr.iter().find(|m| m.pointer("/status/value").and_then(|v| v.as_str()) == Some("loaded")) {
+    if let Some(loaded) = arr
+        .iter()
+        .find(|m| m.pointer("/status/value").and_then(|v| v.as_str()) == Some("loaded"))
+    {
         if let Some(id) = loaded.get("id").and_then(|v| v.as_str()) {
             return Some(id.to_string());
         }
     }
-    arr.first().and_then(|m| m.get("id")).and_then(|v| v.as_str()).map(ToString::to_string)
+    arr.first()
+        .and_then(|m| m.get("id"))
+        .and_then(|v| v.as_str())
+        .map(ToString::to_string)
 }
 
 static PROFILE_MAX_TOKENS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -143,11 +163,16 @@ pub fn get_max_tokens() -> usize {
         return profile_ctx;
     }
     if let Ok(content) = fs::read_to_string(get_env_path()) {
-        if let Some(n) = get_env_val(&content, "AI_MAX_TOKENS").and_then(|v| v.parse::<usize>().ok()) {
+        if let Some(n) =
+            get_env_val(&content, "AI_MAX_TOKENS").and_then(|v| v.parse::<usize>().ok())
+        {
             return n;
         }
     }
-    std::env::var("AI_MAX_TOKENS").ok().and_then(|v| v.parse().ok()).unwrap_or(8192)
+    std::env::var("AI_MAX_TOKENS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(8192)
 }
 
 fn parse_max_rounds(raw: &str) -> Option<usize> {
@@ -161,23 +186,52 @@ fn parse_max_rounds(raw: &str) -> Option<usize> {
 
 pub fn get_max_rounds() -> usize {
     if let Ok(content) = fs::read_to_string(get_env_path()) {
-        if let Some(n) = get_env_val(&content, "AI_MAX_AGENT_ROUNDS").and_then(|v| parse_max_rounds(&v)) {
+        if let Some(n) =
+            get_env_val(&content, "AI_MAX_AGENT_ROUNDS").and_then(|v| parse_max_rounds(&v))
+        {
             return n;
         }
     }
-    std::env::var("AI_MAX_AGENT_ROUNDS").ok().and_then(|v| parse_max_rounds(&v)).unwrap_or(15)
+    std::env::var("AI_MAX_AGENT_ROUNDS")
+        .ok()
+        .and_then(|v| parse_max_rounds(&v))
+        .unwrap_or(15)
 }
 
 pub fn get_context_ceilings() -> ContextCeilings {
     let max_tokens = get_max_tokens();
     if max_tokens <= 16_384 {
-        ContextCeilings { max_tokens, line_ceiling: 250, char_cap: 20_000, preview_lines: 100, search_cap: 30 }
+        ContextCeilings {
+            max_tokens,
+            line_ceiling: 250,
+            char_cap: 20_000,
+            preview_lines: 100,
+            search_cap: 30,
+        }
     } else if max_tokens <= 32_768 {
-        ContextCeilings { max_tokens, line_ceiling: 1_000, char_cap: 45_000, preview_lines: 300, search_cap: 50 }
+        ContextCeilings {
+            max_tokens,
+            line_ceiling: 1_000,
+            char_cap: 45_000,
+            preview_lines: 300,
+            search_cap: 50,
+        }
     } else if max_tokens <= 65_536 {
-        ContextCeilings { max_tokens, line_ceiling: 2_000, char_cap: 90_000, preview_lines: 600, search_cap: 75 }
+        ContextCeilings {
+            max_tokens,
+            line_ceiling: 2_000,
+            char_cap: 90_000,
+            preview_lines: 600,
+            search_cap: 75,
+        }
     } else {
-        ContextCeilings { max_tokens, line_ceiling: 4_000, char_cap: 180_000, preview_lines: 1_200, search_cap: 100 }
+        ContextCeilings {
+            max_tokens,
+            line_ceiling: 4_000,
+            char_cap: 180_000,
+            preview_lines: 1_200,
+            search_cap: 100,
+        }
     }
 }
 
@@ -193,7 +247,10 @@ pub struct ProviderConfig {
 async fn probe_local_model() -> String {
     static LOCAL_HTTP: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
     let client = LOCAL_HTTP.get_or_init(|| {
-        reqwest::Client::builder().timeout(std::time::Duration::from_millis(150)).build().unwrap_or_default()
+        reqwest::Client::builder()
+            .timeout(std::time::Duration::from_millis(150))
+            .build()
+            .unwrap_or_default()
     });
 
     let url = format!("http://127.0.0.1:{}/v1/models", get_local_port());
@@ -208,7 +265,11 @@ async fn probe_local_model() -> String {
 }
 
 fn parse_model_list(raw: &str) -> (String, Vec<String>) {
-    let mut parts = raw.split(',').map(str::trim).filter(|s| !s.is_empty()).map(ToString::to_string);
+    let mut parts = raw
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToString::to_string);
     let primary = parts.next().unwrap_or_else(|| "default".to_string());
     (primary, parts.collect())
 }
@@ -244,25 +305,52 @@ impl ProviderConfig {
                 "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
                 "gemini-3.5-flash-lite",
             ),
-            ("OPENROUTER", "https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
-            ("OPENAI", "https://api.openai.com/v1/chat/completions", "gpt-4o"),
-            ("ANTHROPIC", "https://api.anthropic.com/v1/chat/completions", "claude-3-5-sonnet-20241022"),
-            ("DEEPSEEK", "https://api.deepseek.com/chat/completions", "deepseek-chat"),
-            ("GROQ", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+            (
+                "OPENROUTER",
+                "https://openrouter.ai/api/v1/chat/completions",
+                "openrouter/free",
+            ),
+            (
+                "OPENAI",
+                "https://api.openai.com/v1/chat/completions",
+                "gpt-4o",
+            ),
+            (
+                "ANTHROPIC",
+                "https://api.anthropic.com/v1/chat/completions",
+                "claude-3-5-sonnet-20241022",
+            ),
+            (
+                "DEEPSEEK",
+                "https://api.deepseek.com/chat/completions",
+                "deepseek-chat",
+            ),
+            (
+                "GROQ",
+                "https://api.groq.com/openai/v1/chat/completions",
+                "llama-3.3-70b-versatile",
+            ),
         ];
 
         for &(pfx, def_url, def_model) in DIRECT_PROVIDERS {
             let key_var = format!("{}_API_KEY", pfx);
             if let Some(api_key) = get_env_val(&env_content, &key_var) {
                 if is_valid_key(&api_key) {
-                    let raw_model =
-                        get_env_val(&env_content, &format!("{}_MODEL", pfx)).unwrap_or_else(|| def_model.to_string());
+                    let raw_model = get_env_val(&env_content, &format!("{}_MODEL", pfx))
+                        .unwrap_or_else(|| def_model.to_string());
                     let (model, fallback_models) = parse_model_list(&raw_model);
                     let base_url = normalize_chat_url(
-                        &get_env_val(&env_content, &format!("{}_URL", pfx)).unwrap_or_else(|| def_url.to_string()),
+                        &get_env_val(&env_content, &format!("{}_URL", pfx))
+                            .unwrap_or_else(|| def_url.to_string()),
                     );
 
-                    return ProviderConfig { base_url, api_key: api_key.trim().to_string(), model, fallback_models, max_tokens };
+                    return ProviderConfig {
+                        base_url,
+                        api_key: api_key.trim().to_string(),
+                        model,
+                        fallback_models,
+                        max_tokens,
+                    };
                 }
             }
         }
@@ -272,8 +360,8 @@ impl ProviderConfig {
             let key_var = format!("CUSTOM{}_API_KEY", i);
             let legacy_key = if i == 1 { Some("CUSTOM_API_KEY") } else { None };
 
-            let maybe_key =
-                get_env_val(&env_content, &key_var).or_else(|| legacy_key.and_then(|k| get_env_val(&env_content, k)));
+            let maybe_key = get_env_val(&env_content, &key_var)
+                .or_else(|| legacy_key.and_then(|k| get_env_val(&env_content, k)));
 
             if let Some(api_key) = maybe_key {
                 if is_valid_key(&api_key) {
@@ -282,7 +370,9 @@ impl ProviderConfig {
                     let base_url = normalize_chat_url(
                         &get_env_val(&env_content, &url_var)
                             .or_else(|| legacy_url.and_then(|k| get_env_val(&env_content, k)))
-                            .unwrap_or_else(|| "https://api.deepseek.com/chat/completions".to_string()),
+                            .unwrap_or_else(|| {
+                                "https://api.deepseek.com/chat/completions".to_string()
+                            }),
                     );
 
                     let model_var = format!("CUSTOM{}_MODEL", i);
@@ -292,7 +382,13 @@ impl ProviderConfig {
                         .unwrap_or_else(|| "default".to_string());
                     let (model, fallback_models) = parse_model_list(&raw_model);
 
-                    return ProviderConfig { base_url, api_key: api_key.trim().to_string(), model, fallback_models, max_tokens };
+                    return ProviderConfig {
+                        base_url,
+                        api_key: api_key.trim().to_string(),
+                        model,
+                        fallback_models,
+                        max_tokens,
+                    };
                 }
             }
         }
@@ -304,7 +400,13 @@ impl ProviderConfig {
             None => probe_local_model().await,
         };
 
-        ProviderConfig { base_url, api_key: "not-needed".to_string(), model, fallback_models: Vec::new(), max_tokens }
+        ProviderConfig {
+            base_url,
+            api_key: "not-needed".to_string(),
+            model,
+            fallback_models: Vec::new(),
+            max_tokens,
+        }
     }
 }
 
@@ -317,8 +419,11 @@ pub fn load_global_instructions() -> Option<String> {
     for path in candidates.into_iter().flatten() {
         if path.is_file() {
             if let Ok(content) = fs::read_to_string(&path) {
-                let active_lines: Vec<&str> =
-                    content.lines().map(|l| l.trim()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
+                let active_lines: Vec<&str> = content
+                    .lines()
+                    .map(|l| l.trim())
+                    .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                    .collect();
 
                 if !active_lines.is_empty() {
                     return Some(active_lines.join("\n"));
@@ -329,7 +434,6 @@ pub fn load_global_instructions() -> Option<String> {
     None
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -338,7 +442,10 @@ mod tests {
     fn test_get_env_val_preserves_quoted_hash_and_strips_comments() {
         let env = "API_KEY=\"sk#123\" # trailing note\nMODEL='gemini-4-hydrogen' # free\n";
         assert_eq!(get_env_val(env, "API_KEY").as_deref(), Some("sk#123"));
-        assert_eq!(get_env_val(env, "MODEL").as_deref(), Some("gemini-4-hydrogen"));
+        assert_eq!(
+            get_env_val(env, "MODEL").as_deref(),
+            Some("gemini-4-hydrogen")
+        );
     }
 
     #[test]
@@ -355,7 +462,8 @@ mod tests {
 
     #[test]
     fn test_parse_model_list_handles_fallbacks_and_trailing_comma() {
-        let (primary, fallbacks) = parse_model_list("DeepSeek-V4.1-Flash, Qwen3.8-27B, Gemma-4-31B-IT,");
+        let (primary, fallbacks) =
+            parse_model_list("DeepSeek-V4.1-Flash, Qwen3.8-27B, Gemma-4-31B-IT,");
         assert_eq!(primary, "DeepSeek-V4.1-Flash");
         assert_eq!(fallbacks, vec!["Qwen3.8-27B", "Gemma-4-31B-IT"]);
     }
@@ -364,7 +472,10 @@ mod tests {
     fn test_local_port_and_router_model_pick() {
         assert_eq!(parse_local_port("#LOCAL_PORT=\"11434\"\n"), None);
         assert_eq!(parse_local_port("LOCAL_PORT=\"0\"\n"), None);
-        assert_eq!(parse_local_port("LOCAL_PORT=\"11434\" # ollama\n"), Some(11434));
+        assert_eq!(
+            parse_local_port("LOCAL_PORT=\"11434\" # ollama\n"),
+            Some(11434)
+        );
         let v = serde_json::json!({"data": [{"id": "a.gguf", "status": {"value": "unloaded"}}, {"id": "b.gguf", "status": {"value": "loaded"}}]});
         assert_eq!(pick_active_model_from_list(&v).as_deref(), Some("b.gguf"));
     }

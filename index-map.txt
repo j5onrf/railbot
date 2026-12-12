@@ -12,6 +12,7 @@
 #   ├── assets/railbot-3.jpeg
 #   ├── assets/railbot-g.jpeg
 #   ├── botpack.json                     - "crest": "",
+#   ├── cpu_setup.md                     - Setup
 #   ├── docs/assets/banner-eldritch.jpg
 #   ├── docs/assets/banner.jpg
 #   ├── docs/index.html                  - RailBot — Local-First Desktop &amp; Web AI Harness
@@ -27,11 +28,8 @@
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
 #   ├── profiles/chat.md                 - Adaptive Conversation
-#   ├── profiles/flint11.md              - Recursive Flint v1.1 40B-A2.5B Autonomous Systems Architect
 #   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
 #   ├── profiles/gem4.md                 - Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering
-#   ├── profiles/inkling2.md             - Inkling-2-Mini 26B-A3.4B Autonomous Systems Agent
-#   ├── profiles/lfm3.md                 - Liquid-lora AI LFM3-1.7B Ultra-Fast Edge Systems Engineer
 #   ├── profiles/lingtiny.md             - Ling-3.0-tiny Autonomous Systems Engineer
 #   ├── profiles/nemo.md                 - NVIDIA Nemotron Ultra & Lightning Autonomous Systems Architect
 #   ├── profiles/purebash.md             - Pure Bash LFM Minimalist Shell Agent
@@ -39,10 +37,7 @@
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
 #   ├── projects/chat/.gitkeep
 #   ├── projects/chat2/.gitkeep
-#   ├── projects/flint/.gitkeep
 #   ├── projects/gem35/.gitkeep
-#   ├── projects/inkling2a/.gitkeep
-#   ├── projects/inkling2b/.gitkeep
 #   ├── projects/nemo/.gitkeep
 #   ├── projects/tokenlab/.gitkeep
 #   ├── railbot.desktop                  - [Desktop Entry]
@@ -122,16 +117,16 @@
   L821: impl Default for RailConfig {
     L822: fn default() -> Self;
   }
-  L7237: async fn main() -> Result<()>;
-  L7262: mod updater_tests;
-  L7291: mod tests;
-  L8507: mod voice_tests;
-  L8665: mod reasoning_resolve_tests;
-  L8678: mod chat_cfg_tests;
-  L8721: mod atomic_perm_tests;
-  L8788: mod profile_route_tests;
-  L8827: mod noctalia_theme_tests;
-  L8855: mod theme_passthrough_tests;
+  L7426: async fn main() -> Result<()>;
+  L7451: mod updater_tests;
+  L7480: mod tests;
+  L8788: mod voice_tests;
+  L8946: mod reasoning_resolve_tests;
+  L8959: mod chat_cfg_tests;
+  L9002: mod atomic_perm_tests;
+  L9069: mod profile_route_tests;
+  L9108: mod noctalia_theme_tests;
+  L9136: mod theme_passthrough_tests;
 ```
 
 ### `src/adapter.rs`

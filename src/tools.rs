@@ -45,7 +45,12 @@ where
         .acquire()
         .await
         .map_err(|_| format!("{op_name} concurrency guard closed"))?;
-    match timeout(Duration::from_secs(timeout_secs), tokio::task::spawn_blocking(f)).await {
+    match timeout(
+        Duration::from_secs(timeout_secs),
+        tokio::task::spawn_blocking(f),
+    )
+    .await
+    {
         Ok(Ok(res)) => res,
         Ok(Err(e)) => Err(format!("{op_name} task failed: {e}")),
         Err(_) => Err(format!("{op_name} timed out after {timeout_secs}s.")),
@@ -61,7 +66,11 @@ fn is_env_path(p: &Path) -> bool {
 pub fn is_env_tool_blocked(fn_name: &str, args: &Value, boundary: &SecurityBoundary) -> bool {
     let env_file = crate::config::get_env_path();
     if fn_name == "run_command" {
-        let low = args.get("command").and_then(|v| v.as_str()).unwrap_or("").to_ascii_lowercase();
+        let low = args
+            .get("command")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
         if low.contains(".env") {
             return true;
         }
@@ -142,7 +151,10 @@ pub async fn get_tools_schema_with_mcp(
                         }
                     }
                     Err(e) => {
-                        eprintln!("  \x1b[1;33m▲ [mcp warning]\x1b[0m Could not connect to '{}': {}", server, e);
+                        eprintln!(
+                            "  \x1b[1;33m▲ [mcp warning]\x1b[0m Could not connect to '{}': {}",
+                            server, e
+                        );
                     }
                 }
             }
@@ -390,13 +402,21 @@ pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result
         }
     }
 
-    let norm_old: Vec<&str> = old_lines.iter().map(|l| l.trim()).filter(|l| !l.is_empty()).collect();
+    let norm_old: Vec<&str> = old_lines
+        .iter()
+        .map(|l| l.trim())
+        .filter(|l| !l.is_empty())
+        .collect();
     let old_len = norm_old.len();
     if old_len == 0 {
         return Err("Parameter 'old_str' contains no non-whitespace content.".into());
     }
 
-    let old_first_non_blank = old_lines.iter().copied().find(|l| !l.trim().is_empty()).unwrap_or(old_lines[0]);
+    let old_first_non_blank = old_lines
+        .iter()
+        .copied()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or(old_lines[0]);
 
     let mut matches = Vec::new();
     if non_blank_orig.len() >= old_len {
@@ -422,7 +442,10 @@ pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result
         let old_indent = old_first_line.len() - old_first_line.trim_start().len();
         let indent_delta = orig_indent as isize - old_indent as isize;
 
-        let mut parts: Vec<String> = orig_lines[..start_idx].iter().map(|s| (*s).to_string()).collect();
+        let mut parts: Vec<String> = orig_lines[..start_idx]
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
         for nl in clean_new.lines() {
             if nl.trim().is_empty() {
                 parts.push(String::new());
@@ -473,7 +496,9 @@ pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result
     if non_blank_orig.len() >= old_len {
         for i in 0..=(non_blank_orig.len() - old_len) {
             if std::time::Instant::now() >= deadline {
-                return Err("Fuzzy match timed out; use read_file and retry with exact lines.".into());
+                return Err(
+                    "Fuzzy match timed out; use read_file and retry with exact lines.".into(),
+                );
             }
             let cand_block_str = non_blank_orig[i..i + old_len].join("\n");
             let cand_char_len = cand_block_str.chars().count();
@@ -507,7 +532,17 @@ fn has_bwrap() -> bool {
     static OK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *OK.get_or_init(|| {
         std::process::Command::new("bwrap")
-            .args(["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--", "true"])
+            .args([
+                "--ro-bind",
+                "/",
+                "/",
+                "--dev",
+                "/dev",
+                "--proc",
+                "/proc",
+                "--",
+                "true",
+            ])
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .status()
@@ -515,15 +550,32 @@ fn has_bwrap() -> bool {
     })
 }
 
-fn sandboxed_shell_command(cmd: &str, workspace: &Path, boundary: &SecurityBoundary) -> tokio::process::Command {
-    let ws = workspace.canonicalize().unwrap_or_else(|_| workspace.to_path_buf());
+fn sandboxed_shell_command(
+    cmd: &str,
+    workspace: &Path,
+    boundary: &SecurityBoundary,
+) -> tokio::process::Command {
+    let ws = workspace
+        .canonicalize()
+        .unwrap_or_else(|_| workspace.to_path_buf());
     if !cfg!(target_os = "linux") || !has_bwrap() {
         let mut c = tokio::process::Command::new("sh");
         c.arg("-c").arg(cmd).current_dir(&ws);
         return c;
     }
     let mut c = tokio::process::Command::new("bwrap");
-    c.args(["--die-with-parent", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]);
+    c.args([
+        "--die-with-parent",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--tmpfs",
+        "/tmp",
+    ]);
     if let Some(home) = dirs::home_dir().map(|h| h.canonicalize().unwrap_or(h)) {
         c.arg("--tmpfs").arg(&home);
         // shortcut: binds only rustup/cargo caches from $HOME; add extra $HOME toolchains if needed
@@ -541,7 +593,10 @@ fn sandboxed_shell_command(cmd: &str, workspace: &Path, boundary: &SecurityBound
         }
     }
     let env_path = crate::config::get_env_path();
-    if env_path.is_file() && (env_path.starts_with(&ws) || boundary.extra_roots.iter().any(|r| env_path.starts_with(r))) {
+    if env_path.is_file()
+        && (env_path.starts_with(&ws)
+            || boundary.extra_roots.iter().any(|r| env_path.starts_with(r)))
+    {
         c.args(["--ro-bind", "/dev/null"]).arg(&env_path);
     }
     c.arg("--chdir").arg(&ws).args(["--", "sh", "-c", cmd]);
@@ -565,7 +620,10 @@ pub async fn execute_tool_with_auth(
         let servers = crate::mcp::load_servers_config();
         let mut best: Option<(&str, &str)> = None;
         for srv in servers.keys() {
-            if let Some(tool_part) = rest.strip_prefix(srv.as_str()).and_then(|r| r.strip_prefix('_')) {
+            if let Some(tool_part) = rest
+                .strip_prefix(srv.as_str())
+                .and_then(|r| r.strip_prefix('_'))
+            {
                 if best.map(|(b, _)| srv.len() > b.len()).unwrap_or(true) {
                     best = Some((srv.as_str(), tool_part));
                 }
@@ -577,14 +635,18 @@ pub async fn execute_tool_with_auth(
         if let Some((server, tool_name)) = rest.split_once('_') {
             return crate::mcp::call_tool(server, tool_name, &args).await;
         }
-        return Err(format!("Malformed MCP tool name '{}'. Expected mcp_<server>_<tool>", name));
+        return Err(format!(
+            "Malformed MCP tool name '{}'. Expected mcp_<server>_<tool>",
+            name
+        ));
     }
 
     match name {
         "delegate_task" => {
             let goal = args["goal"].as_str().ok_or("Missing 'goal' parameter")?;
             let _depth_guard = SubagentDepthGuard::enter().ok_or_else(|| {
-                "[error] Sub-agents cannot recursively delegate tasks. Execute direct tools.".to_string()
+                "[error] Sub-agents cannot recursively delegate tasks. Execute direct tools."
+                    .to_string()
             })?;
 
             let provider = crate::config::ProviderConfig::load().await;
@@ -604,7 +666,9 @@ pub async fn execute_tool_with_auth(
 
             let mut final_report = String::new();
             for _step in 0..5 {
-                let stream_res = client.stream_chat_raw(&sub_history, Some(sub_tools.clone()), None, |_, _| {}).await;
+                let stream_res = client
+                    .stream_chat_raw(&sub_history, Some(sub_tools.clone()), None, |_, _| {})
+                    .await;
                 match stream_res {
                     Ok((ans, opt_reasoning, tool_calls, _)) => {
                         final_report = ans.clone();
@@ -621,20 +685,27 @@ pub async fn execute_tool_with_auth(
                             });
                             let mut idx = 0;
                             while idx < calls.len() {
-                                let fn_name = calls[idx]["function"]["name"].as_str().unwrap_or("tool");
+                                let fn_name =
+                                    calls[idx]["function"]["name"].as_str().unwrap_or("tool");
                                 if is_read_only_tool(fn_name) {
                                     let mut batch_end = idx + 1;
                                     while batch_end < calls.len()
                                         && is_read_only_tool(
-                                            calls[batch_end]["function"]["name"].as_str().unwrap_or("tool"),
+                                            calls[batch_end]["function"]["name"]
+                                                .as_str()
+                                                .unwrap_or("tool"),
                                         )
                                     {
                                         batch_end += 1;
                                     }
                                     let mut futs = Vec::with_capacity(batch_end - idx);
                                     for call in &calls[idx..batch_end] {
-                                        let c_id = call["id"].as_str().unwrap_or("call_sub").to_string();
-                                        let c_name = call["function"]["name"].as_str().unwrap_or("tool").to_string();
+                                        let c_id =
+                                            call["id"].as_str().unwrap_or("call_sub").to_string();
+                                        let c_name = call["function"]["name"]
+                                            .as_str()
+                                            .unwrap_or("tool")
+                                            .to_string();
                                         let c_args = crate::adapter::repair_tool_args(
                                             &c_name,
                                             call["function"]["arguments"].as_str().unwrap_or("{}"),
@@ -642,18 +713,27 @@ pub async fn execute_tool_with_auth(
                                         let ws = workspace;
                                         let bnd = &sub_boundary;
                                         futs.push(async move {
-                                            let res = Box::pin(execute_tool_with_auth(&c_name, &c_args, ws, bnd, false)).await;
+                                            let res = Box::pin(execute_tool_with_auth(
+                                                &c_name, &c_args, ws, bnd, false,
+                                            ))
+                                            .await;
                                             (c_id, res)
                                         });
                                     }
                                     for (c_id, res) in futures_util::future::join_all(futs).await {
-                                        let res_str = res.unwrap_or_else(|e| format!("[error] {}", e));
-                                        sub_history.push(crate::client::ChatMessage::tool_response(c_id, res_str));
+                                        let res_str =
+                                            res.unwrap_or_else(|e| format!("[error] {}", e));
+                                        sub_history.push(
+                                            crate::client::ChatMessage::tool_response(
+                                                c_id, res_str,
+                                            ),
+                                        );
                                     }
                                     idx = batch_end;
                                 } else {
                                     let call = &calls[idx];
-                                    let c_id = call["id"].as_str().unwrap_or("call_sub").to_string();
+                                    let c_id =
+                                        call["id"].as_str().unwrap_or("call_sub").to_string();
                                     let c_args = crate::adapter::repair_tool_args(
                                         fn_name,
                                         call["function"]["arguments"].as_str().unwrap_or("{}"),
@@ -667,7 +747,9 @@ pub async fn execute_tool_with_auth(
                                     ))
                                     .await;
                                     let res_str = res.unwrap_or_else(|e| format!("[error] {}", e));
-                                    sub_history.push(crate::client::ChatMessage::tool_response(c_id, res_str));
+                                    sub_history.push(crate::client::ChatMessage::tool_response(
+                                        c_id, res_str,
+                                    ));
                                     idx += 1;
                                 }
                             }
@@ -681,18 +763,30 @@ pub async fn execute_tool_with_auth(
                     }
                 }
             }
-            Ok(if final_report.is_empty() { "Sub-agent completed task with no output.".into() } else { final_report })
+            Ok(if final_report.is_empty() {
+                "Sub-agent completed task with no output.".into()
+            } else {
+                final_report
+            })
         }
 
         "read_file" => {
-            let path_str = args["path"].as_str().ok_or("Missing 'path' parameter")?.to_string();
+            let path_str = args["path"]
+                .as_str()
+                .ok_or("Missing 'path' parameter")?
+                .to_string();
             let safe_path = boundary.resolve_path(&path_str);
-            if boundary.is_outside(&safe_path) && !boundary.authorize(&format!("OUT-OF-BOUNDS READ: '{}'", path_str)) {
+            if boundary.is_outside(&safe_path)
+                && !boundary.authorize(&format!("OUT-OF-BOUNDS READ: '{}'", path_str))
+            {
                 return Err("[denied] Out-of-bounds read cancelled by user.".into());
             }
             let l_start_i = args.get("line_start").and_then(|v| v.as_i64());
             let tail_arg = args.get("tail").and_then(|v| v.as_u64()).filter(|&n| n > 0);
-            let l_end = args.get("line_end").and_then(|v| v.as_u64()).map(|v| v as usize);
+            let l_end = args
+                .get("line_end")
+                .and_then(|v| v.as_u64())
+                .map(|v| v as usize);
             let ws = workspace.to_path_buf();
             let line_ceiling = ceilings.line_ceiling;
             let preview_lines = ceilings.preview_lines;
@@ -816,11 +910,17 @@ pub async fn execute_tool_with_auth(
 
         "edit_file" => {
             let path_str = args["path"].as_str().ok_or("Missing 'path' parameter")?;
-            let old_str = args["old_str"].as_str().ok_or("Missing 'old_str' parameter")?;
-            let new_str = args["new_str"].as_str().ok_or("Missing 'new_str' parameter")?;
+            let old_str = args["old_str"]
+                .as_str()
+                .ok_or("Missing 'old_str' parameter")?;
+            let new_str = args["new_str"]
+                .as_str()
+                .ok_or("Missing 'new_str' parameter")?;
 
             let safe_path = boundary.resolve_path(path_str);
-            if boundary.is_outside(&safe_path) && !boundary.authorize(&format!("OUT-OF-BOUNDS EDIT: '{}'", path_str)) {
+            if boundary.is_outside(&safe_path)
+                && !boundary.authorize(&format!("OUT-OF-BOUNDS EDIT: '{}'", path_str))
+            {
                 return Err("[denied] Out-of-bounds edit cancelled by user.".into());
             }
 
@@ -831,16 +931,26 @@ pub async fn execute_tool_with_auth(
             let original = fs::read_to_string(&safe_path).map_err(|e| e.to_string())?;
             let updated = resilient_replace(&original, old_str, new_str)?;
             fs::write(&safe_path, updated).map_err(|e| e.to_string())?;
-            Ok(format!("✓ File updated: {}. Disk state confirmed. Halt if goal complete.", path_str))
+            Ok(format!(
+                "✓ File updated: {}. Disk state confirmed. Halt if goal complete.",
+                path_str
+            ))
         }
 
         "write_file" => {
             let path_str = args["path"].as_str().ok_or("Missing 'path' parameter")?;
-            let content = args["content"].as_str().ok_or("Missing 'content' parameter")?;
-            let _overwrite = args.get("overwrite").and_then(|v| v.as_bool()).unwrap_or(false);
+            let content = args["content"]
+                .as_str()
+                .ok_or("Missing 'content' parameter")?;
+            let _overwrite = args
+                .get("overwrite")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
 
             let safe_path = boundary.resolve_path(path_str);
-            if boundary.is_outside(&safe_path) && !boundary.authorize(&format!("OUT-OF-BOUNDS WRITE: '{}'", path_str)) {
+            if boundary.is_outside(&safe_path)
+                && !boundary.authorize(&format!("OUT-OF-BOUNDS WRITE: '{}'", path_str))
+            {
                 return Err("[denied] Out-of-bounds write cancelled by user.".into());
             }
 
@@ -856,13 +966,22 @@ pub async fn execute_tool_with_auth(
             }
 
             fs::write(&safe_path, content).map_err(|e| e.to_string())?;
-            Ok(format!("✓ File written to {}. Disk state confirmed. Halt if goal complete.", path_str))
+            Ok(format!(
+                "✓ File written to {}. Disk state confirmed. Halt if goal complete.",
+                path_str
+            ))
         }
 
         "list_dir" => {
-            let sub = args.get("path").and_then(|v| v.as_str()).unwrap_or(".").to_string();
+            let sub = args
+                .get("path")
+                .and_then(|v| v.as_str())
+                .unwrap_or(".")
+                .to_string();
             let safe_path = boundary.resolve_path(&sub);
-            if boundary.is_outside(&safe_path) && !boundary.authorize(&format!("OUT-OF-BOUNDS LIST DIR: '{}'", sub)) {
+            if boundary.is_outside(&safe_path)
+                && !boundary.authorize(&format!("OUT-OF-BOUNDS LIST DIR: '{}'", sub))
+            {
                 return Err("[denied] Out-of-bounds list_dir cancelled by user.".into());
             }
             run_bounded_read(15, "list_dir", move || {
@@ -870,7 +989,10 @@ pub async fn execute_tool_with_auth(
                     return Err(format!("'{}' is not a directory.", sub));
                 }
                 let mut entries = Vec::new();
-                for entry in fs::read_dir(safe_path).map_err(|e| e.to_string())?.flatten() {
+                for entry in fs::read_dir(safe_path)
+                    .map_err(|e| e.to_string())?
+                    .flatten()
+                {
                     let name = entry.file_name().to_string_lossy().to_string();
                     if !name.starts_with('.') {
                         if entry.path().is_dir() {
@@ -885,7 +1007,9 @@ pub async fn execute_tool_with_auth(
                 if entries.len() > MAX_ENTRIES {
                     let total = entries.len();
                     entries.truncate(MAX_ENTRIES);
-                    entries.push(format!("... [Truncated: showing {MAX_ENTRIES} of {total} entries]"));
+                    entries.push(format!(
+                        "... [Truncated: showing {MAX_ENTRIES} of {total} entries]"
+                    ));
                 }
                 Ok(entries.join("\n"))
             })
@@ -893,10 +1017,15 @@ pub async fn execute_tool_with_auth(
         }
 
         "search_code" => {
-            let pattern = args["pattern"].as_str().ok_or("Missing 'pattern' parameter")?.to_string();
+            let pattern = args["pattern"]
+                .as_str()
+                .ok_or("Missing 'pattern' parameter")?
+                .to_string();
             let sub = args.get("path").and_then(|v| v.as_str()).unwrap_or(".");
             let safe_path = boundary.resolve_path(sub);
-            if boundary.is_outside(&safe_path) && !boundary.authorize(&format!("OUT-OF-BOUNDS SEARCH: '{}'", sub)) {
+            if boundary.is_outside(&safe_path)
+                && !boundary.authorize(&format!("OUT-OF-BOUNDS SEARCH: '{}'", sub))
+            {
                 return Err("[denied] Out-of-bounds search cancelled by user.".into());
             }
             let ws = workspace.to_path_buf();
@@ -1006,11 +1135,16 @@ pub async fn execute_tool_with_auth(
         }
 
         "run_command" => {
-            let cmd = args["command"].as_str().ok_or("Missing 'command' parameter")?;
+            let cmd = args["command"]
+                .as_str()
+                .ok_or("Missing 'command' parameter")?;
 
             if !preauthorized_cmd {
                 if let Some(forbidden) = boundary.check_command(cmd) {
-                    if !boundary.authorize(&format!("MUTATING SYSTEM COMMAND: '{}' ({})", cmd, forbidden)) {
+                    if !boundary.authorize(&format!(
+                        "MUTATING SYSTEM COMMAND: '{}' ({})",
+                        cmd, forbidden
+                    )) {
                         return Err(format!(
                             "[denied] Execution of forbidden command '{}' cancelled by user.",
                             forbidden
@@ -1048,7 +1182,10 @@ pub async fn execute_tool_with_auth(
                             kill(-pid, SIGKILL);
                         }
                     }
-                    return Err(format!("Command timed out after 30 seconds: '{}'. Process group terminated.", cmd));
+                    return Err(format!(
+                        "Command timed out after 30 seconds: '{}'. Process group terminated.",
+                        cmd
+                    ));
                 }
             };
 
@@ -1087,7 +1224,11 @@ pub async fn execute_tool_with_auth(
             }
 
             match output.status.code() {
-                Some(0) => Ok(if trimmed.is_empty() { "(exit 0, no output)".into() } else { result }),
+                Some(0) => Ok(if trimmed.is_empty() {
+                    "(exit 0, no output)".into()
+                } else {
+                    result
+                }),
                 Some(code) => Ok(format!("(exit {})\n{}", code, result)),
                 None => Ok(format!("(terminated abnormally)\n{}", result)),
             }
@@ -1096,7 +1237,6 @@ pub async fn execute_tool_with_auth(
         _ => Err(format!("Unknown tool '{}'", name)),
     }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -1125,8 +1265,16 @@ mod tests {
     fn test_mcp_allowlist_and_compaction() {
         let srvs = vec!["photocraft".to_string()];
         let allow = vec!["doc_new".to_string(), "ui_set".to_string()];
-        assert!(matches_mcp_allowlist("mcp_photocraft_doc_new", &srvs, &allow));
-        assert!(!matches_mcp_allowlist("mcp_photocraft_jobs_cancel", &srvs, &allow));
+        assert!(matches_mcp_allowlist(
+            "mcp_photocraft_doc_new",
+            &srvs,
+            &allow
+        ));
+        assert!(!matches_mcp_allowlist(
+            "mcp_photocraft_jobs_cancel",
+            &srvs,
+            &allow
+        ));
 
         let mut schema = json!({
             "type": "function",
@@ -1137,7 +1285,10 @@ mod tests {
             }
         });
         compact_mcp_schema(&mut schema);
-        assert_eq!(schema["function"]["description"], "[photocraft] Create a new document");
+        assert_eq!(
+            schema["function"]["description"],
+            "[photocraft] Create a new document"
+        );
         assert!(schema["function"]["parameters"].get("$schema").is_none());
     }
 
@@ -1148,42 +1299,78 @@ mod tests {
         fs::create_dir_all(&tmp).unwrap();
         let bnd = SecurityBoundary::new_headless(&tmp);
 
-        let lines_10 = (1..=10).map(|i| format!("line {i}")).collect::<Vec<_>>().join("\n");
+        let lines_10 = (1..=10)
+            .map(|i| format!("line {i}"))
+            .collect::<Vec<_>>()
+            .join("\n");
         fs::write(tmp.join("log.txt"), &lines_10).unwrap();
         fs::write(tmp.join("empty.txt"), "").unwrap();
 
-        let tail_neg = execute_tool_with_auth("read_file", r#"{"path":"log.txt","line_start":-3}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let tail_neg = execute_tool_with_auth(
+            "read_file",
+            r#"{"path":"log.txt","line_start":-3}"#,
+            &tmp,
+            &bnd,
+            true,
+        )
+        .await
+        .unwrap();
         assert!(tail_neg.contains("Lines 8-10 of 10"));
-        assert!(tail_neg.contains("line 8") && tail_neg.contains("line 10") && !tail_neg.contains("line 7"));
+        assert!(
+            tail_neg.contains("line 8")
+                && tail_neg.contains("line 10")
+                && !tail_neg.contains("line 7")
+        );
 
-        let tail_kw = execute_tool_with_auth("read_file", r#"{"path":"log.txt","tail":2}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let tail_kw = execute_tool_with_auth(
+            "read_file",
+            r#"{"path":"log.txt","tail":2}"#,
+            &tmp,
+            &bnd,
+            true,
+        )
+        .await
+        .unwrap();
         assert!(tail_kw.contains("Lines 9-10 of 10"));
 
-        let empty_tail = execute_tool_with_auth("read_file", r#"{"path":"empty.txt","line_start":-5}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let empty_tail = execute_tool_with_auth(
+            "read_file",
+            r#"{"path":"empty.txt","line_start":-5}"#,
+            &tmp,
+            &bnd,
+            true,
+        )
+        .await
+        .unwrap();
         assert!(empty_tail.contains("(0 lines)"));
 
-        let complete = execute_tool_with_auth("search_code", r#"{"pattern":"line 10"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let complete =
+            execute_tool_with_auth("search_code", r#"{"pattern":"line 10"}"#, &tmp, &bnd, true)
+                .await
+                .unwrap();
         assert!(complete.contains("1 match(es) — search complete"));
 
-        let none = execute_tool_with_auth("search_code", r#"{"pattern":"does_not_exist_xyz"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let none = execute_tool_with_auth(
+            "search_code",
+            r#"{"pattern":"does_not_exist_xyz"}"#,
+            &tmp,
+            &bnd,
+            true,
+        )
+        .await
+        .unwrap();
         assert!(none.contains("search complete"));
 
         let cap = get_context_ceilings().search_cap;
-        let many = (1..=(cap + 2)).map(|i| format!("hit_{i}")).collect::<Vec<_>>().join("\n");
+        let many = (1..=(cap + 2))
+            .map(|i| format!("hit_{i}"))
+            .collect::<Vec<_>>()
+            .join("\n");
         fs::write(tmp.join("many.txt"), &many).unwrap();
-        let capped = execute_tool_with_auth("search_code", r#"{"pattern":"hit_"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let capped =
+            execute_tool_with_auth("search_code", r#"{"pattern":"hit_"}"#, &tmp, &bnd, true)
+                .await
+                .unwrap();
         assert!(capped.contains(&format!("capped at {cap} matches; more exist")));
 
         let _ = fs::remove_dir_all(&tmp);
@@ -1201,9 +1388,10 @@ mod tests {
             .unwrap_err();
         assert!(err.contains("zero-trust"));
 
-        let cmd_err = execute_tool_with_auth("run_command", r#"{"command":"cat .env"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap_err();
+        let cmd_err =
+            execute_tool_with_auth("run_command", r#"{"command":"cat .env"}"#, &tmp, &bnd, true)
+                .await
+                .unwrap_err();
         assert!(cmd_err.contains("zero-trust"));
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -1216,16 +1404,18 @@ mod tests {
         let bnd = SecurityBoundary::new_headless(&tmp);
 
         fs::write(tmp.join("blob.pyc"), b"\x00\x01\x02\x03binary").unwrap();
-        let bin_err = execute_tool_with_auth("read_file", r#"{"path":"blob.pyc"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap_err();
+        let bin_err =
+            execute_tool_with_auth("read_file", r#"{"path":"blob.pyc"}"#, &tmp, &bnd, true)
+                .await
+                .unwrap_err();
         assert!(bin_err.contains("Binary file"));
 
         let f = fs::File::create(tmp.join("huge.log")).unwrap();
         f.set_len(2 * 1024 * 1024 + 1).unwrap();
-        let big_err = execute_tool_with_auth("read_file", r#"{"path":"huge.log"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap_err();
+        let big_err =
+            execute_tool_with_auth("read_file", r#"{"path":"huge.log"}"#, &tmp, &bnd, true)
+                .await
+                .unwrap_err();
         assert!(big_err.contains("too large"));
         let _ = fs::remove_dir_all(&tmp);
     }
@@ -1241,9 +1431,10 @@ mod tests {
         mid_bin.push(0);
         mid_bin.extend_from_slice(b"tail");
         fs::write(tmp.join("mid.bin"), mid_bin).unwrap();
-        let bin_err = execute_tool_with_auth("read_file", r#"{"path":"mid.bin"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap_err();
+        let bin_err =
+            execute_tool_with_auth("read_file", r#"{"path":"mid.bin"}"#, &tmp, &bnd, true)
+                .await
+                .unwrap_err();
         assert!(bin_err.contains("Binary file"));
 
         let minified = "x".repeat(700_000);
@@ -1277,9 +1468,15 @@ mod tests {
         fs::create_dir_all(&tmp).unwrap();
         let bnd = SecurityBoundary::new_headless(&tmp);
 
-        let ws_ok = execute_tool_with_auth("run_command", r#"{"command":"echo ok > probe.txt && cat probe.txt"}"#, &tmp, &bnd, true)
-            .await
-            .unwrap();
+        let ws_ok = execute_tool_with_auth(
+            "run_command",
+            r#"{"command":"echo ok > probe.txt && cat probe.txt"}"#,
+            &tmp,
+            &bnd,
+            true,
+        )
+        .await
+        .unwrap();
         assert_eq!(ws_ok.trim(), "ok");
 
         if cfg!(target_os = "linux") && has_bwrap() {
@@ -1298,10 +1495,11 @@ mod tests {
             if env_path.is_file() {
                 if let Some(env_dir) = env_path.parent() {
                     let env_bnd = SecurityBoundary::new_headless(env_dir);
-                    let out = sandboxed_shell_command("test ! -s .env && echo zero", env_dir, &env_bnd)
-                        .output()
-                        .await
-                        .unwrap();
+                    let out =
+                        sandboxed_shell_command("test ! -s .env && echo zero", env_dir, &env_bnd)
+                            .output()
+                            .await
+                            .unwrap();
                     assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "zero");
                 }
             }
@@ -1317,7 +1515,12 @@ mod hardening_tests {
 
     #[test]
     fn task_complete_phrases_unchanged() {
-        for s in ["✓ Task complete", "task completed", "Goal complete", "GOAL COMPLETED"] {
+        for s in [
+            "✓ Task complete",
+            "task completed",
+            "Goal complete",
+            "GOAL COMPLETED",
+        ] {
             assert!(is_task_complete(s));
         }
         assert!(!is_task_complete("still working"));
@@ -1332,8 +1535,16 @@ mod hardening_tests {
         fs::write(d.join(".env"), "K=v").unwrap();
         std::os::unix::fs::symlink(d.join(".env"), d.join("notes.txt")).unwrap();
         let b = SecurityBoundary::new(&d);
-        assert!(is_env_tool_blocked("read_file", &json!({"path": "notes.txt"}), &b));
-        assert!(!is_env_tool_blocked("read_file", &json!({"path": "README.md"}), &b));
+        assert!(is_env_tool_blocked(
+            "read_file",
+            &json!({"path": "notes.txt"}),
+            &b
+        ));
+        assert!(!is_env_tool_blocked(
+            "read_file",
+            &json!({"path": "README.md"}),
+            &b
+        ));
         let _ = fs::remove_dir_all(&d);
     }
 }

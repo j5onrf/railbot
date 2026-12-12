@@ -8,7 +8,9 @@ pub struct Skill {
 }
 
 fn collect_skill_files(root: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) {
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
     for entry in entries.flatten() {
         let path = entry.path();
         let name = entry.file_name();
@@ -18,9 +20,14 @@ fn collect_skill_files(root: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>
         if path.is_dir() {
             collect_skill_files(root, &path, out);
         } else if path.is_file() && path.extension().and_then(|e| e.to_str()) == Some("md") {
-            let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else { continue };
+            let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
             let lower = stem.to_lowercase();
-            if matches!(lower.as_str(), "readme" | "system_instructions" | "instructions") {
+            if matches!(
+                lower.as_str(),
+                "readme" | "system_instructions" | "instructions"
+            ) {
                 continue;
             }
             if let Ok(rel) = path.strip_prefix(root) {
@@ -41,7 +48,10 @@ impl Skill {
                 body = parts[2].trim().to_string();
             }
         }
-        Self { name: name.to_string(), content: body }
+        Self {
+            name: name.to_string(),
+            content: body,
+        }
     }
 
     pub fn skill_dirs() -> Vec<PathBuf> {
@@ -77,12 +87,16 @@ impl Skill {
         if skill_name.is_empty()
             || skill_name.starts_with('/')
             || skill_name.contains('\\')
-            || skill_name.split('/').any(|c| c.is_empty() || c == "." || c == "..")
+            || skill_name
+                .split('/')
+                .any(|c| c.is_empty() || c == "." || c == "..")
         {
             return None;
         }
         for dir in dirs {
-            let Ok(root_c) = dir.canonicalize() else { continue };
+            let Ok(root_c) = dir.canonicalize() else {
+                continue;
+            };
             let direct = dir.join(format!("{}.md", skill_name));
             if direct.is_file() {
                 if let Ok(file_c) = direct.canonicalize() {
@@ -127,16 +141,29 @@ mod nested_skill_tests {
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(tmp.join("rust/sub")).unwrap();
         fs::create_dir_all(tmp.join(".hidden")).unwrap();
-        fs::write(tmp.join("flat.md"), "---\ndescription: flat\n---\nflat body").unwrap();
+        fs::write(
+            tmp.join("flat.md"),
+            "---\ndescription: flat\n---\nflat body",
+        )
+        .unwrap();
         fs::write(tmp.join("README.md"), "skip").unwrap();
         fs::write(tmp.join(".hidden/secret.md"), "skip").unwrap();
         fs::write(tmp.join("rust/async.md"), "async body").unwrap();
         fs::write(tmp.join("rust/sub/pin.md"), "pin body").unwrap();
 
         let dirs = vec![tmp.clone()];
-        assert_eq!(Skill::list_in(&dirs), vec!["flat", "rust/async", "rust/sub/pin"]);
-        assert_eq!(Skill::load_in(&dirs, "rust/async").unwrap().content, "async body");
-        assert_eq!(Skill::load_in(&dirs, "Rust/Sub/Pin").unwrap().content, "pin body");
+        assert_eq!(
+            Skill::list_in(&dirs),
+            vec!["flat", "rust/async", "rust/sub/pin"]
+        );
+        assert_eq!(
+            Skill::load_in(&dirs, "rust/async").unwrap().content,
+            "async body"
+        );
+        assert_eq!(
+            Skill::load_in(&dirs, "Rust/Sub/Pin").unwrap().content,
+            "pin body"
+        );
         assert_eq!(Skill::load_in(&dirs, "async").unwrap().name, "rust/async");
         assert!(Skill::load_in(&dirs, "../flat").is_none());
         assert!(Skill::load_in(&dirs, "rust/../flat").is_none());
@@ -146,7 +173,8 @@ mod nested_skill_tests {
 
         #[cfg(unix)]
         {
-            let outside = std::env::temp_dir().join(format!("rs_skill_outside_{}.md", std::process::id()));
+            let outside =
+                std::env::temp_dir().join(format!("rs_skill_outside_{}.md", std::process::id()));
             fs::write(&outside, "secret").unwrap();
             std::os::unix::fs::symlink(&outside, tmp.join("rust/escape.md")).unwrap();
             assert!(Skill::load_in(&dirs, "rust/escape").is_none());

@@ -46,7 +46,9 @@ pub fn load_servers_config() -> HashMap<String, McpServerConfig> {
 fn expand_env_str(val: &str) -> String {
     let mut out = val.to_string();
     if out == "~" {
-        return dirs::home_dir().map(|h| h.to_string_lossy().to_string()).unwrap_or(out);
+        return dirs::home_dir()
+            .map(|h| h.to_string_lossy().to_string())
+            .unwrap_or(out);
     }
     if let Some(stripped) = out.strip_prefix("~/") {
         if let Some(h) = dirs::home_dir() {
@@ -89,7 +91,9 @@ impl McpSession {
             cmd.env(k, expand_env_str(v));
         }
 
-        let mut child = cmd.spawn().with_context(|| format!("Failed to spawn MCP server '{}'", clean_cmd))?;
+        let mut child = cmd
+            .spawn()
+            .with_context(|| format!("Failed to spawn MCP server '{}'", clean_cmd))?;
         let stdout = child.stdout.take().context("No stdout on MCP child")?;
         let reader = BufReader::new(stdout);
 
@@ -110,7 +114,12 @@ impl McpSession {
             });
         }
 
-        let mut session = Self { child, reader, stderr_buf, req_id: 0 };
+        let mut session = Self {
+            child,
+            reader,
+            stderr_buf,
+            req_id: 0,
+        };
         session.initialize().await?;
         Ok(session)
     }
@@ -160,7 +169,10 @@ impl McpSession {
             .context("MCP server RPC timed out after 30s")??;
             if bytes_read == 0 {
                 return Err(self
-                    .err_with_stderr(format!("MCP server closed stream before replying to '{}'", method))
+                    .err_with_stderr(format!(
+                        "MCP server closed stream before replying to '{}'",
+                        method
+                    ))
                     .await);
             }
             let trimmed = line.trim();
@@ -171,7 +183,10 @@ impl McpSession {
             if let Ok(data) = serde_json::from_str::<Value>(trimmed) {
                 if data.get("id").and_then(|v| v.as_u64()) == Some(id) {
                     if let Some(err) = data.get("error") {
-                        let msg = err.get("message").and_then(|m| m.as_str()).unwrap_or("Unknown MCP error");
+                        let msg = err
+                            .get("message")
+                            .and_then(|m| m.as_str())
+                            .unwrap_or("Unknown MCP error");
                         anyhow::bail!("MCP JSON-RPC error: {}", msg);
                     }
                     return Ok(data.get("result").cloned());
@@ -199,13 +214,16 @@ impl McpSession {
             "clientInfo": { "name": "railbot-mcp", "version": "0.4.6" }
         });
         self.send_rpc("initialize", init_params).await?;
-        self.send_notification("notifications/initialized", json!({})).await?;
+        self.send_notification("notifications/initialized", json!({}))
+            .await?;
         Ok(())
     }
 
     pub async fn list_tools(&mut self) -> Result<Vec<Value>> {
         let res = self.send_rpc("tools/list", json!({})).await?;
-        let tools = res.and_then(|v| v.get("tools").and_then(|t| t.as_array().cloned())).unwrap_or_default();
+        let tools = res
+            .and_then(|v| v.get("tools").and_then(|t| t.as_array().cloned()))
+            .unwrap_or_default();
         Ok(tools)
     }
 
@@ -225,7 +243,11 @@ impl McpSession {
             None => return Ok("[mcp error: No response from server]".to_string()),
         };
 
-        if res_val.get("isError").and_then(|v| v.as_bool()).unwrap_or(false) {
+        if res_val
+            .get("isError")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false)
+        {
             let err_text = res_val
                 .get("content")
                 .and_then(|c| c.as_array())
@@ -271,7 +293,9 @@ pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, St
     }
 
     let servers = load_servers_config();
-    let cfg = servers.get(server_name).ok_or_else(|| format!("Unknown MCP server '{}'", server_name))?;
+    let cfg = servers
+        .get(server_name)
+        .ok_or_else(|| format!("Unknown MCP server '{}'", server_name))?;
 
     let mut session = McpSession::spawn(cfg).await.map_err(|e| e.to_string())?;
     let raw_tools = session.list_tools().await.map_err(|e| e.to_string())?;
@@ -280,7 +304,10 @@ pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, St
     for t in raw_tools {
         let orig_name = t.get("name").and_then(|v| v.as_str()).unwrap_or("tool");
         let desc = t.get("description").and_then(|v| v.as_str()).unwrap_or("");
-        let params = t.get("inputSchema").cloned().unwrap_or_else(|| json!({ "type": "object", "properties": {} }));
+        let params = t
+            .get("inputSchema")
+            .cloned()
+            .unwrap_or_else(|| json!({ "type": "object", "properties": {} }));
 
         schemas.push(json!({
             "type": "function",
@@ -300,12 +327,21 @@ pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, St
     Ok(schemas)
 }
 
-pub async fn call_tool(server_name: &str, tool_name: &str, arguments: &Value) -> Result<String, String> {
+pub async fn call_tool(
+    server_name: &str,
+    tool_name: &str,
+    arguments: &Value,
+) -> Result<String, String> {
     let servers = load_servers_config();
-    let cfg = servers.get(server_name).ok_or_else(|| format!("Unknown MCP server '{}'", server_name))?;
+    let cfg = servers
+        .get(server_name)
+        .ok_or_else(|| format!("Unknown MCP server '{}'", server_name))?;
 
     let mut session = McpSession::spawn(cfg).await.map_err(|e| e.to_string())?;
-    session.call_tool(tool_name, arguments).await.map_err(|e| e.to_string())
+    session
+        .call_tool(tool_name, arguments)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -319,7 +355,11 @@ mod tests {
             args: vec!["-c".into(), "echo 'bad mcp arg' >&2; exit 2".into()],
             env: HashMap::new(),
         };
-        let err = McpSession::spawn(&cfg).await.err().expect("expected error").to_string();
+        let err = McpSession::spawn(&cfg)
+            .await
+            .err()
+            .expect("expected error")
+            .to_string();
         assert!(err.contains("bad mcp arg"), "unexpected error: {err}");
     }
 }

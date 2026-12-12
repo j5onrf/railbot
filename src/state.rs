@@ -25,12 +25,18 @@ fn default_true() -> bool {
 
 fn atomic_write_0600(final_path: &Path, content: &str) -> std::io::Result<()> {
     let Some(dir) = final_path.parent() else {
-        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "missing parent directory"));
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "missing parent directory",
+        ));
     };
     fs::create_dir_all(dir)?;
     static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let seq = TMP_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let name = final_path.file_name().and_then(|n| n.to_str()).unwrap_or("state");
+    let name = final_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("state");
     let tmp_path = dir.join(format!(".{name}.tmp.{}.{seq}", std::process::id()));
 
     let write_res = (|| -> std::io::Result<()> {
@@ -60,7 +66,9 @@ fn atomic_write_0600(final_path: &Path, content: &str) -> std::io::Result<()> {
 }
 
 fn rail_state_path() -> PathBuf {
-    dirs::home_dir().map(|h| h.join(".config/railbot/state.json")).unwrap_or_else(|| PathBuf::from("state.json"))
+    dirs::home_dir()
+        .map(|h| h.join(".config/railbot/state.json"))
+        .unwrap_or_else(|| PathBuf::from("state.json"))
 }
 
 pub fn get_auto_compact() -> bool {
@@ -73,7 +81,9 @@ pub fn get_auto_compact() -> bool {
 
 pub fn set_auto_compact(enabled: bool) {
     let path = rail_state_path();
-    if let Ok(content) = serde_json::to_string_pretty(&RailToggleState { auto_compact: enabled }) {
+    if let Ok(content) = serde_json::to_string_pretty(&RailToggleState {
+        auto_compact: enabled,
+    }) {
         let _ = atomic_write_0600(&path, &content);
     }
 }
@@ -203,7 +213,11 @@ fn append_turns_history_md(workspace: &Path, turns: &[Vec<ChatMessage>]) {
                 "assistant" => {
                     if let Some(ref r) = msg.reasoning_content {
                         if !r.trim().is_empty() {
-                            let _ = writeln!(f, "<details><summary>Reasoning</summary>\n\n{}\n\n</details>\n", r.trim());
+                            let _ = writeln!(
+                                f,
+                                "<details><summary>Reasoning</summary>\n\n{}\n\n</details>\n",
+                                r.trim()
+                            );
                         }
                     }
                     if !body.is_empty() {
@@ -213,7 +227,11 @@ fn append_turns_history_md(workspace: &Path, turns: &[Vec<ChatMessage>]) {
                         if let Some(arr) = tcs.as_array() {
                             let names: Vec<&str> = arr
                                 .iter()
-                                .filter_map(|tc| tc.get("function").and_then(|fn_o| fn_o.get("name")).and_then(|n| n.as_str()))
+                                .filter_map(|tc| {
+                                    tc.get("function")
+                                        .and_then(|fn_o| fn_o.get("name"))
+                                        .and_then(|n| n.as_str())
+                                })
                                 .collect();
                             if !names.is_empty() {
                                 let _ = writeln!(f, "> Tool calls: {}\n", names.join(", "));
@@ -249,7 +267,10 @@ fn prepend_banner_to_user(msg: &mut ChatMessage, banner: &str) {
                 }
             }
         }
-        arr.insert(0, serde_json::json!({ "type": "text", "text": banner.trim_end() }));
+        arr.insert(
+            0,
+            serde_json::json!({ "type": "text", "text": banner.trim_end() }),
+        );
     }
 }
 
@@ -262,12 +283,21 @@ struct ArchiveCarry {
 }
 
 fn command_key(cmd: &str) -> String {
-    let seg = cmd.rsplit("&&").next().unwrap_or(cmd).rsplit(';').next().unwrap_or(cmd);
+    let seg = cmd
+        .rsplit("&&")
+        .next()
+        .unwrap_or(cmd)
+        .rsplit(';')
+        .next()
+        .unwrap_or(cmd);
     let mut parts = seg.split_whitespace();
     let Some(first) = parts.next() else {
         return String::new();
     };
-    if matches!(first, "cargo" | "npm" | "npx" | "pnpm" | "yarn" | "uv" | "pip" | "git" | "python" | "python3") {
+    if matches!(
+        first,
+        "cargo" | "npm" | "npx" | "pnpm" | "yarn" | "uv" | "pip" | "git" | "python" | "python3"
+    ) {
         if let Some(second) = parts.next() {
             return format!("{first} {second}");
         }
@@ -298,7 +328,11 @@ fn pick_failure_line(out: &str) -> String {
             fallback = Some(l);
         }
         let low = l.to_ascii_lowercase();
-        if low.contains("failed") || low.contains("error") || low.contains("panicked") || low.contains("traceback") {
+        if low.contains("failed")
+            || low.contains("error")
+            || low.contains("panicked")
+            || low.contains("traceback")
+        {
             return squeeze_line(l, 90);
         }
     }
@@ -374,7 +408,11 @@ fn collect_turn_telemetry(turn: &[ChatMessage], carry: &mut ArchiveCarry) {
         if msg.role == "assistant" {
             if let Some(arr) = msg.tool_calls.as_ref().and_then(|v| v.as_array()) {
                 for tc in arr {
-                    let id = tc.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                    let id = tc
+                        .get("id")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
                     let name = tc
                         .get("function")
                         .and_then(|f| f.get("name"))
@@ -408,7 +446,8 @@ fn collect_turn_telemetry(turn: &[ChatMessage], carry: &mut ArchiveCarry) {
                         let cmd = args.get("command").and_then(|v| v.as_str()).unwrap_or("");
                         let key = command_key(cmd);
                         if failed {
-                            let summary = format!("{}: {}", squeeze_line(cmd, 40), pick_failure_line(&out));
+                            let summary =
+                                format!("{}: {}", squeeze_line(cmd, 40), pick_failure_line(&out));
                             carry.failures.retain(|(k, _)| k != &key);
                             carry.failures.push((key, summary));
                             if carry.failures.len() > 3 {
@@ -439,7 +478,11 @@ fn collect_turn_telemetry(turn: &[ChatMessage], carry: &mut ArchiveCarry) {
     }
 }
 
-pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>, keep_turns: usize) -> usize {
+pub fn compact_messages(
+    workspace: Option<&Path>,
+    history: &mut Vec<ChatMessage>,
+    keep_turns: usize,
+) -> usize {
     if history.len() <= 1 {
         return 0;
     }
@@ -480,7 +523,11 @@ pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>
 
         for turn in dropped {
             if carry.goal.is_none() {
-                let u_raw = turn.iter().find(|m| m.role == "user").map(extract_msg_text).unwrap_or_default();
+                let u_raw = turn
+                    .iter()
+                    .find(|m| m.role == "user")
+                    .map(extract_msg_text)
+                    .unwrap_or_default();
                 let u_sq = squeeze_line(strip_archive_banner(&u_raw), 120);
                 if !u_sq.is_empty() {
                     carry.goal = Some(u_sq);
@@ -506,10 +553,17 @@ pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>
             lines.push(format!("- Open failures: {}", errs.join(" | ")));
         }
         if older_total > 0 {
-            lines.push(format!("- (+{} older turns in .rs/history.md)", older_total));
+            lines.push(format!(
+                "- (+{} older turns in .rs/history.md)",
+                older_total
+            ));
         }
         for (idx, turn) in dropped[digest_start..].iter().enumerate() {
-            let u_raw = turn.iter().find(|m| m.role == "user").map(extract_msg_text).unwrap_or_default();
+            let u_raw = turn
+                .iter()
+                .find(|m| m.role == "user")
+                .map(extract_msg_text)
+                .unwrap_or_default();
             let a_raw = turn
                 .iter()
                 .rev()
@@ -519,9 +573,16 @@ pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>
             let u = squeeze_line(strip_archive_banner(&u_raw), 80);
             let a = squeeze_line(&a_raw, 80);
             let num = carry.prior_turns + digest_start + idx + 1;
-            lines.push(if a.is_empty() { format!("- T{}: {}", num, u) } else { format!("- T{}: {} -> {}", num, u, a) });
+            lines.push(if a.is_empty() {
+                format!("- T{}: {}", num, u)
+            } else {
+                format!("- T{}: {} -> {}", num, u, a)
+            });
         }
-        if let Some(first_user) = kept.first_mut().and_then(|t| t.iter_mut().find(|m| m.role == "user")) {
+        if let Some(first_user) = kept
+            .first_mut()
+            .and_then(|t| t.iter_mut().find(|m| m.role == "user"))
+        {
             let banner = format!(
                 "{} — use read_file/search_code if exact details are needed:\n{}\n]\n\n",
                 ARCHIVE_PREFIX,
@@ -597,7 +658,10 @@ mod tests {
         let target = tmp.join("state.json");
 
         atomic_write_0600(&target, "{\"auto_compact\":true}").unwrap();
-        assert_eq!(fs::read_to_string(&target).unwrap(), "{\"auto_compact\":true}");
+        assert_eq!(
+            fs::read_to_string(&target).unwrap(),
+            "{\"auto_compact\":true}"
+        );
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -654,7 +718,10 @@ mod tests {
             ChatMessage::user("implement auth"),
             t1_calls,
             ChatMessage::tool_response("w1".into(), "✓ File written to src/auth.rs.".into()),
-            ChatMessage::tool_response("r1".into(), "(exit 101)\nthread panicked at auth_test".into()),
+            ChatMessage::tool_response(
+                "r1".into(),
+                "(exit 101)\nthread panicked at auth_test".into(),
+            ),
             ChatMessage::assistant("wrote auth"),
             ChatMessage::user("fix auth test"),
             t2_calls,
@@ -693,7 +760,11 @@ mod tests {
         msg.tool_calls = Some(serde_json::json!([
             { "id": "w1", "type": "function", "function": { "name": "write_file", "arguments": "x".repeat(6000) } }
         ]));
-        let hist = vec![ChatMessage::system("sys"), ChatMessage::user("write big file"), msg];
+        let hist = vec![
+            ChatMessage::system("sys"),
+            ChatMessage::user("write big file"),
+            msg,
+        ];
         assert!(should_auto_compact(&hist, 0, 2000));
         assert!(!should_auto_compact(&hist, 0, 10_000));
     }
@@ -710,7 +781,11 @@ mod history_perm_tests {
         let d = std::env::temp_dir().join(format!("rb_hist_{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         append_turns_history_md(&d, &[vec![ChatMessage::user("hi")]]);
-        let mode = fs::metadata(d.join(".rs/history.md")).unwrap().permissions().mode() & 0o777;
+        let mode = fs::metadata(d.join(".rs/history.md"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
         assert_eq!(mode, 0o600);
         let _ = fs::remove_dir_all(&d);
     }

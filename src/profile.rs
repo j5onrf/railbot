@@ -16,7 +16,10 @@ impl ReasoningSetting {
             return Some(Self::Tokens(n));
         }
         let lower = clean.to_ascii_lowercase();
-        if matches!(lower.as_str(), "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max") {
+        if matches!(
+            lower.as_str(),
+            "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max"
+        ) {
             return Some(Self::Tier(lower));
         }
         None
@@ -56,8 +59,10 @@ impl ReasoningSetting {
 
         if is_google {
             let m = model.to_lowercase();
-            let no_minimal =
-                m.contains("gemini-4") || m.contains("gemini-3.8") || m.contains("gemini-3.7") || m.contains("-pro");
+            let no_minimal = m.contains("gemini-4")
+                || m.contains("gemini-3.8")
+                || m.contains("gemini-3.7")
+                || m.contains("-pro");
             let no_none = m.contains("gemini-3") || m.contains("gemini-4") || m.contains("pro");
             if no_minimal && matches!(raw, "none" | "minimal") {
                 return "low".to_string();
@@ -66,7 +71,12 @@ impl ReasoningSetting {
                 return "minimal".to_string();
             }
             if matches!(raw, "xhigh" | "max") {
-                return if m.contains("gemini-4-hydrogen") { "xhigh" } else { "high" }.to_string();
+                return if m.contains("gemini-4-hydrogen") {
+                    "xhigh"
+                } else {
+                    "high"
+                }
+                .to_string();
             }
         }
         raw.to_string()
@@ -87,7 +97,10 @@ pub struct Profile {
 }
 
 fn parse_list(val: &str) -> Vec<String> {
-    val.trim_matches('[').trim_matches(']').trim().split(',')
+    val.trim_matches('[')
+        .trim_matches(']')
+        .trim()
+        .split(',')
         .map(|i| i.trim().trim_matches('"').trim_matches('\'').trim())
         .filter(|s| !s.is_empty())
         .map(String::from)
@@ -155,9 +168,19 @@ impl Profile {
                         "mcp" => mcp_servers.extend(parse_list(val)),
                         "ctx" | "context_size" => {
                             let s = val.trim_matches(['"', '\'']).trim();
-                            let n = s.parse::<usize>().ok()
-                                .or_else(|| s.strip_suffix(['k', 'K']).and_then(|v| v.parse::<usize>().ok().map(|x| x.saturating_mul(1024))))
-                                .or_else(|| s.strip_suffix(['m', 'M']).and_then(|v| v.parse::<usize>().ok().map(|x| x.saturating_mul(1048576))));
+                            let n = s
+                                .parse::<usize>()
+                                .ok()
+                                .or_else(|| {
+                                    s.strip_suffix(['k', 'K']).and_then(|v| {
+                                        v.parse::<usize>().ok().map(|x| x.saturating_mul(1024))
+                                    })
+                                })
+                                .or_else(|| {
+                                    s.strip_suffix(['m', 'M']).and_then(|v| {
+                                        v.parse::<usize>().ok().map(|x| x.saturating_mul(1048576))
+                                    })
+                                });
                             if let Some(x) = n.filter(|&x| x > 0) {
                                 ctx = Some(x);
                             }
@@ -216,7 +239,11 @@ impl Profile {
             if self.mcp_tools.is_empty() {
                 parts.push(format!("mcp:{}", self.mcp_servers.join(",")));
             } else {
-                parts.push(format!("mcp:{}({})", self.mcp_servers.join(","), self.mcp_tools.len()));
+                parts.push(format!(
+                    "mcp:{}({})",
+                    self.mcp_servers.join(","),
+                    self.mcp_tools.len()
+                ));
             }
         }
         if !is_agent && parts.len() == 1 {
@@ -276,9 +303,12 @@ impl Profile {
                             for sub_entry in sub_entries.flatten() {
                                 let sub_path = sub_entry.path();
                                 if sub_path.extension().and_then(|e| e.to_str()) == Some("md") {
-                                    if let Some(stem) = sub_path.file_stem().and_then(|s| s.to_str()) {
+                                    if let Some(stem) =
+                                        sub_path.file_stem().and_then(|s| s.to_str())
+                                    {
                                         let full_id = format!("{}/{}", dir_name, stem);
-                                        let full_norm = full_id.replace(['-', '_'], "").to_lowercase();
+                                        let full_norm =
+                                            full_id.replace(['-', '_'], "").to_lowercase();
                                         let stem_norm = stem.replace(['-', '_'], "").to_lowercase();
 
                                         if full_norm == norm_target
@@ -325,7 +355,9 @@ impl Profile {
                             for sub_entry in sub_entries.flatten() {
                                 let sub_path = sub_entry.path();
                                 if sub_path.extension().and_then(|e| e.to_str()) == Some("md") {
-                                    if let Some(stem) = sub_path.file_stem().and_then(|s| s.to_str()) {
+                                    if let Some(stem) =
+                                        sub_path.file_stem().and_then(|s| s.to_str())
+                                    {
                                         let id = format!("{}/{}", dir_name, stem);
                                         if seen.insert(id.clone()) {
                                             list.push(id);
@@ -384,18 +416,29 @@ impl Profile {
             prefix
         }
     }
-
 }
 
-pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String]) -> String {
+pub fn build_system_prompt(
+    profile: &Profile,
+    workspace: &Path,
+    is_agent: bool,
+    active_skills: &[String],
+) -> String {
     let mut prompt = if is_agent {
-        format!("{}\n\nWorkspace Path: {}", profile.system_prompt, workspace.display())
+        format!(
+            "{}\n\nWorkspace Path: {}",
+            profile.system_prompt,
+            workspace.display()
+        )
     } else {
         profile.system_prompt.clone()
     };
 
     if let Some(global_rules) = crate::config::load_global_instructions() {
-        prompt.push_str(&format!("\n\n---\nGLOBAL SYSTEM INSTRUCTIONS:\n{}", global_rules));
+        prompt.push_str(&format!(
+            "\n\n---\nGLOBAL SYSTEM INSTRUCTIONS:\n{}",
+            global_rules
+        ));
     }
 
     if is_agent && profile.memory {
@@ -403,14 +446,20 @@ pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, 
         if let Ok(c) = fs::read_to_string(mem_path) {
             let trimmed = c.trim();
             if !trimmed.is_empty() {
-                prompt.push_str(&format!("\n\n---\nWORKSPACE MEMORY (.rs/memory.md):\n{}", trimmed));
+                prompt.push_str(&format!(
+                    "\n\n---\nWORKSPACE MEMORY (.rs/memory.md):\n{}",
+                    trimmed
+                ));
             }
         }
     }
 
     for sk_name in active_skills {
         if let Some(sk) = crate::skill::Skill::load(sk_name) {
-            prompt.push_str(&format!("\n\n---\nSKILL DIRECTIVE [{}]:\n{}", sk.name, sk.content));
+            prompt.push_str(&format!(
+                "\n\n---\nSKILL DIRECTIVE [{}]:\n{}",
+                sk.name, sk.content
+            ));
         }
     }
 
@@ -426,16 +475,31 @@ mod tests {
         let raw = "---\ncore4: true # minimal tools\nreasoning_budget: xhigh # cloud tier\nadapters: true\n---\nSystem prompt";
         let prof = Profile::parse(raw);
         assert!(matches!(prof.tier, ToolTier::Core4));
-        assert_eq!(prof.reasoning_budget, Some(ReasoningSetting::Tier("xhigh".into())));
+        assert_eq!(
+            prof.reasoning_budget,
+            Some(ReasoningSetting::Tier("xhigh".into()))
+        );
         assert!(prof.adapters);
     }
 
     #[test]
     fn test_google_cloud_tier_clamping() {
-        assert_eq!(ReasoningSetting::Tokens(0).to_cloud_tier(true, "gemini-3.5-flash-lite"), "minimal");
-        assert_eq!(ReasoningSetting::Tier("xhigh".into()).to_cloud_tier(true, "gemini-3.5-flash-lite"), "high");
-        assert_eq!(ReasoningSetting::Tier("xhigh".into()).to_cloud_tier(true, "gemini-4-hydrogen"), "xhigh");
-        assert_eq!(ReasoningSetting::Tier("none".into()).to_cloud_tier(true, "gemini-4-hydrogen"), "low");
+        assert_eq!(
+            ReasoningSetting::Tokens(0).to_cloud_tier(true, "gemini-3.5-flash-lite"),
+            "minimal"
+        );
+        assert_eq!(
+            ReasoningSetting::Tier("xhigh".into()).to_cloud_tier(true, "gemini-3.5-flash-lite"),
+            "high"
+        );
+        assert_eq!(
+            ReasoningSetting::Tier("xhigh".into()).to_cloud_tier(true, "gemini-4-hydrogen"),
+            "xhigh"
+        );
+        assert_eq!(
+            ReasoningSetting::Tier("none".into()).to_cloud_tier(true, "gemini-4-hydrogen"),
+            "low"
+        );
     }
 
     #[test]
@@ -443,7 +507,10 @@ mod tests {
         let local = Profile::parse("---\nreasoning_budget: 500\n---\nhi");
         assert_eq!(local.reasoning_budget, Some(ReasoningSetting::Tokens(500)));
         let cloud = Profile::parse("---\nreasoning_budget: high\n---\nhi");
-        assert_eq!(cloud.reasoning_budget, Some(ReasoningSetting::Tier("high".into())));
+        assert_eq!(
+            cloud.reasoning_budget,
+            Some(ReasoningSetting::Tier("high".into()))
+        );
     }
 
     #[test]
@@ -452,7 +519,10 @@ mod tests {
         assert_eq!(ling.hud_summary(true), "350 · adp");
 
         let gem = Profile::parse("---\ncore4: true\nreasoning_budget: xhigh\nmemory: true\ndelegate: true\nmcp: photocraft\n---\nhi");
-        assert_eq!(gem.hud_summary(true), "core4 · xhigh · mem · del · mcp:photocraft");
+        assert_eq!(
+            gem.hud_summary(true),
+            "core4 · xhigh · mem · del · mcp:photocraft"
+        );
 
         let chat = Profile::parse("hi");
         assert_eq!(chat.hud_summary(false), "no tools · pure chat");
@@ -468,11 +538,26 @@ mod tests {
             "lfm3".to_string(),
             "lingtiny".to_string(),
         ];
-        assert_eq!(Profile::find_workspace_candidates("lin", &avail), vec!["lingtiny"]);
-        assert_eq!(Profile::find_workspace_candidates("ling", &avail), vec!["lingtiny"]);
-        assert_eq!(Profile::find_workspace_candidates("ling-tiny", &avail), vec!["lingtiny"]);
-        assert_eq!(Profile::find_workspace_candidates("lfm", &avail), vec!["lfm3"]);
-        assert_eq!(Profile::find_workspace_candidates("groot", &avail), vec!["groot/groot"]);
+        assert_eq!(
+            Profile::find_workspace_candidates("lin", &avail),
+            vec!["lingtiny"]
+        );
+        assert_eq!(
+            Profile::find_workspace_candidates("ling", &avail),
+            vec!["lingtiny"]
+        );
+        assert_eq!(
+            Profile::find_workspace_candidates("ling-tiny", &avail),
+            vec!["lingtiny"]
+        );
+        assert_eq!(
+            Profile::find_workspace_candidates("lfm", &avail),
+            vec!["lfm3"]
+        );
+        assert_eq!(
+            Profile::find_workspace_candidates("groot", &avail),
+            vec!["groot/groot"]
+        );
         assert_eq!(
             Profile::find_workspace_candidates("artcraft", &avail),
             vec!["artcraft/photocraft-c", "artcraft/photocraft-l"]
@@ -481,7 +566,8 @@ mod tests {
 
     #[test]
     fn test_profile_parses_mcp_tools_allowlist() {
-        let p = Profile::parse("---\nmcp: photocraft\nmcp_tools: doc_new, doc_save, ui_set\n---\nhi");
+        let p =
+            Profile::parse("---\nmcp: photocraft\nmcp_tools: doc_new, doc_save, ui_set\n---\nhi");
         assert_eq!(p.mcp_servers, vec!["photocraft"]);
         assert_eq!(p.mcp_tools, vec!["doc_new", "doc_save", "ui_set"]);
         assert_eq!(p.hud_summary(true), "mcp:photocraft(3)");
@@ -494,7 +580,6 @@ mod tests {
         assert_eq!(Profile::parse("---\nctx: 128k\n---\nhi").ctx, Some(131072));
         assert_eq!(Profile::parse("---\nctx: 1m\n---\nhi").ctx, Some(1048576));
     }
-
 }
 
 #[cfg(test)]
