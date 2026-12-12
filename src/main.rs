@@ -1456,20 +1456,74 @@ fn parse_botpack_json(raw: &str, url: Option<&str>) -> Result<(Value, Option<Str
     Ok((out, single_id))
 }
 
+async fn cached_multi_local(http: &reqwest::Client, local_port: u16) -> bool {
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<Option<(Instant, u16, bool)>>> =
+        std::sync::OnceLock::new();
+    let lock = CACHE.get_or_init(|| std::sync::Mutex::new(None));
+    if let Ok(g) = lock.lock() {
+        if let Some((ts, port, val)) = *g {
+            if port == local_port && ts.elapsed() < std::time::Duration::from_secs(5) {
+                return val;
+            }
+        }
+    }
+    let m_url = format!("http://127.0.0.1:{local_port}/v1/models");
+    let val = match http
+        .get(&m_url)
+        .timeout(std::time::Duration::from_millis(100))
+        .send()
+        .await
+    {
+        Ok(resp) if resp.status().is_success() => resp
+            .json::<Value>()
+            .await
+            .ok()
+            .and_then(|v| v.get("data")?.as_array().map(|a| a.len() > 1))
+            .unwrap_or(false),
+        _ => false,
+    };
+    if let Ok(mut g) = lock.lock() {
+        *g = Some((Instant::now(), local_port, val));
+    }
+    val
+}
+
 fn load_botpack(path: &Path) -> Value {
-    fs::read_to_string(path)
+    type BpCache = Option<(PathBuf, Option<std::time::SystemTime>, u64, Value)>;
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<BpCache>> = std::sync::OnceLock::new();
+    let meta = fs::metadata(path)
         .ok()
-        .and_then(|raw| {
-            parse_botpack_json(&raw, None).ok().map(|(mut v, _)| {
-                if let Ok(orig) = serde_json::from_str::<Value>(&raw) {
-                    if let Some(u) = orig.get("url").and_then(|x| x.as_str()) {
-                        v["url"] = Value::String(u.to_string());
+        .map(|m| (m.modified().ok(), m.len()));
+    let (mtime, len) = meta.unwrap_or((None, 0));
+    let lock = CACHE.get_or_init(|| std::sync::Mutex::new(None));
+    if let Ok(g) = lock.lock() {
+        if let Some((ref cp, cm, cl, ref cv)) = *g {
+            if cp == path && cm == mtime && cl == len {
+                return cv.clone();
+            }
+        }
+    }
+    let val = if meta.is_some() {
+        fs::read_to_string(path)
+            .ok()
+            .and_then(|raw| {
+                parse_botpack_json(&raw, None).ok().map(|(mut v, _)| {
+                    if let Ok(orig) = serde_json::from_str::<Value>(&raw) {
+                        if let Some(u) = orig.get("url").and_then(|x| x.as_str()) {
+                            v["url"] = Value::String(u.to_string());
+                        }
                     }
-                }
-                v
+                    v
+                })
             })
-        })
-        .unwrap_or(Value::Null)
+            .unwrap_or(Value::Null)
+    } else {
+        Value::Null
+    };
+    if let Ok(mut g) = lock.lock() {
+        *g = Some((path.to_path_buf(), mtime, len, val.clone()));
+    }
+    val
 }
 
 fn save_botpack_atomic(path: &Path, content: &str) -> Result<()> {
@@ -3484,7 +3538,10 @@ fn ensure_noctalia_wallpaper_template(cfg_dir: &Path, themes_dir: &Path) {
 }
 
 fn load_custom_themes(themes_dir: &Path) -> Vec<Value> {
-    let mut out = Vec::new();
+    type ThemeSig = Vec<(PathBuf, Option<std::time::SystemTime>, u64)>;
+    type ThemeCacheEntry = Option<(PathBuf, ThemeSig, Vec<Value>)>;
+    static CACHE: std::sync::OnceLock<std::sync::Mutex<ThemeCacheEntry>> =
+        std::sync::OnceLock::new();
     let mut files = Vec::new();
     if let Ok(rd) = fs::read_dir(themes_dir) {
         for ent in rd.flatten() {
@@ -3492,15 +3549,31 @@ fn load_custom_themes(themes_dir: &Path) -> Vec<Value> {
             if p.extension().and_then(|e| e.to_str()) == Some("json")
                 && p.file_stem().and_then(|s| s.to_str()) != Some("noctalia")
             {
-                files.push(p);
+                let (mt, sz) = fs::metadata(&p)
+                    .ok()
+                    .map(|m| (m.modified().ok(), m.len()))
+                    .unwrap_or((None, 0));
+                files.push((p, mt, sz));
             }
         }
     }
-    files.sort();
-    for path in files {
-        if let Some(obj) = parse_theme_json_file(&path) {
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+    let lock = CACHE.get_or_init(|| std::sync::Mutex::new(None));
+    if let Ok(g) = lock.lock() {
+        if let Some((ref cd, ref csig, ref cout)) = *g {
+            if cd == themes_dir && *csig == files {
+                return cout.clone();
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for (path, _, _) in &files {
+        if let Some(obj) = parse_theme_json_file(path) {
             out.push(obj);
         }
+    }
+    if let Ok(mut g) = lock.lock() {
+        *g = Some((themes_dir.to_path_buf(), files, out.clone()));
     }
     out
 }
@@ -6629,6 +6702,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 "skills": Skill::list_available(),
                 "providers": slots,
                 "themes": load_custom_themes(&root_c.join("themes")),
+                "botpack": load_botpack(&botpack_path(&root_c)),
                 "mcp_servers": mcp_list,
                 "dispatch": load_dispatch_store(&sess_ws),
                 "dispatch_running": dsp_running,
@@ -6665,22 +6739,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         let multi_local = if has_script {
             true
         } else {
-            let m_url = format!("http://127.0.0.1:{local_port}/v1/models");
-            match app
-                .http
-                .get(&m_url)
-                .timeout(std::time::Duration::from_millis(100))
-                .send()
-                .await
-            {
-                Ok(resp) if resp.status().is_success() => resp
-                    .json::<Value>()
-                    .await
-                    .ok()
-                    .and_then(|v| v.get("data")?.as_array().map(|a| a.len() > 1))
-                    .unwrap_or(false),
-                _ => false,
-            }
+            cached_multi_local(&app.http, local_port).await
         };
         body["ui_prefs"]["local_hud"] = json!(multi_local);
         let ap_prof = body["active_project"]["profile_name"]
@@ -6700,7 +6759,6 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
         .await
         .unwrap_or_else(|_| apply_ctx_override(state_provider, sess_ctx));
         body["version"] = json!(env!("CARGO_PKG_VERSION"));
-        body["botpack"] = load_botpack(&botpack_path(&app.root));
         body["provider"] = json!({
             "model": provider.model,
             "endpoint": format_endpoint(&provider.base_url),
