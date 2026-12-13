@@ -7,6 +7,7 @@ Outputs:
   - docs/index.html    (overview + 720px #demo-frame hosting app.html + fullscreen button)
 """
 
+import hashlib
 import json
 import pathlib
 import re
@@ -510,8 +511,8 @@ def build_shim(themes, botpack_obj) -> str:
     )
 
 
-def build_app_html(src_ui_html: str, fonts_html: str) -> str:
-    inject = '<script src="demo-shim.js"></script>\n' + fonts_html
+def build_app_html(src_ui_html: str, fonts_html: str, shim_hash: str) -> str:
+    inject = f'<script src="demo-shim.js?v={shim_hash}"></script>\n' + fonts_html
     if re.search(r"<head[^>]*>", src_ui_html, flags=re.IGNORECASE):
         return re.sub(
             r"(<head[^>]*>)",
@@ -537,8 +538,10 @@ def main() -> None:
     src_ui_html = SRC_UI.read_text(encoding="utf-8")
     themes = load_themes()
 
-    SHIM_OUT.write_text(build_shim(themes, shell["botpack"]), encoding="utf-8")
-    APP_OUT.write_text(build_app_html(src_ui_html, shell["fonts_html"]), encoding="utf-8")
+    shim_txt = build_shim(themes, shell["botpack"])
+    shim_hash = hashlib.sha256(shim_txt.encode("utf-8")).hexdigest()[:10]
+    SHIM_OUT.write_text(shim_txt, encoding="utf-8")
+    APP_OUT.write_text(build_app_html(src_ui_html, shell["fonts_html"], shim_hash), encoding="utf-8")
     IDX_OUT.write_text(build_index_html(shell["head_top"], shell["overview_block"]), encoding="utf-8")
 
     print(f"Loaded {len(themes)} themes from {THEMES_DIR}")
