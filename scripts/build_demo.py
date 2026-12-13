@@ -296,6 +296,13 @@ SHIM_TEMPLATE = r"""(() => {
     }
 
     if (path === "/api/state") {
+      if (!document.getElementById("proj-hover") && document.body) {
+        const d = document.createElement("div");
+        d.className = "proj-hover";
+        d.id = "proj-hover";
+        document.body.appendChild(d);
+      }
+      await new Promise((r) => setTimeout(r, 15));
       return jsonRes(buildStatePayload(url.searchParams.get("project")));
     }
     if (path === "/api/chat") {
