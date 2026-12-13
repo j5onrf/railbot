@@ -26,6 +26,15 @@ SHIM_OUT = DOCS / "demo-shim.js"
 SHIM_TEMPLATE = r"""(() => {
   "use strict";
 
+  try {
+    const key = "railbot_appearance";
+    const cur = JSON.parse(localStorage.getItem(key) || "{}");
+    if (!cur.zoom || cur.zoom === 100) {
+      cur.zoom = 110;
+      localStorage.setItem(key, JSON.stringify(cur));
+    }
+  } catch {}
+
   const DEMO_THEMES = __THEMES_JSON__;
   const DEMO_BOTPACK = __BOTPACK_JSON__;
 
