@@ -2428,6 +2428,16 @@ struct TurnStats {
     tps: f64,
 }
 
+fn format_mcp_hud(part: &str) -> String {
+    let raw = part.strip_prefix("mcp:").unwrap_or(part);
+    let servers = raw.split('(').next().unwrap_or(raw).trim();
+    if servers.contains(',') || servers.is_empty() {
+        "mcp".to_string()
+    } else {
+        servers.chars().take(3).collect()
+    }
+}
+
 fn rail_hud_summary(prof: &Profile, is_agent: bool) -> String {
     let mut p = prof.clone();
     p.reasoning_budget = None;
@@ -2436,9 +2446,9 @@ fn rail_hud_summary(prof: &Profile, is_agent: bool) -> String {
         .filter(|part| is_agent || (*part != "no tools" && *part != "pure chat"))
         .map(|part| {
             if part.starts_with("mcp:") {
-                "mcp"
+                format_mcp_hud(part)
             } else {
-                part
+                part.to_string()
             }
         })
         .collect::<Vec<_>>()
@@ -6538,6 +6548,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
             r_str,
             pr_str,
             active_skills,
+            sess_mcp,
             ui_history,
             last_stats,
         ) = {
@@ -6556,6 +6567,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                 reasoning_to_string(&sess.reasoning),
                 reasoning_to_string(&sess.profile_reasoning),
                 sess.active_skills.clone(),
+                sess.mcp_servers.clone(),
                 sess.ui_history.clone(),
                 sess.last_stats.clone(),
             )
@@ -6694,6 +6706,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     "collaborators": collaborators,
                     "inbound_call_linked": inbound_call_linked,
                     "active_skills": active_skills,
+                    "mcp_servers": sess_mcp,
                     "history": ui_history,
                     "last_stats": last_stats
                 },
@@ -10245,6 +10258,13 @@ mod tests {
         assert_eq!(clean.get("emptyproj").unwrap().len(), 0);
         assert!(!clean.contains_key("../bad"));
     }
+    #[test]
+    fn test_format_mcp_hud_short_tags() {
+        assert_eq!(format_mcp_hud("mcp:kanzo"), "kan");
+        assert_eq!(format_mcp_hud("mcp:kanzo(3)"), "kan");
+        assert_eq!(format_mcp_hud("mcp:web,kanzo"), "mcp");
+    }
+
     #[test]
     fn test_rail_hud_summary_omits_reasoning_budget() {
         let agent = Profile::parse("---\nadapters: true\nreasoning_budget: 350\n---\nhi");

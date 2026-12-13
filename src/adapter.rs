@@ -141,11 +141,13 @@ pub fn normalize_params(map: &mut serde_json::Map<String, serde_json::Value>) {
         ("find", "pattern"),
         ("old", "old_str"),
         ("old_text", "old_str"),
+        ("oldText", "old_str"),
         ("old_string", "old_str"),
         ("search_str", "old_str"),
         ("replace", "new_str"),
         ("new", "new_str"),
         ("new_text", "new_str"),
+        ("newText", "new_str"),
         ("new_string", "new_str"),
         ("replacement", "new_str"),
         ("replace_str", "new_str"),
@@ -732,6 +734,14 @@ mod tests {
         assert_eq!(mcp_val["text"], "hi");
         assert_eq!(mcp_val["query"], "foo");
         assert!(mcp_val.get("content").is_none());
+
+        let pi_repaired = repair_tool_args(
+            "edit_file",
+            r#"{"path":"a.rs","oldText":"x","newText":"y"}"#,
+        );
+        let pi_val: serde_json::Value = serde_json::from_str(&pi_repaired).unwrap();
+        assert_eq!(pi_val["old_str"], "x");
+        assert_eq!(pi_val["new_str"], "y");
     }
 
     #[test]
