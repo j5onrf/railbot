@@ -66,99 +66,43 @@
   }
   .pill-link:hover { color: var(--text); border-color: var(--cyan); background: var(--card); }
 
-      /* Banner Hero Card: Eldritch #1b1d2e with Max 290px Height */
+  /* Banner Hero Card */
   .hero-card {
     position: relative; border: 1px solid var(--border); border-radius: 16px;
     background-color: #1b1d2e;
-    height: 290px;
-    display: flex; align-items: center;
-    padding: 0 48px; margin-bottom: 16px; overflow: hidden;
+    background-image: linear-gradient(90deg, #1b1d2e 32%, rgba(27,29,46,0.35) 62%, transparent 100%), url("assets/banner-eldritch.png");
+    background-size: cover; background-position: right center;
+    padding: 48px 52px; margin-bottom: 0; overflow: hidden;
     box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
   }
-  .hero-art-stage {
-    position: absolute; right: 0; top: 0; bottom: 0; height: 100%;
-    aspect-ratio: 1584 / 672;
+  .hero-fx {
+    position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 1;
-    mask-image: linear-gradient(to right, transparent 0%, black 22%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22%);
+    mask-image: linear-gradient(90deg, transparent 34%, black 56%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 34%, black 56%);
   }
-  .hero-art-img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: right center; display: block;
+  .train-eye { mix-blend-mode: screen; animation: eyeBreath 3.0s ease-in-out infinite alternate; }
+  .bot-eye { mix-blend-mode: screen; animation: botEyePulse 2.4s ease-in-out infinite alternate; }
+  .rail-spark {
+    mix-blend-mode: screen;
+    animation-name: sparkDrift; animation-timing-function: linear; animation-iteration-count: infinite;
   }
-  .hero-art-svg {
-    position: absolute; inset: 0; width: 100%; height: 100%;
+  @keyframes eyeBreath {
+    0%   { opacity: 0.22; filter: drop-shadow(0 0 3px #37f499); }
+    100% { opacity: 0.88; filter: drop-shadow(0 0 8px #04d1f9) drop-shadow(0 0 4px #37f499); }
   }
-  .rail-pulse-1 {
-    stroke-dasharray: 80 140;
-    animation: trackPulse 2.8s linear infinite;
-  }
-  .rail-pulse-2 {
-    stroke-dasharray: 60 120;
-    animation: trackPulse 2.2s linear infinite;
-  }
-  .rail-pulse-3 {
-    stroke-dasharray: 100 160;
-    animation: trackPulse 1.8s linear infinite;
-  }
-  .visor-breath {
-    animation: visorBreath 3.2s ease-in-out infinite alternate;
-    transform-origin: 967px 406px;
-  }
-  .subtle-spark {
-    animation: sparkDrift 2.2s linear infinite;
-  }
-  @keyframes trackPulse {
-    0%   { stroke-dashoffset: -400; opacity: 0.15; }
-    50%  { opacity: 0.55; }
-    100% { stroke-dashoffset: 400; opacity: 0.15; }
-  }
-  @keyframes visorBreath {
-    0%   { opacity: 0.35; filter: drop-shadow(0 0 3px #37f499); transform: scale(0.96); }
-    100% { opacity: 0.85; filter: drop-shadow(0 0 8px #04d1f9) drop-shadow(0 0 4px #37f499); transform: scale(1.05); }
+  @keyframes botEyePulse {
+    0%   { opacity: 0.18; filter: drop-shadow(0 0 2px #04d1f9); }
+    100% { opacity: 0.80; filter: drop-shadow(0 0 6px #37f499); }
   }
   @keyframes sparkDrift {
-    0%   { transform: translate(0, 0); opacity: 0; }
-    30%  { opacity: 0.8; }
-    100% { transform: translate(90px, -45px); opacity: 0; }
+    0%   { transform: translate(0px, 0px); opacity: 0; }
+    22%  { opacity: 0.58; }
+    78%  { opacity: 0.42; }
+    100% { transform: translate(65px, -32.2px); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .rail-pulse-1, .rail-pulse-2, .rail-pulse-3, .visor-breath, .subtle-spark { animation: none; }
-  }
-  /* Diagonal Warp Energy Rails */
-  .hero-card::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-    background: repeating-linear-gradient(
-      -28deg,
-      transparent 0px,
-      transparent 120px,
-      rgba(4, 209, 249, 0.08) 120px,
-      rgba(55, 244, 153, 0.16) 124px,
-      transparent 128px,
-      transparent 260px
-    );
-    background-size: 200% 200%;
-    animation: railStream 3.8s linear infinite;
-    mix-blend-mode: screen;
-  }
-  /* Cosmic Ion Particle Surge */
-  .hero-card::after {
-    content: ""; position: absolute; right: -20%; top: -20%; width: 140%; height: 140%;
-    pointer-events: none; z-index: 1;
-    background: radial-gradient(circle at 65% 55%, rgba(55, 244, 153, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 82% 38%, rgba(4, 209, 249, 0.18) 0%, transparent 35%);
-    animation: pulseEnergy 4.2s ease-in-out infinite alternate;
-  }
-  @keyframes railStream {
-    0%   { background-position: 0% 0%; }
-    100% { background-position: -200% -200%; }
-  }
-  @keyframes pulseEnergy {
-    0%   { opacity: 0.55; transform: scale(0.98); }
-    100% { opacity: 0.95; transform: scale(1.03); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-card::before, .hero-card::after { animation: none; }
+    .train-eye, .bot-eye, .rail-spark { animation: none; }
   }
   .hero-inner { position: relative; z-index: 2; max-width: 500px; display: flex; flex-direction: column; gap: 14px; }
   .hero-title-row { display: flex; align-items: center; gap: 14px; }
@@ -266,39 +210,31 @@
     <nav>
       <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v0.8.99</a></div>
       <a class="pill-link" href="https://github.com/j5onrf/railbot">GitHub ↗</a>
-    </nav>    <div class="hero-card">
-      <div class="hero-art-stage">
-        <img src="assets/banner-eldritch.png" alt="RailBot Convoy" class="hero-art-img" />
-        <svg class="hero-art-svg" viewBox="0 0 1584 672" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="softCyanEmerald" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#37f499" stop-opacity="0.8"/>
-              <stop offset="60%" stop-color="#04d1f9" stop-opacity="0.3"/>
-              <stop offset="100%" stop-color="#04d1f9" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <g opacity="0.65">
-            <line x1="1584" y1="-54" x2="880" y2="295" stroke="#37f499" stroke-width="1.3" class="rail-pulse-1"/>
-            <line x1="1584" y1="56" x2="1020" y2="335" stroke="#04d1f9" stroke-width="1.4" class="rail-pulse-2"/>
-            <line x1="1584" y1="96" x2="680" y2="544" stroke="#37f499" stroke-width="1.5" class="rail-pulse-3"/>
-            <line x1="1584" y1="124" x2="680" y2="572" stroke="#04d1f9" stroke-width="1.5" class="rail-pulse-3" style="animation-delay: 0.3s;"/>
-            <line x1="1584" y1="110" x2="980" y2="425" stroke="url(#softCyanEmerald)" stroke-width="14" opacity="0.35"/>
-            <line x1="1584" y1="266" x2="1080" y2="516" stroke="#04d1f9" stroke-width="1.3" class="rail-pulse-2"/>
-            <line x1="1584" y1="331" x2="1220" y2="511" stroke="#37f499" stroke-width="1.3" class="rail-pulse-1"/>
-          </g>
-          <g class="visor-breath">
-            <ellipse cx="967" cy="406" rx="20" ry="10" transform="rotate(-26.33 967 406)" fill="#37f499" opacity="0.35" filter="blur(6px)"/>
-            <ellipse cx="965" cy="405" rx="11" ry="5" transform="rotate(-26.33 965 405)" fill="#04d1f9" opacity="0.55"/>
-            <path d="M 957 408 L 975 399 L 977 403 L 959 411 Z" fill="#37f499" opacity="0.75"/>
-            <circle cx="966" cy="405" r="2.2" fill="#ebfafa" opacity="0.9"/>
-          </g>
-          <g opacity="0.7">
-            <circle cx="995" cy="392" r="1.8" fill="#37f499" class="subtle-spark"/>
-            <circle cx="1025" cy="376" r="1.4" fill="#04d1f9" class="subtle-spark" style="animation-delay: 0.7s;"/>
-            <circle cx="1070" cy="354" r="1.6" fill="#ebfafa" class="subtle-spark" style="animation-delay: 1.3s;"/>
-          </g>
-        </svg>
-      </div>
+    </nav>
+
+    <div class="hero-card">
+      <svg class="hero-fx" viewBox="0 0 1584 672" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
+        <g class="train-eye">
+          <ellipse cx="921.3" cy="389.0" rx="9.9" ry="11.2" transform="rotate(-14 921.3 389.0)" fill="#04d1f9" opacity="0.65" />
+          <ellipse cx="921.3" cy="389.0" rx="5.4" ry="5.6" transform="rotate(-14 921.3 389.0)" fill="#ebfafa" opacity="0.85" />
+          <ellipse cx="975.6" cy="413.0" rx="19.8" ry="10.3" transform="rotate(-22 975.6 413.0)" fill="#37f499" opacity="0.65" />
+          <ellipse cx="975.6" cy="413.0" rx="10.9" ry="5.2" transform="rotate(-22 975.6 413.0)" fill="#ebfafa" opacity="0.85" />
+        </g>
+      <circle cx="1142.5" cy="161.1" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 0.00s;" />
+      <circle cx="1159.1" cy="164.3" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 0.37s;" />
+      <circle cx="1446.2" cy="174.2" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 0.74s;" />
+      <circle cx="1471.4" cy="181.0" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 1.11s;" />
+      <circle cx="1360.8" cy="343.1" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 1.48s;" />
+      <circle cx="1024.2" cy="561.5" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 1.85s;" />
+      <circle cx="1042.0" cy="563.6" r="3.2" fill="#04d1f9" class="bot-eye" style="animation-delay: 2.22s;" />
+      <circle cx="790" cy="508" r="1.3" fill="#37f499" class="rail-spark" style="animation-duration: 2.4s; animation-delay: 0.0s;" />
+      <circle cx="835" cy="483" r="1.2" fill="#ebfafa" class="rail-spark" style="animation-duration: 2.8s; animation-delay: 1.1s;" />
+      <circle cx="1185" cy="289" r="1.4" fill="#37f499" class="rail-spark" style="animation-duration: 2.5s; animation-delay: 0.4s;" />
+      <circle cx="1270" cy="238" r="1.2" fill="#04d1f9" class="rail-spark" style="animation-duration: 3.0s; animation-delay: 1.6s;" />
+      <circle cx="1345" cy="204" r="1.3" fill="#ebfafa" class="rail-spark" style="animation-duration: 2.7s; animation-delay: 0.9s;" />
+      <circle cx="1155" cy="498" r="1.3" fill="#04d1f9" class="rail-spark" style="animation-duration: 2.9s; animation-delay: 0.7s;" />
+      <circle cx="1265" cy="478" r="1.2" fill="#37f499" class="rail-spark" style="animation-duration: 2.6s; animation-delay: 1.9s;" />
+      </svg>
       <div class="hero-inner">
         <div class="hero-title-row">
           <img class="hero-logo" src="assets/logo-eldritch.svg" alt="RailBot Logo" />
