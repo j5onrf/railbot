@@ -259,6 +259,7 @@
       <button type="button" class="exp-btn" id="exp-set">Settings Menu</button>
       <button type="button" class="exp-btn" id="exp-call">Multi-Bot /call</button>
       <button type="button" class="exp-btn" id="exp-mcp">MCP Plugins</button>
+      <button type="button" class="exp-btn" id="exp-ui" title="Tip: double-click empty space on topbar, sidebars, or composer">Compact / Auto-Hide (dblclick bars)</button>
     </div>
   </section>
 </div>
@@ -297,6 +298,14 @@
   document.getElementById("exp-set").onclick = () => withApp((w) => w.openSettings ? w.openSettings("providers") : w.document.getElementById("btn-settings")?.click());
   document.getElementById("exp-call").onclick = () => withApp((w) => w.openCallModal ? w.openCallModal("gem35") : w.loadState?.("surogate37"));
   document.getElementById("exp-mcp").onclick = () => withApp((w) => w.openSettings?.("mcp"));
+  let uiStep = 0;
+  document.getElementById("exp-ui").onclick = () => withApp((w) => {
+    uiStep = (uiStep + 1) % 3;
+    const d = w.document, hide = uiStep !== 0, rail = uiStep === 1 ? "always" : (uiStep === 2 ? "autohide" : "off");
+    w.applyAppearance?.({ leftRail: rail, rightRail: rail, hideTopbar: uiStep === 2, compactComposer: hide ? "on" : "off" });
+    if (d.getElementById("sidebar-left")?.classList.contains("hidden") !== hide) d.getElementById("btn-toggle-proj")?.click();
+    if (d.getElementById("sidebar-right")?.classList.contains("hidden") !== hide) d.getElementById("btn-toggle-task")?.click();
+  });
 })();
 </script>
 </body>
