@@ -66,17 +66,51 @@
   }
   .pill-link:hover { color: var(--text); border-color: var(--cyan); background: var(--card); }
 
-  /* Banner Hero Card */
+    /* Banner Hero Card: Sleek Letterbox + Animated Cyber Rails */
   .hero-card {
     position: relative; border: 1px solid var(--border); border-radius: 16px;
     background-color: #1b1d2e;
-    background-image: linear-gradient(90deg, #1b1d2e 28%, rgba(27,29,46,0.25) 58%, transparent 100%), url("assets/banner-eldritch.png");
-    background-size: cover; background-position: right center; background-repeat: no-repeat;
-    min-height: min(672px, calc(100vw * 672 / 1584));
-    aspect-ratio: 1584 / 672;
+    background-image: linear-gradient(90deg, #1b1d2e 32%, rgba(27,29,46,0.30) 64%, transparent 100%), url("assets/banner-eldritch.png");
+    background-size: cover; background-position: right 38%; background-repeat: no-repeat;
+    min-height: 270px; max-height: 320px;
     display: flex; align-items: center;
-    padding: 48px 56px; margin-bottom: 0; overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+    padding: 36px 48px; margin-bottom: 0; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+  }
+  /* Diagonal Warp Energy Rails */
+  .hero-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: repeating-linear-gradient(
+      -28deg,
+      transparent 0px,
+      transparent 120px,
+      rgba(4, 209, 249, 0.08) 120px,
+      rgba(55, 244, 153, 0.16) 124px,
+      transparent 128px,
+      transparent 260px
+    );
+    background-size: 200% 200%;
+    animation: railStream 3.8s linear infinite;
+    mix-blend-mode: screen;
+  }
+  /* Cosmic Ion Particle Surge */
+  .hero-card::after {
+    content: ""; position: absolute; right: -20%; top: -20%; width: 140%; height: 140%;
+    pointer-events: none; z-index: 1;
+    background: radial-gradient(circle at 65% 55%, rgba(55, 244, 153, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 82% 38%, rgba(4, 209, 249, 0.18) 0%, transparent 35%);
+    animation: pulseEnergy 4.2s ease-in-out infinite alternate;
+  }
+  @keyframes railStream {
+    0%   { background-position: 0% 0%; }
+    100% { background-position: -200% -200%; }
+  }
+  @keyframes pulseEnergy {
+    0%   { opacity: 0.55; transform: scale(0.98); }
+    100% { opacity: 0.95; transform: scale(1.03); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-card::before, .hero-card::after { animation: none; }
   }
   .hero-inner { position: relative; z-index: 2; max-width: 500px; display: flex; flex-direction: column; gap: 14px; }
   .hero-title-row { display: flex; align-items: center; gap: 14px; }
