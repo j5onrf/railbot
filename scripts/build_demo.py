@@ -2,7 +2,7 @@
 """
 Builds the GitHub Pages live demo from production src/ui.html without modifying src/ui.html.
 Outputs:
-  - docs/demo-shim.js  (v0.8.99 client-side API + SSE mock shim)
+  - docs/demo-shim.js  (v0.9.0 client-side API + SSE mock shim)
   - docs/app.html      (real src/ui.html + injected demo-shim.js + Google Fonts)
   - docs/index.html    (overview + 720px #demo-frame hosting app.html + fullscreen button)
 """
@@ -118,7 +118,7 @@ SHIM_TEMPLATE = r"""(() => {
   });
 
   const STORE = {
-    version: "0.8.99",
+    version: "0.9.0",
     activeName: "kanban",
     provider: {
       kind: "llama-server",
