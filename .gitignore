@@ -33,3 +33,4 @@ ta_probe.txt
 plugins/mcp/*.db
 
 .backup_themes/
+projects/app/
