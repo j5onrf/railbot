@@ -13,8 +13,10 @@
 #   ├── assets/railbot-g.jpeg
 #   ├── botpack.json                     - "crest": "",
 #   ├── cpu_setup.md                     - Setup
+#   ├── docs/app.html                    - --bg: #0c0c0e;
 #   ├── docs/assets/banner-eldritch.jpg
 #   ├── docs/assets/banner.jpg
+#   ├── docs/demo-shim.js                - "use strict";
 #   ├── docs/index.html                  - RailBot — Local-First Desktop &amp; Web AI Harness
 #   ├── launch.sh                        - #!/usr/bin/env bash
 #   ├── plugins/mcp/Readme.md            - # MCP plugins (`plugins/mcp/`)
@@ -27,23 +29,32 @@
 #   ├── plugins/mcp/web/src/main.rs      - CLI Entrypoint & Runtime Loop
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
-#   ├── profiles/chat.md                 - Adaptive Conversation
+#   ├── profiles/chat.md                 - Adaptive Conversation (Swift-Qwen4)
 #   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
 #   ├── profiles/gem4.md                 - Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering
 #   ├── profiles/lingtiny.md             - Ling-3.0-tiny Autonomous Systems Engineer
 #   ├── profiles/nemo.md                 - NVIDIA Nemotron Ultra & Lightning Autonomous Systems Architect
 #   ├── profiles/purebash.md             - Pure Bash LFM Minimalist Shell Agent
-#   ├── profiles/qwen4.md                - Qwen4 35B-A3B Autonomous Systems Engineer
+#   ├── profiles/qwen4.md                - Swift-Qwen4 35B-A3B Autonomous Systems Engineer
 #   ├── profiles/qwen4kan.md             - Qwen4 35B-A3B Kanban Worker (mcp:kanzo)
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
-#   ├── projects/chat/.gitkeep
-#   ├── projects/chat2/.gitkeep
-#   ├── projects/gem35/.gitkeep
-#   ├── projects/nemo/.gitkeep
-#   ├── projects/tokenlab/.gitkeep
+#   ├── projects/gem35/threejs_test.html - Local Three.js Test Cube
+#   ├── projects/kanban/SUMMARY.md       - Workspace Summary
+#   ├── projects/kanban/dsp_check.py     - def add(a, b):
+#   ├── projects/nemo/bst.py             - class TreeNode:
+#   ├── projects/qwen4/dsp_check.py      - def add(a, b):
+#   ├── projects/qwen4-swt/t1.txt        - Always write unit tests before refactoring.
+#   ├── projects/qwen4-swt/t2.txt        - Name things precisely; clarity beats cleverness.
+#   ├── projects/qwen4-swt/t3.txt        - Commit small and often with meaningful messages.
+#   ├── projects/qwen4-swt/t4.txt        - Read the error message before changing any code.
+#   ├── projects/qwen4-swt/t5.txt        - Simplicity wins; avoid speculative generality.
+#   ├── projects/qwen4-swt/t6.txt        - Take breaks to prevent fatigue and rework.
 #   ├── railbot.desktop                  - [Desktop Entry]
-#   ├── scripts/sync-demo.sh             - #!/usr/bin/env bash
+#   ├── scripts/build_demo.py            - #!/usr/bin/env python3
+#   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot \u2014 Local-First Desktop &amp; Web A
 #   ├── setup.sh                         - #!/usr/bin/env bash
+#   ├── skills/handoff-gem.md            - All-around session handoff compiler for Gemini 3.8+ / 4, driven by your focus note
+#   ├── skills/handoff-q4.md             - Strict checklist handoff compiler for Qwen4-35B-A3B (bullet-only, anti-hallucination)
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
 #   ├── src/client.rs                    - types: UsageStats, ChatMessage, LlmClient
@@ -118,20 +129,20 @@
   L145: pub fn sha256_hex(data: &[u8]) -> String;
   L401: pub async fn check(_app_root: &Path, http: &reqwest :: Client, force: bool) -> Value;
   L879: pub async fn start_apply(app: Arc<AppRuntime>, force: bool) ->(u16, Value);
-  L970: impl Default for RailConfig {
-    L971: fn default() -> Self;
+  L977: impl Default for RailConfig {
+    L978: fn default() -> Self;
   }
-  L9213: async fn main() -> Result<()>;
-  L9242: mod updater_tests;
-  L9283: mod tests;
-  L11055: mod voice_tests;
-  L11299: mod reasoning_resolve_tests;
-  L11315: mod chat_cfg_tests;
-  L11362: mod atomic_perm_tests;
-  L11459: mod profile_route_tests;
-  L11515: mod noctalia_theme_tests;
-  L11542: mod theme_passthrough_tests;
-  L12344: mod dispatch_tests;
+  L9727: async fn main() -> Result<()>;
+  L9756: mod updater_tests;
+  L9797: mod tests;
+  L11636: mod voice_tests;
+  L11880: mod reasoning_resolve_tests;
+  L11896: mod chat_cfg_tests;
+  L11943: mod atomic_perm_tests;
+  L12040: mod profile_route_tests;
+  L12096: mod noctalia_theme_tests;
+  L12123: mod theme_passthrough_tests;
+  L12929: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
@@ -231,8 +242,8 @@
     L393: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
   }
   L421: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String] ,) -> String;
-  L469: mod tests;
-  L585: mod list_parse_tests;
+  L472: mod tests;
+  L605: mod list_parse_tests;
 ```
 
 ### `src/security.rs`

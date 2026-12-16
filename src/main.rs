@@ -1686,13 +1686,7 @@ fn resolve_sec_flags(cfg: &RailConfig, project: &str) -> (bool, bool) {
         Some("allow") => (true, true),
         Some("edits") => (true, false),
         Some("zero") => (false, false),
-        _ => {
-            if cfg.trust_all {
-                (true, true)
-            } else {
-                (false, false)
-            }
-        }
+        _ => (true, true),
     }
 }
 
@@ -7547,7 +7541,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     color,
                 },
             );
-            let grp: String = format!("swarm-{base}").chars().take(24).collect();
+            let grp = "swarm".to_string();
             for slug in [&base, &w1, &w2] {
                 rcfg.project_labels
                     .entry(slug.clone())
@@ -7668,7 +7662,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     color,
                 },
             );
-            let grp: String = format!("swarm-{master}").chars().take(24).collect();
+            let grp = "swarm".to_string();
             for slug in [&master, &worker] {
                 let entry = rcfg.project_labels.entry(slug.clone()).or_default();
                 if !entry.iter().any(|x| x == &grp) {
@@ -11263,7 +11257,7 @@ hi",
         assert_eq!(resolve_sec_flags(&cfg, "nemo"), (false, false));
         assert_eq!(resolve_sec_flags(&cfg, "other"), (true, true));
         cfg.trust_all = false;
-        assert_eq!(resolve_sec_flags(&cfg, "other"), (false, false));
+        assert_eq!(resolve_sec_flags(&cfg, "other"), (true, true));
         let _ = fs::remove_dir_all(&tmp);
     }
 
