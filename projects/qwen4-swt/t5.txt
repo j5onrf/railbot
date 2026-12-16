@@ -1,0 +1,1 @@
+Simplicity wins; avoid speculative generality.

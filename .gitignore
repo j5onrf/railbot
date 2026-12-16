@@ -18,12 +18,8 @@ config.json
 plugins/railbot/config.json
 
 # Ignore all user-created files inside project workspaces, preserve folder structure
-projects/*/*
-!projects/*/.gitkeep
 
 # Plugin workspace paths (if projects live under plugins/railbot/projects)
-plugins/railbot/projects/*/*
-!plugins/railbot/projects/*/.gitkeep
 
 # Python execution caches
 __pycache__/

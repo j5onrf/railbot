@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Local Three.js Test Cube</title>
+  <style>
+    body { margin: 0; background: #0e1018; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; }
+    canvas { display: block; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <script>
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, 600 / 600, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(600, 600);
+    document.body.appendChild(renderer.domElement);
+
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
+    const materials = [
+      new THREE.MeshBasicMaterial({ color: 0x37f499, wireframe: true }),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+      new THREE.MeshBasicMaterial({ color: 0xa855f7 }),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e }),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+    ];
+    const cube = new THREE.Mesh(geometry, materials);
+    scene.add(cube);
+    camera.position.z = 4;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      cube.rotation.x += 0.01;
+      cube.rotation.y += 0.015;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
