@@ -82,6 +82,8 @@ jobs:
 
       - name: Build & package darwin-arm64
         shell: bash
+        env:
+          RUSTFLAGS: "-C target-cpu=apple-m1"
         run: |
           set -euo pipefail
           cargo build --release --target aarch64-apple-darwin
