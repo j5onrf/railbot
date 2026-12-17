@@ -4,4 +4,4 @@
 
   | Model | Script | Notes |
   |---|---|---|
-  | Swift-Qwen4-35B-A3B NanoPlus-V3 | `qwen4-ik.sh` | `-dple -rtr` + MTP (`n_max=1`), ~15.5–19.4 t/s |
+  | Swift-Qwen4-35B-A3B NanoPlus-V3 | `qwen4-ik.sh` | `-dple -rtr` + MTP (`n_max=1`), ~15.5–20.4 t/s |
