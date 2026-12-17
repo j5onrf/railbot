@@ -105,7 +105,7 @@ jobs:
 
   publish:
     needs: [build_core, build_mac_arm64]
-    if: ${{ needs.build_core.result == 'success' }}
+    if: ${{ always() && needs.build_core.result == 'success' && needs.build_mac_arm64.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
