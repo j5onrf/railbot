@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.2.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.3.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -48,13 +48,13 @@ When an agent stalls after two rounds of repeated errors or duplicate calls:
 
 ## Footprint & Benchmarks
 
-Built in Rust with a single embedded `ui.html` (`~347 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
+Built in Rust with a single embedded `ui.html` (`~391 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
 
 | Metric | Measured Result |
 | :--- | :--- |
-| **Idle Memory (`VmRSS` / `RssAnon`)** | **`8.36 MiB`** total RSS (`0.71 MiB` private heap, `5` threads) |
-| **UI Serve (`GET /`, `347 KB`)** | **`0.21–0.44 ms`** (`0.25 ms` avg over loopback, `0` external network requests) |
-| **Workspace State (`GET /api/state`)** | **`0.93–1.58 ms`** (`1.19 ms` avg across `12` projects × `100` files, `30`-run avg) |
+| **Idle Memory (`VmRSS` / `RssAnon`)** | **`7.98 MiB`** total RSS (`0.92 MiB` private heap, `6` threads) |
+| **UI Serve (`GET /`, `391 KB`)** | **`0.25–1.49 ms`** (`0.62 ms` avg over loopback, `0` external network requests) |
+| **Workspace State (`GET /api/state`)** | **`0.85–1.05 ms`** (`0.94 ms` avg across `12` projects × `100` files, `30`-run avg) |
 | **Release Binary Size** | **`~7.8 MiB`** self-contained executable |
 
 *Measured locally on Linux x86_64 against `target/release/railbot` in an isolated workspace.*
