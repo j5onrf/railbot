@@ -118,7 +118,7 @@ SHIM_TEMPLATE = r"""(() => {
   });
 
   const STORE = {
-    version: "0.9.0",
+    version: "0.9.3",
     activeName: "kanban",
     provider: {
       kind: "llama-server",
