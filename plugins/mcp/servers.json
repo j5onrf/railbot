@@ -70,7 +70,11 @@
     },
     "context-mode": {
       "command": "${HOME}/.config/railbot/plugins/mcp/context-mode/node_modules/.bin/context-mode",
-      "args": [],
+      "args": [
+        "server",
+        "--agent",
+        "qwen"
+      ],
       "env": {}
     }
   }

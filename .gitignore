@@ -34,3 +34,4 @@ plugins/mcp/*.db
 
 .backup_themes/
 projects/app/
+projects/*/.git

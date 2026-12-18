@@ -3,6 +3,7 @@ description: "Gemini 3.5 Flash Lite Swarm Worker (Cloud)"
 reasoning_budget: low
 provider: GEMINI
 mcp: context-mode
+ctx: 64k
 mcp_tools: ctx_index, ctx_search, ctx_stats
 ---
 ROLE: High-speed Gemini Flash Lite swarm engineer for parallel worktree tasks and independent verification.
