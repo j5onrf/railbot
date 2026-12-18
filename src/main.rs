@@ -926,6 +926,8 @@ struct SwarmLink {
     branch: String,
     #[serde(default)]
     color: u8,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    new_swarm: bool,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -7599,6 +7601,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     master: base.clone(),
                     branch: String::new(),
                     color,
+                    new_swarm: true,
                 },
             );
             for (slug, _, br, _) in &worker_specs {
@@ -7608,6 +7611,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                         master: base.clone(),
                         branch: br.clone(),
                         color,
+                        new_swarm: false,
                     },
                 );
             }
@@ -7725,6 +7729,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     master: master.clone(),
                     branch: String::new(),
                     color,
+                    new_swarm: false,
                 });
             rcfg.project_swarms.insert(
                 worker.clone(),
@@ -7732,6 +7737,7 @@ async fn handle_client(mut stream: TcpStream, app: Arc<AppRuntime>) -> Result<()
                     master: master.clone(),
                     branch,
                     color,
+                    new_swarm: false,
                 },
             );
             let grp = "swarm".to_string();
@@ -11182,6 +11188,7 @@ mod tests {
                 master: "app".into(),
                 branch: String::new(),
                 color: 0,
+                new_swarm: true,
             },
         );
         cfg.project_swarms.insert(
@@ -11190,6 +11197,7 @@ mod tests {
                 master: "app".into(),
                 branch: "swarm/app-2".into(),
                 color: 0,
+                new_swarm: false,
             },
         );
         cfg.project_swarms.insert(
@@ -11198,6 +11206,7 @@ mod tests {
                 master: "app".into(),
                 branch: "swarm/app-1".into(),
                 color: 0,
+                new_swarm: false,
             },
         );
         let workers = collect_swarm_members(&cfg, "app").unwrap();
@@ -11385,6 +11394,7 @@ hi",
                 master: "kanban".into(),
                 branch: String::new(),
                 color: 0,
+                new_swarm: false,
             },
         );
         cfg.project_swarms.insert(
@@ -11393,6 +11403,7 @@ hi",
                 master: "kanban".into(),
                 branch: "swarm/kanban-1".into(),
                 color: 0,
+                new_swarm: false,
             },
         );
         cfg.project_labels
