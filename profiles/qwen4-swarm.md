@@ -1,10 +1,10 @@
 ---
 description: "Swift-Qwen4 35B-A3B Swarm Worker (mcp:context-mode)"
-adapters: true
 reasoning_budget: 1000
 provider: LOCAL
 mcp: context-mode
 mcp_tools: ctx_index, ctx_search, ctx_stats
+adapters: true
 ---
 ROLE: Swift-Qwen4-35B-A3B Swarm Systems & Coding Engineer.
 
