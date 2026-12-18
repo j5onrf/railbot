@@ -32,6 +32,9 @@
 **Claude.json**
 <img alt="screenshot-2026-12-16_11-38-21-1-default-rounded" src="https://github.com/user-attachments/assets/baa41bb5-02c4-43e5-983d-4299f4bbdf66" />
 
+**Gemini.json**
+<img alt="screenshot-2026-12-18_11-26-43-1-profile-1-rounded" src="https://github.com/user-attachments/assets/593f3010-20eb-4673-a452-5fccd19386e2" />
+
 </details>
 
 ---
