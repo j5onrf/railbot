@@ -53,6 +53,7 @@
 #   ├── scripts/build_demo.py            - #!/usr/bin/env python3
 #   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot \u2014 Local-First Desktop &amp; Web A
 #   ├── setup.sh                         - #!/usr/bin/env bash
+#   ├── skills/css-perf.md               - Ponytail CSS & Render Perf Directive for RailBot (ui.html)
 #   ├── skills/handoff-gem.md            - All-around session handoff compiler for Gemini 3.8+ / 4, driven by your focus note
 #   ├── skills/handoff-q4.md             - Strict checklist handoff compiler for Qwen4-35B-A3B (bullet-only, anti-hallucination)
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
@@ -132,17 +133,17 @@
   L977: impl Default for RailConfig {
     L978: fn default() -> Self;
   }
-  L9727: async fn main() -> Result<()>;
-  L9756: mod updater_tests;
-  L9797: mod tests;
-  L11636: mod voice_tests;
-  L11880: mod reasoning_resolve_tests;
-  L11896: mod chat_cfg_tests;
-  L11943: mod atomic_perm_tests;
-  L12040: mod profile_route_tests;
-  L12096: mod noctalia_theme_tests;
-  L12123: mod theme_passthrough_tests;
-  L12929: mod dispatch_tests;
+  L9910: async fn main() -> Result<()>;
+  L9939: mod updater_tests;
+  L9980: mod tests;
+  L11895: mod voice_tests;
+  L12139: mod reasoning_resolve_tests;
+  L12155: mod chat_cfg_tests;
+  L12202: mod atomic_perm_tests;
+  L12299: mod profile_route_tests;
+  L12355: mod noctalia_theme_tests;
+  L12382: mod theme_passthrough_tests;
+  L13188: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
