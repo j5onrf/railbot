@@ -22,6 +22,9 @@
 #   ├── plugins/mcp/Readme.md            - # MCP plugins (`plugins/mcp/`)
 #   ├── plugins/mcp/browser/Cargo.toml   - name = "browser-mcp"
 #   ├── plugins/mcp/browser/src/main.rs  - CLI Entrypoint & Runtime Loop
+#   ├── plugins/mcp/context-mode/README.md - Optional local SQLite FTS5 indexing/search MCP server (`mksglu/context-mode`) fo
+#   ├── plugins/mcp/context-mode/package-lock.json - "name": "context-mode",
+#   ├── plugins/mcp/context-mode/package.json - "name": "context-mode",
 #   ├── plugins/mcp/photocraft/Readme.md - Headless and live-bridge image editing engine for `railbot` via the Model Contex
 #   ├── plugins/mcp/photocraft/mcp-bridge.sh - #!/usr/bin/env bash
 #   ├── plugins/mcp/servers.json         - "servers": {
@@ -30,11 +33,14 @@
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
 #   ├── profiles/chat.md                 - Adaptive Conversation (Swift-Qwen4)
+#   ├── profiles/gem35-swarm.md          - Gemini 3.5 Flash Lite Swarm Worker (Cloud)
 #   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
+#   ├── profiles/gem4-swarm.md           - Gemini 4 Hydrogen Swarm Worker (Cloud)
 #   ├── profiles/gem4.md                 - Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering
 #   ├── profiles/lingtiny.md             - Ling-3.0-tiny Autonomous Systems Engineer
 #   ├── profiles/nemo.md                 - NVIDIA Nemotron Ultra & Lightning Autonomous Systems Architect
 #   ├── profiles/purebash.md             - Pure Bash LFM Minimalist Shell Agent
+#   ├── profiles/qwen4-swarm.md          - Swift-Qwen4 35B-A3B Swarm Worker (mcp:context-mode)
 #   ├── profiles/qwen4.md                - Swift-Qwen4 35B-A3B Autonomous Systems Engineer
 #   ├── profiles/qwen4kan.md             - Qwen4 35B-A3B Kanban Worker (mcp:kanzo)
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
@@ -49,13 +55,13 @@
 #   ├── projects/qwen4-swt/t4.txt        - Read the error message before changing any code.
 #   ├── projects/qwen4-swt/t5.txt        - Simplicity wins; avoid speculative generality.
 #   ├── projects/qwen4-swt/t6.txt        - Take breaks to prevent fatigue and rework.
+#   ├── projects/swarm/limiter.py        - import time
+#   ├── projects/swarm/runs.log          - INFO ok id=1 latency=12ms
+#   ├── projects/swarm/test_limiter.py   - import unittest
 #   ├── railbot.desktop                  - [Desktop Entry]
 #   ├── scripts/build_demo.py            - #!/usr/bin/env python3
 #   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot \u2014 Local-First Desktop &amp; Web A
 #   ├── setup.sh                         - #!/usr/bin/env bash
-#   ├── skills/css-perf.md               - Ponytail CSS & Render Perf Directive for RailBot (ui.html)
-#   ├── skills/handoff-gem.md            - All-around session handoff compiler for Gemini 3.8+ / 4, driven by your focus note
-#   ├── skills/handoff-q4.md             - Strict checklist handoff compiler for Qwen4-35B-A3B (bullet-only, anti-hallucination)
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
 #   ├── src/client.rs                    - types: UsageStats, ChatMessage, LlmClient
@@ -130,20 +136,20 @@
   L145: pub fn sha256_hex(data: &[u8]) -> String;
   L401: pub async fn check(_app_root: &Path, http: &reqwest :: Client, force: bool) -> Value;
   L879: pub async fn start_apply(app: Arc<AppRuntime>, force: bool) ->(u16, Value);
-  L977: impl Default for RailConfig {
-    L978: fn default() -> Self;
+  L979: impl Default for RailConfig {
+    L980: fn default() -> Self;
   }
-  L9910: async fn main() -> Result<()>;
-  L9939: mod updater_tests;
-  L9980: mod tests;
-  L11895: mod voice_tests;
-  L12139: mod reasoning_resolve_tests;
-  L12155: mod chat_cfg_tests;
-  L12202: mod atomic_perm_tests;
-  L12299: mod profile_route_tests;
-  L12355: mod noctalia_theme_tests;
-  L12382: mod theme_passthrough_tests;
-  L13188: mod dispatch_tests;
+  L9981: async fn main() -> Result<()>;
+  L10010: mod updater_tests;
+  L10051: mod tests;
+  L12006: mod voice_tests;
+  L12250: mod reasoning_resolve_tests;
+  L12266: mod chat_cfg_tests;
+  L12313: mod atomic_perm_tests;
+  L12410: mod profile_route_tests;
+  L12466: mod noctalia_theme_tests;
+  L12493: mod theme_passthrough_tests;
+  L13299: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
@@ -217,12 +223,14 @@
   L034: pub fn load_servers_config() -> HashMap<String, McpServerConfig>;
   L078: impl McpSession {
     L079: pub async fn spawn(cfg: &McpServerConfig) -> Result<Self>;
-    L222: pub async fn list_tools(&mut self) -> Result<Vec<Value>>;
-    L230: pub async fn call_tool(&mut self, tool_name: &str, arguments: &Value) -> Result<String>;
+    L083: pub async fn spawn_in_dir(cfg: &McpServerConfig, cwd: Option<&std :: path :: Path>,) -> Result<Self>;
+    L232: pub async fn list_tools(&mut self) -> Result<Vec<Value>>;
+    L240: pub async fn call_tool(&mut self, tool_name: &str, arguments: &Value) -> Result<String>;
   }
-  L287: pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, String>;
-  L330: pub async fn call_tool(server_name: &str, tool_name: &str, arguments: &Value ,) -> Result<String, String>;
-  L347: mod tests;
+  L297: pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, String>;
+  L340: pub async fn call_tool(server_name: &str, tool_name: &str, arguments: &Value ,) -> Result<String, String>;
+  L348: pub async fn call_tool_in_dir(server_name: &str, tool_name: &str, arguments: &Value, cwd: Option<&std :: path :: Path>,) -> Result<String, String>;
+  L368: mod tests;
 ```
 
 ### `src/profile.rs`

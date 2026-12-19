@@ -319,9 +319,25 @@
       "name": "Spark Worker",
       "shell": "M6.2 14.3A5.8 5.8 0 1 1 17.8 14.3A5.8 5.8 0 1 1 6.2 14.3Z M6.8 21.1A1.8 1.0 0 1 1 10.4 21.1A1.8 1.0 0 1 1 6.8 21.1Z M13.6 21.1A1.8 1.0 0 1 1 17.2 21.1A1.8 1.0 0 1 1 13.6 21.1Z",
       "viewBox": "0 0 24 24"
+    },
+    {
+      "crest": "",
+      "eyes": "",
+      "id": "omarchy",
+      "name": "Omarchy",
+      "shell": "M15.125 3.25 H16.375 V4.5 H17.625 V19.5 H16.375 V20.75 H15.125 V22 H8.875 V20.75 H7.625 V19.5 H6.375 V4.5 H7.625 V3.25 H8.875 V2 H15.125 Z M10.125 19.5 H13.875 V4.5 H10.125 Z",
+      "viewBox": "0 0 24 24"
+    },
+    {
+      "crest": "",
+      "eyes": "",
+      "id": "omarchy-maze",
+      "name": "Omarchy Maze",
+      "shell": "M2.25 2.25 H21.75 V21.75 H14.25 V20.25 H20.25 V6.75 H18.75 V18.75 H12.75 V21.75 H2.25 Z M3.75 3.75 V11.25 H5.25 V5.25 H11.25 V3.75 Z M12.75 3.75 V6.75 H6.75 V17.25 H17.25 V5.25 H20.25 V3.75 Z M5.25 12.75 H3.75 V20.25 H11.25 V18.75 H5.25 Z",
+      "viewBox": "0 0 24 24"
     }
   ],
   "name": "Swarm Icons",
-  "url": "https://github.com/j5onrf/railbot-bots/blob/main/packs/swarm.json",
+  "url": "https://github.com/j5onrf/railbot-bots/blob/main/bots/omarchy-maze.json",
   "viewBox": "0 0 24 24"
 }
