@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://j5onrf.github.io/railbot/sitemap.xml

@@ -11,12 +11,12 @@
 </p>
 
 <p>
-  <strong>Rust desktop and web interface built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> for local GGUF and cloud models.</strong>
+  <strong>Fast Rust AI coding agent &amp; local LLM desktop/web harness built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> — git-worktree agent swarms, parallel micro-bots, MCP, and Linux Bubblewrap sandboxing for GGUF (<code>llama.cpp</code>) and cloud models.</strong>
 </p>
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner.png" alt="RailBot" width="100%" />
+    <img src="assets/banner.png" alt="RailBot — Rust AI coding agent and local LLM desktop interface" width="100%" />
   </a>
 </p>
 
@@ -68,10 +68,10 @@ Built in Rust with a single embedded `ui.html` (`~391 KB`, zero bundler, zero ex
 
 - <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable (<1ms startup, zero external dependencies).
 - <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Autonomous Dispatch (`dsp`):** Built-in task queue and scheduler (`1h`, `6h`, `daily`) stored per workspace in `.rs/dispatch.json`. Run jobs live in center chat or headlessly in isolated background mode, batch-execute queued tasks sequentially with `▶ Dispatch All`, inspect live diffs, and sweep completed one-off runs with 2-click `Delete All`.
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Swarm Git Worktrees:** Spin up isolated parallel git worktrees (`+ Fork` or 1-click `Start Swarm (2..=20)`) linked to a master repo with dynamic `+`/`×` worker controls and profile inheritance. Run independent agent profiles concurrently on isolated tasks, inspect diffs in isolation, 1-click squash-merge or discard workers, and delete whole swarms with safe atomic cleanup.
+- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Swarm Git Worktrees (Multi-Agent):** Spin up isolated parallel git worktrees (`+ Fork` or 1-click `Start Swarm (2..=20)`) linked to a master repo with dynamic `+`/`×` worker controls and profile inheritance. Run independent agent profiles concurrently on isolated tasks, inspect diffs in isolation, 1-click squash-merge or discard workers, and delete whole swarms with safe atomic cleanup.
 - <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Concurrent Workspaces & Calm HUD:** Run chats and autonomous task loops across multiple projects simultaneously, with topbar runtime pills (`[ del ]`, `[ delete swarm ]`, `[ mcp ]`, `[ → N ]`, `[ ● dsp N ]`), live context/speed telemetry, and full git branch/dirty status relocated cleanly to the left-sidebar project hover card.
 - <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Diffs & Inspection:** Dedicated right-sidebar **Diffs** drawer (`0 diffs` / `N diffs`) with top-right corner delta pill (`+N -M`), stretch line alignment, and `⤢` center-modal popout for wide inspection. Toggle between `Sidebar` (default, keeping chat turns compact) and `Inline` diffs in Settings.
-- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** Overlaid composer with `Enter` send and `Shift+Enter` newline across chat and agent workspaces, collapsible `⋯` controls, 60fps `requestAnimationFrame` token streaming with a dedicated `Stream Response` toggle (`On`/`Off`), zero-JS thread virtualization (`content-visibility: auto`), `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing, default-on `Compact Steps` (folds multi-step turns into one line; toggleable in Appearance), collapsible read-only lookup groups, soft `Edge Fade` overlays, and `Auto-Hide Scrollbars`.
+- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** Overlaid composer with `Enter` send and `Shift+Enter` newline across chat and agent workspaces, collapsible `⋯` controls, 60fps `requestAnimationFrame` token streaming with a dedicated `Stream Response` toggle (`On`/`Off`), zero-JS thread virtualization (`content-visibility: auto`), `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing, default-on `Compact Steps` (`Glow` / `On` / `Off` — folds multi-step turns with a subtle finish border), collapsible read-only lookup groups, soft `Edge Fade` overlays, and `Auto-Hide Scrollbars`.
 - <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call` & `call_bot`):** Query another workspace read-only with `/call <project>` or configure sibling collaborator bots. Multiple peer calls execute concurrently in parallel for multi-model code review and second opinions.
 - <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
 - <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust (`Ask`), Auto-accept edits (`Edits`), Allow All workspace (`Auto`), and Allow All global (`All`), or grant scoped **Extra Folders…** access (`extra_roots`); `.env` remains blocked unconditionally, Linux `run_command` executes inside a Bubblewrap (`bwrap`) namespace that unmaps `$HOME` and `/tmp` (exposing only the workspace, `extra_roots`, and `/dev/null`-masked `.env`), and `read_file` rejects binary or oversized (> 2 MB) files.
@@ -86,7 +86,7 @@ Built in Rust with a single embedded `ui.html` (`~391 KB`, zero bundler, zero ex
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner-2.png" alt="RailBot" width="100%" />
+    <img src="assets/banner-2.png" alt="RailBot — git-worktree agent swarms, themes, and live diffs" width="100%" />
   </a>
 </p>
 
@@ -104,7 +104,7 @@ cd ~/.config/railbot
 ./setup.sh
 ```
 
-**Providers (`.env` & UI):** Add one or more `*_API_KEY` entries in `~/.config/railbot/.env` (copy a `CUSTOM1`..`CUSTOM9` block for extra OpenAI-compatible endpoints). Enable or disable keys anytime in **Settings → Providers**, and pick which provider each project uses in **Settings → Projects** (or turn all cloud keys off for local `llama-server` on `:8080`).
+**Providers (`.env` & UI):** Add one or more `*_API_KEY` entries in `~/.config/railbot/.env` (copy a `CUSTOM1`..`CUSTOM9` block for extra OpenAI-compatible endpoints). Enable or disable keys anytime in **Settings → Providers**, and pick which provider each project uses in **Settings → Projects** (or turn all cloud keys off for local `llama.cpp` / `llama-server` on `:8080`).
 
 Launch options:
 - <img src="assets/icons/launch-app.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh` opens the desktop app window

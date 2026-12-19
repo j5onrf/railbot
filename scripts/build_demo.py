@@ -118,7 +118,7 @@ SHIM_TEMPLATE = r"""(() => {
   });
 
   const STORE = {
-    version: "0.9.3",
+    version: "__CARGO_VER__",
     activeName: "kanban",
     provider: {
       kind: "llama-server",
@@ -565,15 +565,25 @@ def build_index_html(head_top: str, overview_block: str) -> str:
 
 def main() -> None:
     check_parity()
+    ver_m = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "Cargo.toml").read_text(encoding="utf-8"), re.M)
+    assert ver_m is not None, "version not found in Cargo.toml"
+    cargo_ver = ver_m.group(1)
+
     shell = json.loads(SHELL_JSON.read_text(encoding="utf-8"))
     src_ui_html = SRC_UI.read_text(encoding="utf-8")
     themes = load_themes()
 
-    shim_txt = build_shim(themes, shell["botpack"])
+    shim_txt = build_shim(themes, shell["botpack"]).replace("__CARGO_VER__", cargo_ver)
     shim_hash = hashlib.sha256(shim_txt.encode("utf-8")).hexdigest()[:10]
+    overview_html = re.sub(
+        r'(<a class="ver-badge"[^>]*>)v[0-9.]+(</a>)',
+        rf"\g<1>v{cargo_ver}\g<2>",
+        shell["overview_block"],
+        count=1,
+    )
     SHIM_OUT.write_text(shim_txt, encoding="utf-8")
     APP_OUT.write_text(build_app_html(src_ui_html, shell["fonts_html"], shim_hash), encoding="utf-8")
-    IDX_OUT.write_text(build_index_html(shell["head_top"], shell["overview_block"]), encoding="utf-8")
+    IDX_OUT.write_text(build_index_html(shell["head_top"], overview_html), encoding="utf-8")
 
     print(f"Loaded {len(themes)} themes from {THEMES_DIR}")
     print(f"Wrote {SHIM_OUT} ({SHIM_OUT.stat().st_size:,} bytes)")
