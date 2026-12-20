@@ -406,7 +406,7 @@
   });
 
   const STORE = {
-    version: "0.9.40",
+    version: "0.9.41",
     activeName: "kanban",
     provider: {
       kind: "llama-server",
