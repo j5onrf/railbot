@@ -259,14 +259,14 @@
   {
     "name": "Noctalia",
     "mode": "dark",
-    "bg": "#131313",
-    "panel": "#1b1b1b",
-    "card": "#1f1f1f",
-    "border": "#474747",
-    "text": "#e2e2e2",
-    "muted": "#c6c6c6",
-    "accent": "#ffffff",
-    "cyan": "#c6c6c6",
+    "bg": "#14140c",
+    "panel": "#1c1c14",
+    "card": "#202018",
+    "border": "#484837",
+    "text": "#e5e3d5",
+    "muted": "#c9c7b2",
+    "accent": "#c9cd57",
+    "cyan": "#c9ca93",
     "id": "custom:noctalia",
     "source": "custom"
   },
@@ -406,7 +406,7 @@
   });
 
   const STORE = {
-    version: "0.9.41",
+    version: "0.9.42",
     activeName: "kanban",
     provider: {
       kind: "llama-server",

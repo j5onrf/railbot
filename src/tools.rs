@@ -573,6 +573,7 @@ fn sandboxed_shell_command(
         .unwrap_or_else(|_| workspace.to_path_buf());
     if !cfg!(target_os = "linux") || !has_bwrap() {
         let mut c = tokio::process::Command::new("sh");
+        crate::security::scrub_command_env(&mut c);
         c.arg("-c").arg(cmd).current_dir(&ws);
         return c;
     }
@@ -617,6 +618,7 @@ fn sandboxed_shell_command(
     {
         c.args(["--ro-bind", "/dev/null"]).arg(&env_path);
     }
+    crate::security::scrub_command_env(&mut c);
     c.arg("--chdir").arg(&ws).args(["--", "sh", "-c", cmd]);
     c
 }
@@ -1216,7 +1218,7 @@ pub async fn execute_tool_with_auth(
 
             let stdout = String::from_utf8_lossy(&output.stdout);
             let stderr = String::from_utf8_lossy(&output.stderr);
-            let combined = format!("{}{}", stdout, stderr);
+            let combined = crate::security::redact_secrets(&format!("{}{}", stdout, stderr));
             let trimmed = combined.trim();
 
             let total_chars = trimmed.chars().count();
