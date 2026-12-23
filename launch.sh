@@ -64,6 +64,16 @@ for arg in "$@"; do
 done
 
 LOG_FILE="${XDG_RUNTIME_DIR:-/tmp}/railbot-$(id -u).log"
+for old_pid in $(pgrep -u "$(id -u)" -x railbot 2>/dev/null || true); do
+    if [ -d "/proc/$old_pid" ] && [ "$BIN" -nt "/proc/$old_pid" ]; then
+        kill "$old_pid" 2>/dev/null || true
+        for _ in $(seq 1 30); do
+            kill -0 "$old_pid" 2>/dev/null || break
+            sleep 0.05
+        done
+        kill -9 "$old_pid" 2>/dev/null || true
+    fi
+done
 if ! curl -sf --noproxy '*' "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then
     SRV_PID=""
     if command -v systemd-run >/dev/null 2>&1 && [ -n "${XDG_RUNTIME_DIR:-}" ] \
