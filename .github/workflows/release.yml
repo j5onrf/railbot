@@ -70,7 +70,7 @@ jobs:
   build_mac_arm64:
     timeout-minutes: 25
     continue-on-error: true
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
