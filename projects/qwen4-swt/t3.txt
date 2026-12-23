@@ -1,1 +1,0 @@
-Commit small and often with meaningful messages.

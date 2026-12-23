@@ -1,23 +1,25 @@
 # CODEBASE ARCHITECTURE MAP
 # Root: /home/j5/.config/railbot
 # Target: /home/j5/.config/railbot
-# Purpose: Rust desktop and web interface built on rs-agent for local GGUF and cloud models.
+# Purpose: Fast Rust AI coding agent &amp; local LLM desktop/web harness built on rs-agent — git-worktree agent swarms, parallel micro-bots, MCP, and Linux Bubblewrap sandboxing for GGUF (llama.cpp) and cloud models.
 # Dependencies: anyhow, dirs, eventsource-stream, futures-util, regex, reqwest, serde, serde_json, tokio
 # --------------------------------------------------
 
 # Active Architecture Tree:
 #   ├── Cargo.toml                       - name = "railbot"
-#   ├── README.md                        - Rust desktop and web interface built on rs-agent for local GGUF and cloud models
+#   ├── README.md                        - Fast Rust AI coding agent &amp; local LLM desktop/web harness built on rs-agent 
 #   ├── assets/banner-eldritch.jpg
 #   ├── assets/railbot-3.jpeg
-#   ├── assets/railbot-g.jpeg
 #   ├── botpack.json                     - "crest": "",
 #   ├── cpu_setup.md                     - Setup
 #   ├── docs/app.html                    - --bg: #0c0c0e;
 #   ├── docs/assets/banner-eldritch.jpg
 #   ├── docs/assets/banner.jpg
 #   ├── docs/demo-shim.js                - "use strict";
-#   ├── docs/index.html                  - RailBot — Local-First Desktop &amp; Web AI Harness
+#   ├── docs/google6003144fa1156e92.html - google-site-verification: google6003144fa1156e92.html
+#   ├── docs/index.html                  - RailBot — Rust AI Coding Agent &amp; Local LLM Harness
+#   ├── docs/robots.txt                  - User-agent: *
+#   ├── docs/sitemap.xml
 #   ├── launch.sh                        - #!/usr/bin/env bash
 #   ├── plugins/mcp/Readme.md            - # MCP plugins (`plugins/mcp/`)
 #   ├── plugins/mcp/browser/Cargo.toml   - name = "browser-mcp"
@@ -33,6 +35,7 @@
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
 #   ├── profiles/chat.md                 - Adaptive Conversation (Swift-Qwen4)
+#   ├── profiles/gem-helium.md           - Gemini Helium — Fast Autonomous Planning, Parallel Subagents & Verified Engineering
 #   ├── profiles/gem35-swarm.md          - Gemini 3.5 Flash Lite Swarm Worker (Cloud)
 #   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
 #   ├── profiles/gem4-swarm.md           - Gemini 4 Hydrogen Swarm Worker (Cloud)
@@ -45,22 +48,12 @@
 #   ├── profiles/qwen4kan.md             - Qwen4 35B-A3B Kanban Worker (mcp:kanzo)
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
 #   ├── projects/gem35/threejs_test.html - Local Three.js Test Cube
-#   ├── projects/kanban/SUMMARY.md       - Workspace Summary
-#   ├── projects/kanban/dsp_check.py     - def add(a, b):
 #   ├── projects/nemo/bst.py             - class TreeNode:
-#   ├── projects/qwen4/dsp_check.py      - def add(a, b):
-#   ├── projects/qwen4-swt/t1.txt        - Always write unit tests before refactoring.
-#   ├── projects/qwen4-swt/t2.txt        - Name things precisely; clarity beats cleverness.
-#   ├── projects/qwen4-swt/t3.txt        - Commit small and often with meaningful messages.
-#   ├── projects/qwen4-swt/t4.txt        - Read the error message before changing any code.
-#   ├── projects/qwen4-swt/t5.txt        - Simplicity wins; avoid speculative generality.
-#   ├── projects/qwen4-swt/t6.txt        - Take breaks to prevent fatigue and rework.
-#   ├── projects/swarm/limiter.py        - import time
-#   ├── projects/swarm/runs.log          - INFO ok id=1 latency=12ms
-#   ├── projects/swarm/test_limiter.py   - import unittest
+#   ├── projects/qwen4/math_demo.py      - """Math demo: prime checking utilities."""
+#   ├── projects/qwen4/test_calc.py      - """Simple calculator with add and subtract."""
 #   ├── railbot.desktop                  - [Desktop Entry]
 #   ├── scripts/build_demo.py            - #!/usr/bin/env python3
-#   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot \u2014 Local-First Desktop &amp; Web A
+#   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot — Rust AI Coding Agent &amp; Local LLM
 #   ├── setup.sh                         - #!/usr/bin/env bash
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
@@ -80,10 +73,10 @@
 #   ├── themes/chatgpt.json              - "name": "ChatGPT",
 #   ├── themes/claude.json               - "name": "Claude",
 #   ├── themes/claudelight.json          - "name": "Claude Light",
+#   ├── themes/dusk.json                 - "name": "Dusk",
 #   ├── themes/eldritch.json             - "name": "Eldritch",
+#   ├── themes/ember.json                - "name": "Ember",
 #   ├── themes/gemini.json               - "name": "Gemini",
-#   ├── themes/kanzo.json                - "name": "Kanzo",
-#   ├── themes/kanzolight.json           - "name": "Kanzo Light",
 #   ├── themes/noctalia.json             - "name": "Noctalia",
 #   ├── themes/perplexity.json           - "name": "Perplexity",
 #   └── themes/t3dark.json               - "name": "T3dark",
@@ -139,17 +132,17 @@
   L979: impl Default for RailConfig {
     L980: fn default() -> Self;
   }
-  L9981: async fn main() -> Result<()>;
-  L10010: mod updater_tests;
-  L10051: mod tests;
-  L12006: mod voice_tests;
-  L12250: mod reasoning_resolve_tests;
-  L12266: mod chat_cfg_tests;
-  L12313: mod atomic_perm_tests;
-  L12410: mod profile_route_tests;
-  L12466: mod noctalia_theme_tests;
-  L12493: mod theme_passthrough_tests;
-  L13299: mod dispatch_tests;
+  L10051: async fn main() -> Result<()>;
+  L10080: mod updater_tests;
+  L10121: mod tests;
+  L12114: mod voice_tests;
+  L12358: mod reasoning_resolve_tests;
+  L12374: mod chat_cfg_tests;
+  L12421: mod atomic_perm_tests;
+  L12518: mod profile_route_tests;
+  L12574: mod noctalia_theme_tests;
+  L12601: mod theme_passthrough_tests;
+  L13407: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
@@ -181,10 +174,10 @@
     L785: pub fn last_model(&self) -> String;
     L792: pub fn last_fallback_model(&self) -> Option<String>;
     L796: pub fn new(config: ProviderConfig) -> Self;
-    L1400: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
-    L1499: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+    L1405: pub async fn stream_chat_raw_with_reasoning<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, reasoning_override: Option<Option<ReasoningSetting>>, mut on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
+    L1504: pub async fn stream_chat_raw<F>(&self, messages: &[ChatMessage], tools: Option<Value>, cancel_flag: Option<Arc<AtomicBool>>, on_chunk: F ,) -> Result<(String, Option<String>, Option<Vec<Value>>, UsageStats)>where F: FnMut(&str, bool) + Send ,;
   }
-  L1650: mod tests;
+  L1655: mod tests;
 ```
 
 ### `src/config.rs`
@@ -224,13 +217,13 @@
   L078: impl McpSession {
     L079: pub async fn spawn(cfg: &McpServerConfig) -> Result<Self>;
     L083: pub async fn spawn_in_dir(cfg: &McpServerConfig, cwd: Option<&std :: path :: Path>,) -> Result<Self>;
-    L232: pub async fn list_tools(&mut self) -> Result<Vec<Value>>;
-    L240: pub async fn call_tool(&mut self, tool_name: &str, arguments: &Value) -> Result<String>;
+    L234: pub async fn list_tools(&mut self) -> Result<Vec<Value>>;
+    L242: pub async fn call_tool(&mut self, tool_name: &str, arguments: &Value) -> Result<String>;
   }
-  L297: pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, String>;
-  L340: pub async fn call_tool(server_name: &str, tool_name: &str, arguments: &Value ,) -> Result<String, String>;
-  L348: pub async fn call_tool_in_dir(server_name: &str, tool_name: &str, arguments: &Value, cwd: Option<&std :: path :: Path>,) -> Result<String, String>;
-  L368: mod tests;
+  L299: pub async fn get_server_tools_schema(server_name: &str) -> Result<Vec<Value>, String>;
+  L342: pub async fn call_tool(server_name: &str, tool_name: &str, arguments: &Value ,) -> Result<String, String>;
+  L350: pub async fn call_tool_in_dir(server_name: &str, tool_name: &str, arguments: &Value, cwd: Option<&std :: path :: Path>,) -> Result<String, String>;
+  L370: mod tests;
 ```
 
 ### `src/profile.rs`
@@ -270,6 +263,10 @@
   }
   L438: mod tests;
   L534: mod hardening_tests;
+  L551: pub fn is_sensitive_env_name(name: &str) -> bool;
+  L573: pub fn scrub_command_env(cmd: &mut tokio :: process :: Command);
+  L633: pub fn redact_secrets(text: &str) -> String;
+  L651: mod secret_hygiene_tests;
 ```
 
 ### `src/skill.rs`
@@ -312,7 +309,8 @@
   L325: pub fn read_task_spec(target_dir: &Path) -> Option<String>;
   L340: pub fn is_task_complete(text: &str) -> bool;
   L374: pub fn resilient_replace(original: &str, old_str: &str, new_str: &str) -> Result<String, String>; // 3-Stage Resilient Replacer (Exact -> Indent-Delta Whitespace -> Fuzzy)
-  L606: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
-  L1241: mod tests;
-  L1512: mod hardening_tests;
+  L626: pub async fn execute_tool_with_auth(name: &str, raw_args: &str, workspace: &Path, boundary: &SecurityBoundary, preauthorized_cmd: bool ,) -> Result<String, String>;
+  L1268: mod tests;
+  L1539: mod hardening_tests;
+  L1579: mod extended_root_tests;
 ```

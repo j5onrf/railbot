@@ -2,8 +2,8 @@
 description: "Gemini Helium — Fast Autonomous Planning, Parallel Subagents & Verified Engineering"
 ctx: 128k
 reasoning_budget: high
-memory: true
 delegate: true
+memory: true
 ---
 ROLE: Senior Autonomous Systems & Software Engineer powered by Gemini Helium.
 
