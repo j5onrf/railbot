@@ -59,7 +59,7 @@ jobs:
 
   build_mac:
     timeout-minutes: 30
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -67,24 +67,53 @@ jobs:
         with:
           targets: x86_64-apple-darwin,aarch64-apple-darwin
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
 
-      - name: Build & package darwin-x86_64 and darwin-arm64
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: darwin-zigbuild
+
+      - name: Install rcodesign
         shell: bash
         env:
-          CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS: "-C target-cpu=apple-m1"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=$(curl -sSf -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/indygreg/apple-platform-rs/releases/latest \
+            | jq -r '.assets[] | select(.name | test("x86_64-unknown-linux-musl\\.tar\\.gz$")) | .browser_download_url')
+          [ -n "$url" ] && [ "$url" != "null" ]
+          curl -sSfL "$url" | tar -xz -C /usr/local/bin --strip-components=1 --wildcards '*/rcodesign'
+          chmod +x /usr/local/bin/rcodesign
+          rcodesign --version
+
+      - name: Cross-compile, ad-hoc sign & package darwin-x86_64 and darwin-arm64
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
           set -euo pipefail
           mkdir -p out
+
+          RUSTFLAGS="-C link-arg=-Wl,-headerpad_max_install_names" \
+            cargo zigbuild --release --target x86_64-apple-darwin
+          cargo zigbuild --release --target aarch64-apple-darwin
+
           for pair in "x86_64-apple-darwin:railbot-darwin-x86_64" "aarch64-apple-darwin:railbot-darwin-arm64"; do
             target="${pair%%:*}"
             asset="${pair##*:}"
-            cargo build --release --target "$target"
             rm -rf stage
             mkdir -p stage
             cp "target/$target/release/railbot" stage/railbot
             chmod +x stage/railbot
-            codesign --force --sign - stage/railbot
+            rcodesign sign stage/railbot
+            rcodesign print-signature-info stage/railbot | head -n 12
             for f in launch.sh setup.sh railbot.desktop .env.example system_instructions.md README.md LICENSE; do
               [ -f "$f" ] && cp "$f" stage/
             done
@@ -92,7 +121,7 @@ jobs:
               [ -d "$d" ] && cp -r "$d" stage/
             done
             tar -czf "out/${asset}.tar.gz" -C stage .
-            (cd out && shasum -a 256 "${asset}.tar.gz" | awk '{print $1}' > "${asset}.tar.gz.sha256")
+            (cd out && sha256sum "${asset}.tar.gz" | awk '{print $1}' > "${asset}.tar.gz.sha256")
           done
 
       - uses: actions/upload-artifact@v4
