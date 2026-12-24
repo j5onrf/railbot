@@ -46,10 +46,12 @@
     "scrollbar": "rail",
     "hud_pills": "off",
     "composer_mode": "full",
-    "hover": "#2e3033",
+    "hover": "#303030",
     "composer_border": "transparent",
-    "active_bg": "#282a2c",
+    "active_bg": "#2a2a2a",
     "active_border": "transparent",
+    "sidebar_border": "#242425",
+    "active_radius": "12px",
     "id": "custom:aistudio",
     "source": "custom"
   },
@@ -257,14 +259,14 @@
   {
     "name": "Noctalia",
     "mode": "dark",
-    "bg": "#1c2021",
-    "panel": "#212527",
-    "card": "#262b2c",
-    "border": "#626b6d",
-    "text": "#f2f3f3",
-    "muted": "#b0b4b5",
-    "accent": "#98afb3",
-    "cyan": "#8d99a5",
+    "bg": "#131313",
+    "panel": "#1b1b1b",
+    "card": "#1f1f1f",
+    "border": "#474747",
+    "text": "#e2e2e2",
+    "muted": "#c6c6c6",
+    "accent": "#ffffff",
+    "cyan": "#c6c6c6",
     "id": "custom:noctalia",
     "source": "custom"
   },
@@ -409,7 +411,7 @@
   });
 
   const STORE = {
-    version: "0.9.46",
+    version: "0.9.47",
     activeName: "kanban",
     provider: {
       kind: "llama-server",
