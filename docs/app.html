@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="demo-shim.js?v=7745133470"></script>
+  <script src="demo-shim.js?v=4e3c4e6d25"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" media="print" onload="this.media='all'" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Google+Sans+Flex:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -2913,7 +2913,15 @@ function createEmpty() {
 
   d.querySelector(is3d ? ".hg3d" : ".empty-icon")?.addEventListener("dblclick", () => {
     window.getSelection()?.removeAllRanges();
-    applyAppearance({ greeting: is3d ? "off" : "3d-static" });
+    if (is3d) {
+      try { localStorage.setItem("rb_prev_greeting", grMode); } catch {}
+      applyAppearance({ greeting: "off" });
+    } else {
+      let prev = "";
+      try { prev = localStorage.getItem("rb_prev_greeting") || ""; } catch {}
+      const g = normGr(prev);
+      applyAppearance({ greeting: g === "off" ? DEFAULT_APPEARANCE.greeting : g });
+    }
   });
   return d;
 }
@@ -6660,7 +6668,12 @@ $("btn-save-file").onclick = async () => {
 $("btn-close-file").onclick = () => { resetFileModal(); $("modal-file").classList.remove("open"); };
 $("btn-copy-file").onclick = async () => {
   const text = $("mf-edit").style.display !== "none" ? $("mf-edit").value : ($("mf-body").dataset.copyText ?? ($("mf-body").textContent || ""));
-  await navigator.clipboard.writeText(text);
+  const copyScope = $("btn-copy-file").closest(".modal-card, .modal-box, .modal, .dialog, [role='dialog'], [id^='modal']");
+  const diffRows = copyScope ? copyScope.querySelectorAll(".diff-line") : [];
+  const copyText = diffRows.length
+    ? ([...diffRows].filter((el) => !el.classList.contains("del")).map((el) => el.children[1]?.textContent ?? "").join("\n") || text)
+    : text;
+  await navigator.clipboard.writeText(copyText);
   const b = $("btn-copy-file");
   b.textContent = "Copied!";
   setTimeout(() => { b.textContent = "Copy"; }, 1500);
