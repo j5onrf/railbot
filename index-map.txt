@@ -49,12 +49,11 @@
 #   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
 #   ├── projects/gem35/threejs_test.html - Local Three.js Test Cube
 #   ├── projects/nemo/bst.py             - class TreeNode:
-#   ├── projects/qwen4/math_demo.py      - """Math demo: prime checking utilities."""
-#   ├── projects/qwen4/test_calc.py      - """Simple calculator with add and subtract."""
 #   ├── railbot.desktop                  - [Desktop Entry]
 #   ├── scripts/build_demo.py            - #!/usr/bin/env python3
 #   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot — Rust AI Coding Agent &amp; Local LLM
 #   ├── setup.sh                         - #!/usr/bin/env bash
+#   ├── skills/caveman5.md               - Caveman 5 terse output mode (ASD-STE100).
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
 #   ├── src/client.rs                    - types: UsageStats, ChatMessage, LlmClient
@@ -65,7 +64,7 @@
 #   ├── src/profile.rs                   - types: ReasoningSetting, Profile
 #   ├── src/security.rs                  - types: SecurityBoundary
 #   ├── src/skill.rs                     - types: Skill
-#   ├── src/state.rs                     - types: CompactCmd, WorkspaceSession
+#   ├── src/state.rs                     - types: CompactCmd, WorkspaceSession, MilestoneStatus
 #   ├── src/tools.rs                     - fn: is_env_tool_blocked, is_read_only_tool, get_tools_schema
 #   ├── src/ui.html                      - --bg: #0c0c0e;
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
@@ -132,17 +131,17 @@
   L979: impl Default for RailConfig {
     L980: fn default() -> Self;
   }
-  L10051: async fn main() -> Result<()>;
-  L10080: mod updater_tests;
-  L10121: mod tests;
-  L12114: mod voice_tests;
-  L12358: mod reasoning_resolve_tests;
-  L12374: mod chat_cfg_tests;
-  L12421: mod atomic_perm_tests;
-  L12518: mod profile_route_tests;
-  L12574: mod noctalia_theme_tests;
-  L12601: mod theme_passthrough_tests;
-  L13407: mod dispatch_tests;
+  L10618: async fn main() -> Result<()>;
+  L10647: mod updater_tests;
+  L10688: mod tests;
+  L12681: mod voice_tests;
+  L12925: mod reasoning_resolve_tests;
+  L12941: mod chat_cfg_tests;
+  L12988: mod atomic_perm_tests;
+  L13085: mod profile_route_tests;
+  L13141: mod noctalia_theme_tests;
+  L13168: mod theme_passthrough_tests;
+  L13974: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
@@ -291,10 +290,28 @@
   L119: pub fn load_workspace_session(workspace: &Path) -> WorkspaceSession;
   L126: pub fn save_workspace_session(workspace: &Path, session: &WorkspaceSession);
   L132: pub fn clear_workspace_session(workspace: &Path);
-  L481: pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>, keep_turns: usize ,) -> usize;
-  L612: pub fn auto_compact_if_needed(workspace: &Path, history: &mut Vec<ChatMessage>, used_tokens: usize, max_ctx: usize ,) -> usize;
-  L624: mod tests;
-  L773: mod history_perm_tests;
+  L136: pub enum MilestoneStatus { Pending, Done, Failed }
+  L144: pub struct GoalMilestone { pub id: usize, pub title: String, pub status: MilestoneStatus, ... (5 fields) }
+  L155: pub struct GoalState { pub objective: String, pub verify_cmd: Option<String>, pub milestones: Vec<GoalMilestone>, ... (6 fields) }
+  L170: pub enum GoalCmd { Start { .. }, Resume, Status, Stop, Clear }
+  L182: pub fn goal_file_path(workspace: &Path) -> PathBuf;
+  L186: pub fn load_goal_state(workspace: &Path) -> Option<GoalState>;
+  L192: pub fn save_goal_state(workspace: &Path, goal: &GoalState) -> std :: io :: Result<()>;
+  L198: pub fn clear_goal_state(workspace: &Path) -> std :: io :: Result<()>;
+  L230: pub fn parse_goal_cmd(raw: &str) -> Option<GoalCmd>;
+  L289: pub fn parse_goal_plan(objective: &str, user_verify: Option<String>, raw_reply: &str) -> GoalState;
+  L353: pub fn build_goal_plan_prompt(objective: &str, user_verify: Option<&str>) -> String;
+  L370: pub fn build_milestone_prompt(goal: &GoalState, current: &GoalMilestone) -> String;
+  L405: pub fn extract_discovery_note(reply: &str) -> Option<String>;
+  L422: pub fn truncate_chars(s: &str, max_chars: usize) -> String;
+  L430: pub fn command_output_succeeded(out: &str) -> bool;
+  L441: pub fn push_goal_discovery(goal: &mut GoalState, note: String);
+  L452: pub fn format_goal_status(goal: &GoalState) -> String;
+  L831: pub fn compact_messages(workspace: Option<&Path>, history: &mut Vec<ChatMessage>, keep_turns: usize ,) -> usize;
+  L962: pub fn auto_compact_if_needed(workspace: &Path, history: &mut Vec<ChatMessage>, used_tokens: usize, max_ctx: usize ,) -> usize;
+  L974: mod tests;
+  L1123: mod history_perm_tests;
+  L1144: mod goal_tests;
 ```
 
 ### `src/tools.rs`
