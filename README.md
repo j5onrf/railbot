@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.51.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.52.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -135,7 +135,7 @@ RailBot never fetches external web fonts. If a theme's typeface is installed loc
 | **Aistudio** | `Inter Variable`, `Inter` | [Inter](https://rsms.me/inter/) (SIL OFL) |
 | **T3dark** | `Geist` | [Geist](https://vercel.com/font) (SIL OFL) |
 | **ChatGPT** | `Söhne`, `OpenAI Sans`, `DM Sans` | [DM Sans](https://fonts.google.com/specimen/DM+Sans) (SIL OFL twin) |
-| **Claude / Light** | `Anthropic Sans`, `Styrene B`, `Plus Jakarta Sans` | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (SIL OFL twin) |
+| **Claude / Light (greeting)** | `Anthropic Serif`, `Source Serif 4`, `Newsreader` | [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4) (SIL OFL twin) |
 
 Run `fc-cache -fv` after placing `.ttf`/`.otf` files in `~/.local/share/fonts/`.
 

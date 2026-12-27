@@ -34,10 +34,6 @@ SHIM_TEMPLATE = r"""(() => {
       cur.zoom = 110;
       changed = true;
     }
-    if (!cur.greeting) {
-      cur.greeting = "3d";
-      changed = true;
-    }
     if (changed) localStorage.setItem(key, JSON.stringify(cur));
   } catch {}
 
