@@ -3762,10 +3762,6 @@ impl BuiltinColors {
             "primary": self.accent, "secondary": self.cyan
         })
     }
-
-    fn preview(self) -> Value {
-        json!({ "bg": self.bg, "accent": self.accent, "cyan": self.cyan })
-    }
 }
 
 struct BuiltinPalette {

@@ -414,9 +414,9 @@
     "letter_spacing": "-0.005em",
     "heading_tracking": "-0.018em",
     "line_height": "1.58",
-    "sidebar": "detailed",
+    "sidebar": "compact",
     "right_rail": "autohide",
-    "micro_bots": "vector",
+    "micro_bots": "bot",
     "brand_bot": "perplexity",
     "id": "custom:perplexity",
     "source": "custom"
@@ -577,7 +577,7 @@
   });
 
   const STORE = {
-    version: "0.9.52",
+    version: "0.9.53",
     activeName: "kanban",
     provider: {
       kind: "llama-server",
