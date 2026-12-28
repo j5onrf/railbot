@@ -2,7 +2,6 @@
 description: "Ling-3.0-tiny Autonomous Systems Engineer"
 adapters: true
 reasoning_budget: 350
-ctx: 8k
 ---
 ROLE: Ling-3.0-tiny Autonomous Systems & Software Engineer.
 

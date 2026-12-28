@@ -2234,8 +2234,8 @@ fn derive_auto_labels_in(
         return Vec::new();
     };
     let (fm, _) = split_frontmatter(&raw);
-    for (k, v) in fm {
-        if matches!(k, "label" | "labels") {
+    for (k, v) in &fm {
+        if matches!(*k, "label" | "labels") {
             let mut list = Vec::new();
             for item in v.trim_matches(['[', ']']).split(',') {
                 if let Some(lbl) = sanitize_label(item.trim_matches(['\"', '\'', ' '])) {
@@ -2254,10 +2254,24 @@ fn derive_auto_labels_in(
     if !prof.mcp_servers.is_empty() {
         list.push("mcp".into());
     } else {
+        let is_cloud_provider = cfg
+            .project_providers
+            .get(project)
+            .map(String::as_str)
+            .or_else(|| {
+                fm.iter()
+                    .find(|(k, _)| *k == "provider")
+                    .map(|(_, v)| v.trim().trim_matches(['"', '\'']))
+            })
+            .map(|p| {
+                let u = p.trim().to_ascii_uppercase();
+                !u.is_empty() && u != "LOCAL"
+            })
+            .unwrap_or(false);
         match prof.tier {
             ToolTier::PureBash => list.push("purebash".into()),
             ToolTier::Core4 => list.push("cloud".into()),
-            ToolTier::Smol => list.push("local".into()),
+            ToolTier::Smol => list.push(if is_cloud_provider { "cloud" } else { "local" }.into()),
         }
     }
     if is_call_linked(root, cfg, project, prof_name)
@@ -11721,6 +11735,28 @@ hi",
         );
         assert_eq!(
             cfg.project_labels.get("gem4").unwrap(),
+            &vec!["cloud".to_string()]
+        );
+
+        // Regression: Smol (6-tool) profile on a cloud provider must label "cloud", not "local"
+        fs::write(
+            tmp.join("profiles/gem-smol.md"),
+            "---\ndescription: \"Cloud smol\"\nprovider: GEMINI\n---\nBody\n",
+        )
+        .unwrap();
+        fs::create_dir_all(tmp.join("projects/hcloud")).unwrap();
+        WorkspaceConfig {
+            is_agent: true,
+            profile_name: "gem-smol".into(),
+            tier: ToolTier::Smol,
+            adapters: false,
+            delegate: false,
+        }
+        .save(tmp.join("projects/hcloud"))
+        .unwrap();
+        apply_auto_labels(&tmp, &mut cfg);
+        assert_eq!(
+            cfg.project_labels.get("hcloud").unwrap(),
             &vec!["cloud".to_string()]
         );
         let _ = fs::remove_dir_all(&tmp);
