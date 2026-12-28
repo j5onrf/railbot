@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.54.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.55.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -130,6 +130,7 @@ RailBot never fetches external web fonts. If a theme's typeface is installed loc
 | **T3dark** | `Geist` | [Geist](https://vercel.com/font) (SIL OFL) |
 | **ChatGPT** | `Söhne`, `OpenAI Sans`, `DM Sans` | [DM Sans](https://fonts.google.com/specimen/DM+Sans) (SIL OFL twin) |
 | **Claude / Light (greeting)** | `Anthropic Serif`, `Source Serif 4`, `Newsreader` | [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4) (SIL OFL twin) |
+| **DeepSeek** | `Liberation Sans`, `-apple-system`, `Segoe UI` | [Liberation Sans](https://github.com/liberationfonts/liberation-fonts) (SIL OFL / Preinstalled on Linux) |
 
 Run `fc-cache -fv` after placing `.ttf`/`.otf` files in `~/.local/share/fonts/`.
 
