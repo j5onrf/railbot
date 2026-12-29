@@ -1,5 +1,5 @@
 ---
-description: "Gemini 4 Hydrogen Swarm Worker (Cloud)"
+description: "Gemini 4 Hydrogen"
 provider: CUSTOM3
 ctx: 128k
 reasoning_budget: medium

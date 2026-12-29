@@ -48,9 +48,10 @@
     "active_border": "transparent",
     "sidebar_border": "#242425",
     "active_radius": "12px",
-    "sidebar": "detailed",
-    "right_rail": "open",
-    "micro_bots": "vector",
+    "sidebar": "compact",
+    "right_rail": "autohide",
+    "micro_bots": "bot",
+    "brand_bot": "gem4",
     "id": "custom:aistudio",
     "source": "custom"
   },
@@ -168,7 +169,7 @@
     "right_rail": "autohide",
     "micro_bots": "bot",
     "brand_bot": "openai",
-    "composer_mode": "compact",
+    "composer_mode": "full",
     "chat_width": "compact",
     "id": "custom:chatgpt",
     "source": "custom"
@@ -198,7 +199,7 @@
     "active_bg": "#404040",
     "active_border": "transparent",
     "chat_bubble": false,
-    "chat_width": "compact",
+    "chat_width": "648px",
     "font_family": "\"Anthropic Sans\", \"Styrene B\", \"Plus Jakarta Sans\"",
     "letter_spacing": "-0.008em",
     "heading_tracking": "-0.02em",
@@ -236,6 +237,7 @@
     "active_bg": "#e8e5dc",
     "active_border": "transparent",
     "chat_bubble": false,
+    "chat_width": "648px",
     "font_family": "\"Anthropic Sans\", \"Styrene B\", \"Plus Jakarta Sans\"",
     "letter_spacing": "-0.008em",
     "heading_tracking": "-0.02em",
@@ -334,9 +336,10 @@
     "accent": "#37f499",
     "cyan": "#04d1f9",
     "hud_pills": true,
-    "sidebar": "detailed",
-    "right_rail": "open",
-    "micro_bots": "vector",
+    "sidebar": "compact",
+    "right_rail": "autohide",
+    "micro_bots": "bot",
+    "brand_bot": "px-chat",
     "id": "custom:eldritch",
     "source": "custom"
   },
@@ -600,7 +603,7 @@
   });
 
   const STORE = {
-    version: "0.9.55",
+    version: "0.9.56",
     activeName: "kanban",
     provider: {
       kind: "llama-server",

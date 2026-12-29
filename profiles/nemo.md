@@ -1,5 +1,5 @@
 ---
-description: "NVIDIA Nemotron Ultra & Lightning Autonomous Systems Architect"
+description: "Nemotron Ultra & Lightning"
 core4: true
 ctx: 65536
 reasoning_budget: medium

@@ -1,5 +1,5 @@
 ---
-description: "Qwen4 35B-A3B Kanban Worker (mcp:kanzo)"
+description: "Qwen4 35B-A3B"
 adapters: true
 reasoning_budget: 500
 mcp: kanzo

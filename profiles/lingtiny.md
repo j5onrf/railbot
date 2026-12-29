@@ -1,5 +1,5 @@
 ---
-description: "Ling-3.0-tiny Autonomous Systems Engineer"
+description: "Ling-3.0-tiny"
 adapters: true
 reasoning_budget: 350
 ---

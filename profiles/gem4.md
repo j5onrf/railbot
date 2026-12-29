@@ -1,5 +1,5 @@
 ---
-description: "Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering"
+description: "Gemini 4 Hydrogen"
 ctx: 128k
 reasoning_budget: high
 ---

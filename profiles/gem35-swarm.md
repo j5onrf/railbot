@@ -1,5 +1,5 @@
 ---
-description: "Gemini 3.5 Flash Lite Swarm Worker (Cloud)"
+description: "Gemini 3.5 Flash Lite"
 reasoning_budget: medium
 provider: GEMINI
 ctx: 64k

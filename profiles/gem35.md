@@ -1,5 +1,5 @@
 ---
-description: "Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer"
+description: "Gemini 3.5 Flash Lite"
 reasoning_budget: low
 provider: GEMINI
 ---

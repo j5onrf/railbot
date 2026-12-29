@@ -1,5 +1,5 @@
 ---
-description: "Swift-Qwen4 35B-A3B Autonomous Systems Engineer"
+description: "Swift-Qwen4 35B-A3B"
 adapters: true
 reasoning_budget: 750
 ---

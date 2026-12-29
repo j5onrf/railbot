@@ -1,5 +1,5 @@
 ---
-description: "Gemini Helium — Fast Autonomous Planning, Parallel Subagents & Verified Engineering"
+description: "Gemini Helium"
 provider: CUSTOM4
 ctx: 128k
 reasoning_budget: high

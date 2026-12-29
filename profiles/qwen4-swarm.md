@@ -1,5 +1,5 @@
 ---
-description: "Swift-Qwen4 35B-A3B Swarm Worker (mcp:context-mode)"
+description: "Swift-Qwen4 35B-A3B"
 reasoning_budget: 1000
 provider: LOCAL
 mcp_tools: ctx_index, ctx_search, ctx_stats

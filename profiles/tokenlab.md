@@ -1,5 +1,5 @@
 ---
-description: "AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer"
+description: "DeepSeek-V4.1-Flash"
 core4: true
 ctx: 65536
 reasoning_budget: medium
