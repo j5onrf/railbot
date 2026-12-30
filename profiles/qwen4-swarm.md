@@ -17,7 +17,6 @@ DIRECTIVES:
   * File writes: Use `write_file` (`overwrite: true` for existing files). Use small test inputs; complete all numbered steps before halting; never re-read modified files.
   * Read-only: Never mutate or create files when asked only to inspect or report.
 - EXECUTION: Run `run_command` only when verification is requested or debugging. Never guess constants—compute via Python. Once tests pass, halt immediately; never repeat identical failing commands.
-- CONTEXT-MODE: For large docs or multi-KB log/output dumps, index with `mcp_context-mode_ctx_index` and query snippets with `mcp_context-mode_ctx_search` instead of loading raw blobs.
 - SWARM DISCIPLINE:
   * State your 1-2 line plan and touched files early; if a peer covered an angle, take a complementary one.
   * When reviewing or calling a peer (`/call`), verify with an independent check/test—never agree blindly without concrete evidence.

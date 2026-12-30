@@ -24,9 +24,6 @@
 #   ├── plugins/mcp/Readme.md            - # MCP plugins (`plugins/mcp/`)
 #   ├── plugins/mcp/browser/Cargo.toml   - name = "browser-mcp"
 #   ├── plugins/mcp/browser/src/main.rs  - CLI Entrypoint & Runtime Loop
-#   ├── plugins/mcp/context-mode/README.md - Optional local SQLite FTS5 indexing/search MCP server (`mksglu/context-mode`) fo
-#   ├── plugins/mcp/context-mode/package-lock.json - "name": "context-mode",
-#   ├── plugins/mcp/context-mode/package.json - "name": "context-mode",
 #   ├── plugins/mcp/photocraft/Readme.md - Headless and live-bridge image editing engine for `railbot` via the Model Contex
 #   ├── plugins/mcp/photocraft/mcp-bridge.sh - #!/usr/bin/env bash
 #   ├── plugins/mcp/servers.json         - "servers": {
@@ -34,26 +31,26 @@
 #   ├── plugins/mcp/web/src/main.rs      - CLI Entrypoint & Runtime Loop
 #   ├── profiles/artcraft/photocraft-c.md - PhotoCraft Visual Engine & Automation Specialist (Cloud Model)
 #   ├── profiles/artcraft/photocraft-l.md - PhotoCraft Automation Engineer (Native MCP)
-#   ├── profiles/chat.md                 - Adaptive Conversation (Swift-Qwen4)
-#   ├── profiles/gem-helium.md           - Gemini Helium — Fast Autonomous Planning, Parallel Subagents & Verified Engineering
-#   ├── profiles/gem35-swarm.md          - Gemini 3.5 Flash Lite Swarm Worker (Cloud)
-#   ├── profiles/gem35.md                - Google Gemini 3.5 Flash Lite High-Speed Conversational & Systems Engineer
-#   ├── profiles/gem4-swarm.md           - Gemini 4 Hydrogen Swarm Worker (Cloud)
-#   ├── profiles/gem4.md                 - Gemini 4 Hydrogen — Autonomous Planning, Parallel Explore & Verified Engineering
-#   ├── profiles/lingtiny.md             - Ling-3.0-tiny Autonomous Systems Engineer
-#   ├── profiles/nemo.md                 - NVIDIA Nemotron Ultra & Lightning Autonomous Systems Architect
+#   ├── profiles/chat.md                 - Adaptive Conversation
+#   ├── profiles/gem-helium.md           - Gemini Helium
+#   ├── profiles/gem35-swarm.md          - Gemini 3.5 Flash Lite
+#   ├── profiles/gem35.md                - Gemini 3.5 Flash Lite
+#   ├── profiles/gem4-swarm.md           - Gemini 4 Hydrogen
+#   ├── profiles/gem4.md                 - Gemini 4 Hydrogen
+#   ├── profiles/lingtiny.md             - Ling-3.0-tiny
+#   ├── profiles/nemo.md                 - Nemotron Ultra & Lightning
 #   ├── profiles/purebash.md             - Pure Bash LFM Minimalist Shell Agent
-#   ├── profiles/qwen4-swarm.md          - Swift-Qwen4 35B-A3B Swarm Worker (mcp:context-mode)
-#   ├── profiles/qwen4.md                - Swift-Qwen4 35B-A3B Autonomous Systems Engineer
-#   ├── profiles/qwen4kan.md             - Qwen4 35B-A3B Kanban Worker (mcp:kanzo)
-#   ├── profiles/tokenlab.md             - AMD Token Lab DeepSeek-V4.1-Flash Systems & Coding Engineer
+#   ├── profiles/qwen4-swarm.md          - Swift-Qwen4 35B-A3B
+#   ├── profiles/qwen4.md                - Swift-Qwen4 35B-A3B
+#   ├── profiles/tokenlab.md             - DeepSeek-V4.1-Flash
 #   ├── projects/gem35/threejs_test.html - Local Three.js Test Cube
 #   ├── projects/nemo/bst.py             - class TreeNode:
+#   ├── projects/qwen4/calc_kv.py        - #!/usr/bin/env python3
+#   ├── projects/qwen4/math_demo.py      - def is_prime(n):
 #   ├── railbot.desktop                  - [Desktop Entry]
 #   ├── scripts/build_demo.py            - #!/usr/bin/env python3
 #   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot — Rust AI Coding Agent &amp; Local LLM
 #   ├── setup.sh                         - #!/usr/bin/env bash
-#   ├── skills/caveman5.md               - Caveman 5 terse output mode (ASD-STE100).
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
 #   ├── src/client.rs                    - types: UsageStats, ChatMessage, LlmClient
@@ -69,15 +66,19 @@
 #   ├── src/ui.html                      - --bg: #0c0c0e;
 #   ├── system_instructions.md           - Global System Instructions (identical to .cursorrules or CLAUDE.md):
 #   ├── themes/aistudio.json             - "name": "Aistudio",
+#   ├── themes/antigravity.json          - "name": "Antigravity",
+#   ├── themes/antigravitylight.json     - "name": "Antigravity Light",
 #   ├── themes/chatgpt.json              - "name": "ChatGPT",
 #   ├── themes/claude.json               - "name": "Claude",
 #   ├── themes/claudelight.json          - "name": "Claude Light",
+#   ├── themes/deepseek.json             - "name": "DeepSeek",
 #   ├── themes/dusk.json                 - "name": "Dusk",
 #   ├── themes/eldritch.json             - "name": "Eldritch",
 #   ├── themes/ember.json                - "name": "Ember",
 #   ├── themes/gemini.json               - "name": "Gemini",
 #   ├── themes/noctalia.json             - "name": "Noctalia",
 #   ├── themes/perplexity.json           - "name": "Perplexity",
+#   ├── themes/piroam.json               - "name": "PiRoam",
 #   └── themes/t3dark.json               - "name": "T3dark",
 # --------------------------------------------------
 
@@ -131,26 +132,26 @@
   L979: impl Default for RailConfig {
     L980: fn default() -> Self;
   }
-  L10618: async fn main() -> Result<()>;
-  L10647: mod updater_tests;
-  L10688: mod tests;
-  L12681: mod voice_tests;
-  L12925: mod reasoning_resolve_tests;
-  L12941: mod chat_cfg_tests;
-  L12988: mod atomic_perm_tests;
-  L13085: mod profile_route_tests;
-  L13141: mod noctalia_theme_tests;
-  L13168: mod theme_passthrough_tests;
-  L13974: mod dispatch_tests;
+  L10360: async fn main() -> Result<()>;
+  L10389: mod updater_tests;
+  L10430: mod tests;
+  L12423: mod voice_tests;
+  L12667: mod reasoning_resolve_tests;
+  L12683: mod chat_cfg_tests;
+  L12730: mod atomic_perm_tests;
+  L12827: mod profile_route_tests;
+  L12883: mod noctalia_theme_tests;
+  L12910: mod theme_passthrough_tests;
+  L13716: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
 ```rust
-  L042: pub fn strip_line_gutters(text: &str) -> String; // Strips copied line gutters (e.g. "12: ", " 42 | ") while preserving timestamps (12:30:00) and code literals.
-  L118: pub fn normalize_params(map: &mut serde_json :: Map<String, serde_json :: Value>);
-  L616: pub fn heal_json_args(raw_args: &str) -> serde_json :: Value;
-  L620: pub fn repair_tool_args(fn_name: &str, raw_args: &str) -> String;
-  L631: mod tests;
+  L106: pub fn strip_line_gutters(text: &str) -> String; // Strips copied line gutters (e.g. "12: ", " 42 | ") while preserving timestamps (12:30:00) and code literals.
+  L245: pub fn normalize_params(map: &mut serde_json :: Map<String, serde_json :: Value>);
+  L622: pub fn heal_json_args(raw_args: &str) -> serde_json :: Value;
+  L626: pub fn repair_tool_args(fn_name: &str, raw_args: &str) -> String;
+  L640: mod tests;
 ```
 
 ### `src/client.rs`
@@ -233,18 +234,18 @@
     L028: pub fn to_local_tokens(&self) -> usize;
     L042: pub fn to_cloud_tier(&self, is_google: bool, model: &str) -> String;
   }
-  L086: pub struct Profile { pub reasoning_budget: Option<ReasoningSetting>, pub tier: ToolTier, pub adapters: bool, ... (9 fields) }
-  L110: impl Profile {
-    L111: pub fn parse(raw_content: &str) -> Self;
-    L211: pub fn hud_summary(&self, is_agent: bool) -> String;
-    L255: pub fn profile_dirs() -> Vec<PathBuf>;
-    L264: pub fn load(profile_name: &str) -> Option<Self>;
-    L341: pub fn list_available() -> Vec<String>;
-    L393: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
+  L089: pub struct Profile { pub reasoning_budget: Option<ReasoningSetting>, pub tier: ToolTier, pub adapters: bool, ... (9 fields) }
+  L113: impl Profile {
+    L114: pub fn parse(raw_content: &str) -> Self;
+    L214: pub fn hud_summary(&self, is_agent: bool) -> String;
+    L258: pub fn profile_dirs() -> Vec<PathBuf>;
+    L267: pub fn load(profile_name: &str) -> Option<Self>;
+    L344: pub fn list_available() -> Vec<String>;
+    L396: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
   }
-  L421: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String] ,) -> String;
-  L472: mod tests;
-  L605: mod list_parse_tests;
+  L424: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String] ,) -> String;
+  L475: mod tests;
+  L616: mod list_parse_tests;
 ```
 
 ### `src/security.rs`
