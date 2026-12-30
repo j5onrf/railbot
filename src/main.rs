@@ -2921,14 +2921,15 @@ fn compute_diff(old_text: &str, new_text: &str) -> DiffPayload {
             text: old_lines[prefix - 1].to_string(),
         });
     }
-    for (i, l) in removed.iter().take(12).enumerate() {
+    // shortcut: cap diff preview lines at 200 per side; true totals remain in adds/rems
+    for (i, l) in removed.iter().take(200).enumerate() {
         lines.push(DiffLine {
             kind: "del".into(),
             num: prefix + i + 1,
             text: (*l).to_string(),
         });
     }
-    for (i, l) in added.iter().take(12).enumerate() {
+    for (i, l) in added.iter().take(200).enumerate() {
         lines.push(DiffLine {
             kind: "add".into(),
             num: prefix + i + 1,
@@ -4574,7 +4575,7 @@ fn clean_project_dir(proj_dir: &Path) -> Result<usize> {
 fn export_session_markdown(sess: &SessionState) -> Result<(String, String)> {
     let filename = "chat.md";
     let file_path = sess.workspace.join(".rs/transcripts").join(filename);
-    let mut md = format!("# RailBot Transcript — {}\n\n", sess.project_name);
+    let mut md = format!("# Transcript — {}\n\n", sess.project_name);
     for item in &sess.ui_history {
         match item.role.as_str() {
             "user" => {
@@ -10663,9 +10664,21 @@ mod tests {
         };
         let (rel, md) = export_session_markdown(&sess).unwrap();
         assert_eq!(rel, ".rs/transcripts/chat.md");
-        assert!(md.contains("# RailBot Transcript"));
+        assert!(md.contains("# Transcript — "));
         assert!(tmp.join(&rel).is_file());
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_compute_diff_preserves_full_adds_and_more_than_12_lines() {
+        let new_txt = (1..=25)
+            .map(|i| format!("line {i}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let d = compute_diff("", &new_txt);
+        assert_eq!(d.adds, 25);
+        assert_eq!(d.rems, 0);
+        assert_eq!(d.lines.len(), 25);
     }
 
     #[test]
