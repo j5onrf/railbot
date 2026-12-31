@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <strong>Fast, self-contained Rust AI coding agent &amp; local LLM workspace built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> — git-worktree swarms, docked turn steps, isolated <code>--app=</code> previews, MCP, and Linux Bubblewrap sandboxing for GGUF (<code>llama.cpp</code>) and cloud models.</strong>
+  A Rust AI coding agent and local workspace built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a>, featuring Bubblewrap sandboxing, git worktree swarms, and MCP support for local and cloud models.
 </p>
 
 <p>
