@@ -39,3 +39,4 @@ projects/*/.git
 # Backup files
 *.bak
 *.bak.*
+demo/
