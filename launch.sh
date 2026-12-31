@@ -11,6 +11,19 @@ if [ "$(uname -s)" != "Darwin" ]; then
     ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
     mkdir -p "$DESKTOP_DIR" "$ICON_DIR"
     rm -f "$DESKTOP_DIR/rs-rail.desktop"
+    THEME_SVG=""
+    if [ -f "$HOME/.config/omarchy/current/theme/light.mode" ] || [ -f "$HOME/.local/state/omarchy/current/theme/light.mode" ]; then
+        THEME_SVG="pixel-chat-black.svg"
+    elif command -v gsettings >/dev/null 2>&1; then
+        case "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)" in
+            *prefer-dark*) THEME_SVG="pixel-chat-white.svg" ;;
+            *prefer-light*|*default*) THEME_SVG="pixel-chat-black.svg" ;;
+        esac
+    fi
+    if [ -n "$THEME_SVG" ]; then
+        [ -f "$APP_DIR/assets/$THEME_SVG" ] && ICON_SRC="$APP_DIR/assets/$THEME_SVG"
+        [ -f "$APP_DIR/assets/$THEME_SVG" ] || [ ! -f "$DATA_DIR/assets/$THEME_SVG" ] || ICON_SRC="$DATA_DIR/assets/$THEME_SVG"
+    fi
     [ -f "$ICON_SRC" ] && ln -sf "$ICON_SRC" "$ICON_DIR/railbot.svg"
 
     if [ ! -f "$DESKTOP_DIR/railbot.desktop" ] || ! grep -q "$APP_DIR/launch.sh" "$DESKTOP_DIR/railbot.desktop" 2>/dev/null; then

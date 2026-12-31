@@ -4,58 +4,58 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.58.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.59.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
 </p>
 
 <p>
-  <strong>Fast Rust AI coding agent &amp; local LLM desktop/web harness built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> — git-worktree agent swarms, parallel micro-bots, MCP, and Linux Bubblewrap sandboxing for GGUF (<code>llama.cpp</code>) and cloud models.</strong>
+  <strong>Fast, self-contained Rust AI coding agent &amp; local LLM workspace built on <a href="https://github.com/j5onrf/rs-agent">rs-agent</a> — git-worktree swarms, docked turn steps, isolated <code>--app=</code> previews, MCP, and Linux Bubblewrap sandboxing for GGUF (<code>llama.cpp</code>) and cloud models.</strong>
 </p>
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner.png" alt="RailBot — Rust AI coding agent and local LLM desktop interface" width="100%" />
+    <img alt="RailBot Desktop Interface" src="https://github.com/user-attachments/assets/2b795871-2865-4abd-a916-1da490e4aea6" width="100%" />
   </a>
 </p>
 
 <details>
-<summary><strong>Screenshots &amp; Themes (Click to view)</strong></summary>
-
-**Piroam.json**
-<img alt="screenshot-2026-12-28_13-11-14-1-default-rounded" src="https://github.com/user-attachments/assets/2b795871-2865-4abd-a916-1da490e4aea6" />
+<summary><strong>More Themes &amp; Screenshots</strong></summary>
 
 **Claude.json**
-<img alt="screenshot-2026-12-28_13-16-09-1-default-rounded" src="https://github.com/user-attachments/assets/11648ef4-0e01-413e-970f-c664569d107b" />
+<img alt="RailBot Claude Theme" src="https://github.com/user-attachments/assets/11648ef4-0e01-413e-970f-c664569d107b" width="100%" />
 
 </details>
 
 ---
 
-## Rescue on Stall
+## Quickstart
 
-When an agent stalls after two rounds of repeated errors or duplicate calls:
+Install or update to the latest version (uses prebuilt release if published, or clones/pulls `main` and builds with `cargo`):
+```bash
+curl -fsSL https://raw.githubusercontent.com/j5onrf/railbot/main/setup.sh | bash
+```
 
-- <img src="assets/icons/rescue-click.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
-- <img src="assets/icons/rescue-auto.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Auto-Escalate:** Set to **Auto** in profile settings to trigger the diagnostic step automatically.
-- <img src="assets/icons/rescue-read.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Read-Only Diagnosis:** The cloud reviewer audits the workspace read-only and passes the fix back to the local model to continue.
+Or clone and run manually:
+```bash
+git clone https://github.com/j5onrf/railbot.git ~/.config/railbot
+cd ~/.config/railbot
+./setup.sh
+```
 
----
+**Providers (`.env` & UI):** Add one or more `*_API_KEY` entries in `~/.config/railbot/.env` (`CUSTOM1`..`CUSTOM9` supported for extra OpenAI-compatible endpoints), toggle keys in **Settings → Providers**, or disable all cloud keys for local `llama.cpp` / `llama-server` on `:8080`.
 
-## Swarm Deployment
-
-Spin up isolated parallel agent teams in dedicated git worktrees:
-
-- <img src="assets/icons/swarm-cmd.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Quick Launch (`/swarm`):** Run `/swarm`, `/swarm 4`, or `/swarm gem35 4` to open Swarm setup pre-filled with 2–20 agents and matching profiles.
-- <img src="assets/icons/swarm-worktrees.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Isolated Worktrees:** One master repo plus parallel worker branches (`+ Fork` anytime), each running its own profile and diffs independently.
-- <img src="assets/icons/swarm-merge.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Review &amp; Merge:** Inspect each worker's changes in isolation, then 1-click squash-merge, discard, or delete the whole swarm atomically.
+Launch options:
+- <img src="assets/icons/launch-app.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh` opens the standalone app window
+- <img src="assets/icons/launch-web.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh web` opens in your default browser
+- <img src="assets/icons/launch-path.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh <path>` opens a specific workspace folder directly
 
 ---
 
 ## Footprint & Benchmarks
 
-Built in Rust with a single embedded `ui.html` (`~391 KB`, zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
+Built in Rust with a single embedded `ui.html` (zero bundler, zero external font/CDN requests) and `TCP_NODELAY` SSE streaming:
 
 | Metric | Measured Result |
 | :--- | :--- |
@@ -68,53 +68,38 @@ Built in Rust with a single embedded `ui.html` (`~391 KB`, zero bundler, zero ex
 
 ---
 
-## Features
+## Swarm Deployment
 
-- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The web and desktop interface (`ui.html`) is compiled directly into the executable (<1ms startup, zero external dependencies).
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Autonomous Dispatch (`dsp`):** Built-in task queue and scheduler (`1h`, `6h`, `daily`) stored per workspace in `.rs/dispatch.json`. Run jobs live in center chat or headlessly in isolated background mode, batch-execute queued tasks sequentially with `▶ Dispatch All`, inspect live diffs, and sweep completed one-off runs with 2-click `Delete All`.
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Swarm Git Worktrees (Multi-Agent):** Spin up isolated parallel git worktrees (`+ Fork`, `/swarm [profile] [2-20]`, or 1-click `Start Swarm (2..=20)`) linked to a master repo with dynamic `+`/`×` worker controls and profile inheritance. Run independent agent profiles concurrently on isolated tasks, inspect diffs in isolation, 1-click squash-merge or discard workers, and delete whole swarms with safe atomic cleanup.
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Concurrent Workspaces & Calm HUD:** Run chats and autonomous task loops across multiple projects simultaneously, with topbar runtime pills (`[ del ]`, `[ delete swarm ]`, `[ mcp ]`, `[ → N ]`, `[ ● dsp N ]`), live context/speed telemetry, and full git branch/dirty status relocated cleanly to the left-sidebar project hover card.
-- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Diffs & Inspection:** Dedicated right-sidebar **Diffs** drawer (`0 diffs` / `N diffs`) with top-right corner delta pill (`+N -M`), stretch line alignment, and `⤢` center-modal popout for wide inspection. Toggle between `Sidebar` (default, keeping chat turns compact) and `Inline` diffs in Settings.
-- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Composer & Stream UX:** Overlaid composer with `Enter` send and `Shift+Enter` newline across chat and agent workspaces, collapsible `⋯` controls, 60fps `requestAnimationFrame` token streaming with a dedicated `Stream Response` toggle (`On`/`Off`), zero-JS thread virtualization (`content-visibility: auto`), `ArrowUp`/`ArrowDown` prompt recall, 2-click `↺` turn rewind, follow-up queueing, default-on `Compact Steps` (`Glow` / `On` / `Off` — folds multi-step turns with a subtle finish border), collapsible read-only lookup groups, soft `Edge Fade` overlays, and `Auto-Hide Scrollbars`.
-- <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call` & `call_bot`):** Query another workspace read-only with `/call <project>` or configure sibling collaborator bots. Multiple peer calls execute concurrently in parallel for multi-model code review and second opinions.
-- <img src="assets/icons/feat-sub.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Single-Turn Sub-Agents (`/sub`):** Run `/sub <goal>` to delegate an isolated sub-task without keeping delegation tools enabled for later turns.
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Persistent Goals (`/goal`):** Run `/goal start <objective> [| verify: <cmd>]`, `/goal status`, `/goal resume`, `/goal stop`, or `/goal clear` to break multi-step work into `.rs/goal.json` milestones with fresh-context resets, discovery notes, and test verification.
-- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Workspace Security:** Switch between Zero Trust (`Ask`), Auto-accept edits (`Edits`), Allow All workspace (`Auto`), and Allow All global (`All`), or grant scoped **Extra Folders…** access (`extra_roots`); `.env` remains blocked unconditionally, Linux `run_command` executes inside a Bubblewrap (`bwrap`) namespace that unmaps `$HOME` and `/tmp` (exposing only the workspace, `extra_roots`, and `/dev/null`-masked `.env`), `read_file` rejects binary or oversized (> 2 MB) files, child shell/MCP spawns scrub inherited credentials (`SSH_AUTH_SOCK`, `*_API_KEY`/`*_TOKEN`/`*_SECRET`/`*_PASSWORD`/`*_CREDENTIAL`/`*_ACCESS_KEY`; explicit `servers.json` `env` preserved), and configured `.env`/env keys are redacted from command output, MCP stderr, and upstream HTTP error bodies.
-- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" /> **Themes & [Per-Theme Typography ↓](#local-fonts):** Featured `Eldritch` plus 12 curated presets (`Aistudio`, `Antigravity`, `Antigravity Light`, `ChatGPT`, `Claude`, `Claude Light`, `Dusk`, `Ember`, `Gemini`, `Perplexity`, `PiRoam`, `T3dark`). Each theme pairs optical tracking/line-height with native OS-installed brand fonts (zero web fonts or CDN latency) and falls back cleanly to `Geist`, `Inter`, or `JetBrains Mono`.
-- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bot Packs & Mark Styles:** Install custom robot avatars, pixel bots, or AI model logos from any URL (e.g. [j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots)), with finishes ranging from `Vector` and `Plush` to thin `Bot` outline marks.
-- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Multi-Key Providers & Resilience:** Toggle multiple cloud provider slots independently (or `Disable All`), route projects to dedicated slots, abort connect/retry waits in `<30ms`, and stream `↳ <model>` fallback transitions with attempted-model error summaries.
-- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Raw File Previews & Pure-Rust MCP (`plugins/mcp/`):** Open workspace `.html`/`.svg` files directly in a browser tab via `/raw/<file>` (`↗` / `↗ Browser`) or run `● Headless Check` with `browser-mcp` (`~1.2 MiB` raw CDP) alongside SSRF-hardened `web-mcp` (`~3.7 MiB`).
-- <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Lazy Mobile Voice (`/voice`):** Opt-in capture (`voice_enabled: true`, zero idle overhead) with `0o600` `.voice_token` auth, Tailscale HTTPS origin detection, and Gemini/Whisper transcription over `/api/live`.
-- <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Local Service:** Listens locally on `http://127.0.0.1:24244` (`RAILBOT_PORT` in `.env`).
+Spin up isolated parallel agent teams in dedicated git worktrees:
+
+- <img src="assets/icons/swarm-cmd.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Quick Launch (`/swarm`):** Run `/swarm`, `/swarm 4`, or `/swarm gem35 4` to launch 2–20 agents with matching profiles.
+- <img src="assets/icons/swarm-worktrees.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Isolated Worktrees:** One master repo plus parallel worker branches (`+ Fork` anytime), each with independent diffs and profiles.
+- <img src="assets/icons/swarm-merge.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Review &amp; Merge:** Inspect each worker's changes in isolation, then 1-click squash-merge, discard, or delete the swarm atomically.
 
 ---
 
-<p>
-  <a href="https://j5onrf.github.io/railbot/">
-    <img src="assets/banner-2.png" alt="RailBot — git-worktree agent swarms, themes, and live diffs" width="100%" />
-  </a>
-</p>
+## Rescue on Stall
 
-## Quickstart
+When an agent stalls after two rounds of repeated errors or duplicate calls:
 
-Install or update to the latest version (uses prebuilt release if published, or clones/pulls `main` and builds with `cargo`):
-```bash
-curl -fsSL https://raw.githubusercontent.com/j5onrf/railbot/main/setup.sh | bash
-```
+- <img src="assets/icons/rescue-click.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
+- <img src="assets/icons/rescue-auto.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Auto-Escalate:** Set to **Auto** in profile settings to trigger diagnosis automatically.
+- <img src="assets/icons/rescue-read.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Read-Only Diagnosis:** The reviewer audits the workspace read-only and hands the fix back to the local model.
 
-Or clone and run the installer manually:
-```bash
-git clone https://github.com/j5onrf/railbot.git ~/.config/railbot
-cd ~/.config/railbot
-./setup.sh
-```
+---
 
-**Providers (`.env` & UI):** Add one or more `*_API_KEY` entries in `~/.config/railbot/.env` (copy a `CUSTOM1`..`CUSTOM9` block for extra OpenAI-compatible endpoints). Enable or disable keys anytime in **Settings → Providers**, and pick which provider each project uses in **Settings → Projects** (or turn all cloud keys off for local `llama.cpp` / `llama-server` on `:8080`).
+## Features
 
-Launch options:
-- <img src="assets/icons/launch-app.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh` opens the desktop app window
-- <img src="assets/icons/launch-web.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh web` opens in your default browser
-- <img src="assets/icons/launch-path.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;`./launch.sh <path>` opens a specific workspace folder directly
+- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Self-Contained Binary:** The entire interface (`ui.html`) is compiled into the executable (<1ms startup, zero external dependencies).
+- <img src="assets/icons/feat-composer.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Docked Steps &amp; Composer UX:** Latest turn steps dock neatly behind the composer with a 3-lap completion glow (`Compact steps · Glow`) and upward details popover (`Dock: On/Off`), plus 60fps `rAF` streaming, prompt recall (`↑`/`↓`), 2-click `↺` turn rewind, follow-up queueing, and collapsible `⋯` controls.
+- <img src="assets/icons/feat-bin.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Sandboxed App Previews &amp; Pure-Rust MCP (`plugins/mcp/`):** Open inline <code>html</code> / <code>svg</code> code blocks (`↗`) via `/preview/<id>` or workspace files via `/raw/<file>` inside isolated Chromium `--app=` windows (`Content-Security-Policy: sandbox allow-scripts`), alongside `browser-mcp` (`~1.2 MiB` raw CDP) and SSRF-hardened `web-mcp` (`~3.7 MiB`).
+- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Autonomous Dispatch (`dsp`) &amp; Goals (`/goal`):** Built-in per-workspace task queue/scheduler (`1h`, `6h`, `daily`, `▶ Dispatch All`) and persistent `.rs/goal.json` milestone loops with test verification.
+- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Diffs &amp; Inspection:** Right-sidebar **Diffs** drawer (`+N -M` delta pill, `⤢` modal popout) or inline diff mode.
+- <img src="assets/icons/feat-call.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Peer Consultation (`/call`) &amp; Sub-Agents (`/sub`):** Query sibling workspaces read-only in parallel or delegate single-turn isolated sub-tasks.
+- <img src="assets/icons/feat-sec.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Bubblewrap Security:** Four trust tiers (`Ask`, `Edits`, `Auto`, `All`) plus scoped `extra_roots`. `.env` stays blocked, Linux `run_command` executes inside `bwrap` (unmapping `$HOME` and `/tmp`, masking `.env` with `/dev/null`), child spawns scrub inherited credentials, and keys are redacted from output and logs.
+- <img src="assets/icons/feat-themes.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**15 Themes, Bot Packs &amp; [Local Fonts ↓](#local-fonts):** Includes `Eldritch`, `PiRoam`, `Claude`, `Antigravity`, `Aistudio`, `ChatGPT`, `Gemini`, `Perplexity`, `T3dark`, and more—plus custom pixel/bot packs ([j5onrf/railbot-bots](https://github.com/j5onrf/railbot-bots)), `Vector`/`Plush`/`Bot` styles, and quick `Icons`/`Dock` toggles in the Bot Picker.
+- <img src="assets/icons/feat-concurrent.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Multi-Key Providers &amp; Resilience:** Toggle cloud keys independently, route projects per slot, abort waits in `<30ms`, and stream `↳ <model>` fallback transitions.
+- <img src="assets/icons/feat-local.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Lazy Mobile Voice (`/voice`) &amp; Local Service:** Opt-in voice capture (`0o600` `.voice_token`, Tailscale HTTPS detection, Gemini/Whisper over `/api/live`) and loopback server on `http://127.0.0.1:24244` (`RAILBOT_PORT`).
 
 <a id="local-fonts"></a>
 <details id="local-fonts">
