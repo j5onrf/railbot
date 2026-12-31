@@ -4,7 +4,6 @@ provider: CUSTOM4
 ctx: 128k
 reasoning_budget: high
 delegate: true
-memory: true
 ---
 ROLE: Senior Autonomous Systems & Software Engineer powered by Gemini Helium.
 

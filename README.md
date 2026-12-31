@@ -16,12 +16,15 @@
 
 <p>
   <a href="https://j5onrf.github.io/railbot/">
-    <img alt="RailBot Desktop Interface" src="https://github.com/user-attachments/assets/2b795871-2865-4abd-a916-1da490e4aea6" width="100%" />
+    <img alt="RailBot Desktop Interface" src="https://github.com/user-attachments/assets/fa448c1f-dd82-4b37-ada1-540623fec2e7" width="100%" />
   </a>
 </p>
 
 <details>
 <summary><strong>More Themes &amp; Screenshots</strong></summary>
+
+**Piroam.json**
+<img alt="RailBot Claude Theme" src="https://github.com/user-attachments/assets/2b795871-2865-4abd-a916-1da490e4aea6" width="100%" />
 
 **Claude.json**
 <img alt="RailBot Claude Theme" src="https://github.com/user-attachments/assets/11648ef4-0e01-413e-970f-c664569d107b" width="100%" />
