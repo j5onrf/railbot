@@ -39,3 +39,5 @@ projects/*/.git
 # Backup files
 *.bak
 *.bak.*
+scripts/build_demo.py
+scripts/demo_shell.json
