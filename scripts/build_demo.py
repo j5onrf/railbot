@@ -26,17 +26,6 @@ SHIM_OUT = DOCS / "demo-shim.js"
 SHIM_TEMPLATE = r"""(() => {
   "use strict";
 
-  try {
-    const key = "railbot_appearance";
-    const cur = JSON.parse(localStorage.getItem(key) || "{}");
-    let changed = false;
-    if (!cur.zoom || cur.zoom === 100) {
-      cur.zoom = 110;
-      changed = true;
-    }
-    if (changed) localStorage.setItem(key, JSON.stringify(cur));
-  } catch {}
-
   const DEMO_THEMES = __THEMES_JSON__;
   const DEMO_BOTPACK = __BOTPACK_JSON__;
 
@@ -178,24 +167,14 @@ SHIM_TEMPLATE = r"""(() => {
     },
     dispatch_running: [],
     ui_prefs: {
-      bot_mode: true,
+      bot_mode: false,
       show_right_panel: true,
       voice_enabled: false,
       hidden_projects: [],
       project_names: {},
       project_descriptions: {},
       project_collabs: { kanban: ["gem35", "qwen4"], surogate37: ["gem35"] },
-      project_bots: {
-        "chat-a": "p:chat",
-        "gem35": "p:nova",
-        "gem4": "p:nova",
-        "kanban": "p:fox",
-        "ling-tiny": "p:lynx",
-        "nemo": "p:visor",
-        "qwen4": "p:hex",
-        "surogate37": "p:specter",
-        "tokenlab": "p:pod"
-      }
+      project_bots: {}
     }
   };
 
@@ -409,35 +388,32 @@ INDEX_TEMPLATE = r"""__HEAD_TOP__
     flex-direction: column;
   }
   .frame:fullscreen { width: 100vw; height: 100vh; max-width: none; border: 0; border-radius: 0; }
-  .frame iframe { width: 100%; height: 100%; border: 0; display: block; background: #14161f; }
-  .demo-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-  .demo-nav-l, .demo-nav-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .frame iframe { width: 100%; height: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #14161f; }
   .fs-btn {
     appearance: none; display: inline-flex; align-items: center; gap: 5px;
-    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
-    background: rgba(255,255,255,0.03); color: var(--muted); font-family: inherit;
-    font-size: 12px; font-weight: 500; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); font-family: inherit;
+    font-size: 12px; font-weight: 500; cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s;
   }
-  .fs-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
-  .explore-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .fs-btn:hover { color: var(--text); border-color: var(--cyan); background: var(--card); }
+  .explore-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
   .exp-btn {
     appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.03);
     color: var(--muted); padding: 5px 12px; border-radius: 999px; font-family: inherit;
     font-size: 12px; cursor: pointer; transition: color 0.15s, border-color 0.15s;
   }
   .exp-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
-  @media (max-width: 860px) { .frame { height: 540px; } .spec-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .frame { height: 540px; } .nav-sub, .nav-sep { display: none; } }
 </style>
 </head>
-__OVERVIEW_BLOCK__
-
+<body>
+<div class="wrap">
   <section class="demo-sec" id="demo-section">
     <div class="demo-nav">
       <div class="demo-nav-l">
-        <div class="brand"><img src="assets/logo-eldritch.svg" alt="RailBot" width="22" height="22" /><span>RailBot</span></div>
+        <div class="brand"><img src="assets/pixel-chat-green.svg" alt="RailBot" width="24" height="24" /><span>RailBot</span><a class="ver-badge" href="https://github.com/j5onrf/railbot/releases" title="View releases on GitHub">v__CARGO_VER__</a></div>
         <span class="nav-sep"></span>
-        <span class="nav-sub">Rust AI Desktop &amp; Web Harness</span>
-        <a class="pill-link" href="#overview">&larr; Overview</a>
+        <span class="nav-sub">Rust AI Coding Agent &amp; Local LLM Harness</span>
       </div>
       <div class="demo-nav-r">
         <button type="button" class="fs-btn" id="btn-fs" title="Toggle fullscreen">&#x2922; Fullscreen</button>
@@ -456,7 +432,6 @@ __OVERVIEW_BLOCK__
       <button type="button" class="exp-btn" id="exp-set">Settings Menu</button>
       <button type="button" class="exp-btn" id="exp-call">Multi-Bot /call</button>
       <button type="button" class="exp-btn" id="exp-mcp">MCP Plugins</button>
-      <button type="button" class="exp-btn" id="exp-ui" title="Tip: double-click empty space on topbar, sidebars, or composer">Compact / Auto-Hide (dblclick bars)</button>
     </div>
   </section>
 </div>
@@ -495,14 +470,6 @@ __OVERVIEW_BLOCK__
   document.getElementById("exp-set").onclick = () => withApp((w) => w.openSettings ? w.openSettings("providers") : w.document.getElementById("btn-settings")?.click());
   document.getElementById("exp-call").onclick = () => withApp((w) => w.openCallModal ? w.openCallModal("gem35") : w.loadState?.("surogate37"));
   document.getElementById("exp-mcp").onclick = () => withApp((w) => w.openSettings?.("mcp"));
-  let uiStep = 0;
-  document.getElementById("exp-ui").onclick = () => withApp((w) => {
-    uiStep = (uiStep + 1) % 3;
-    const d = w.document, hide = uiStep !== 0, rail = uiStep === 1 ? "always" : (uiStep === 2 ? "autohide" : "off");
-    w.applyAppearance?.({ leftRail: rail, rightRail: rail, hideTopbar: uiStep === 2, compactComposer: hide ? "on" : "off" });
-    if (d.getElementById("sidebar-left")?.classList.contains("hidden") !== hide) d.getElementById("btn-toggle-proj")?.click();
-    if (d.getElementById("sidebar-right")?.classList.contains("hidden") !== hide) d.getElementById("btn-toggle-task")?.click();
-  });
 })();
 </script>
 </body>
@@ -551,11 +518,11 @@ def build_app_html(src_ui_html: str, fonts_html: str, shim_hash: str) -> str:
     return inject + "\n" + src_ui_html
 
 
-def build_index_html(head_top: str, overview_block: str) -> str:
+def build_index_html(head_top: str, cargo_ver: str) -> str:
     return (
         INDEX_TEMPLATE
         .replace("__HEAD_TOP__", head_top)
-        .replace("__OVERVIEW_BLOCK__", overview_block)
+        .replace("__CARGO_VER__", cargo_ver)
     )
 
 
@@ -571,15 +538,9 @@ def main() -> None:
 
     shim_txt = build_shim(themes, shell["botpack"]).replace("__CARGO_VER__", cargo_ver)
     shim_hash = hashlib.sha256(shim_txt.encode("utf-8")).hexdigest()[:10]
-    overview_html = re.sub(
-        r'(<a class="ver-badge"[^>]*>)v[0-9.]+(</a>)',
-        rf"\g<1>v{cargo_ver}\g<2>",
-        shell["overview_block"],
-        count=1,
-    )
     SHIM_OUT.write_text(shim_txt, encoding="utf-8")
     APP_OUT.write_text(build_app_html(src_ui_html, shell["fonts_html"], shim_hash), encoding="utf-8")
-    IDX_OUT.write_text(build_index_html(shell["head_top"], overview_html), encoding="utf-8")
+    IDX_OUT.write_text(build_index_html(shell["head_top"], cargo_ver), encoding="utf-8")
 
     print(f"Loaded {len(themes)} themes from {THEMES_DIR}")
     print(f"Wrote {SHIM_OUT} ({SHIM_OUT.stat().st_size:,} bytes)")

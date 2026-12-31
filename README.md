@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.59.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.60.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -30,6 +30,37 @@
 <img alt="RailBot Claude Theme" src="https://github.com/user-attachments/assets/11648ef4-0e01-413e-970f-c664569d107b" width="100%" />
 
 </details>
+
+---
+
+## Profiles
+
+**Profiles are per-model Markdown configs** (`profiles/*.md`) that tune the system prompt, tool schema, reasoning budget, and local-model adapters to a specific model and workflow. Small local models in particular gain a lot from tight, model-specific directives — keeping `<think>` concise, batching independent tool calls, cutting context overhead, and improving eval scores without changing the model weights.
+
+```yaml
+---
+description: "Uni-Merge Qwen4 35B-A3B (10-in-1)"
+reasoning_budget: 500   # token cap (0–10000) or tier (low..xhigh)
+adapters: true          # heal JSON, OpenCode/Pi aliases, paths & line gutters
+---
+ROLE: Uni-Merge-Qwen4-35B-A3B Systems & Coding Engineer.
+
+- Emit tool calls directly; batch independent calls in one turn.
+- Known text -> `edit_file` Turn 1; unknown -> `read_file` once.
+```
+
+| Key | Purpose |
+| :--- | :--- |
+| `description` | Short tagline shown under the profile |
+| `reasoning_budget` | Token cap (`0–10000`) or tier (`low`..`xhigh`) |
+| `ctx` | Context ceiling override (e.g. `8192`, `65536`, `1m`) |
+| `adapters` | `true` — self-heal malformed JSON, paths, aliases & gutters for local models |
+| `core4` / `purebash` | `true` — minimal 4-tool or single `run_command` schema |
+| `delegate` | `true` — attach the `delegate_task` sub-agent tool |
+| `mcp` / `mcp_tools` | Attach MCP server(s) and an optional tool allowlist |
+| `provider` | Default provider slot for this profile (can still be overridden per project) |
+
+Create or edit profiles directly in **Settings → Profiles**, assign one per project, and test tweaks against `eva`.
 
 ---
 

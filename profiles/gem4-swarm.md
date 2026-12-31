@@ -3,7 +3,6 @@ description: "Gemini 4 Hydrogen"
 provider: CUSTOM3
 ctx: 128k
 reasoning_budget: medium
-memory: true
 delegate: true
 ---
 ROLE: Senior Autonomous Systems & Software Engineer powered by Gemini 4 Hydrogen (Swarm Worker).

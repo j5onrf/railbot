@@ -91,7 +91,6 @@ pub struct Profile {
     pub reasoning_budget: Option<ReasoningSetting>,
     pub tier: ToolTier,
     pub adapters: bool,
-    pub memory: bool,
     pub delegate: bool,
     pub system_prompt: String,
     pub mcp_servers: Vec<String>,
@@ -115,7 +114,6 @@ impl Profile {
         let mut reasoning_budget = None;
         let mut tier = ToolTier::Smol;
         let mut adapters = false;
-        let mut memory = false;
         let mut delegate = false;
         let mut mcp_servers = Vec::new();
         let mut mcp_tools = Vec::new();
@@ -162,9 +160,6 @@ impl Profile {
                         "adapters" => {
                             adapters = val.eq_ignore_ascii_case("true");
                         }
-                        "memory" => {
-                            memory = val.eq_ignore_ascii_case("true");
-                        }
                         "delegate" | "subagent" | "subagents" => {
                             delegate = val.eq_ignore_ascii_case("true");
                         }
@@ -202,7 +197,6 @@ impl Profile {
             reasoning_budget,
             tier,
             adapters,
-            memory,
             delegate,
             system_prompt: body.trim().to_string(),
             mcp_servers,
@@ -231,9 +225,6 @@ impl Profile {
         }
         if self.adapters {
             parts.push("adp".to_string());
-        }
-        if self.memory {
-            parts.push("mem".to_string());
         }
         if self.delegate {
             parts.push("del".to_string());
@@ -447,7 +438,7 @@ pub fn build_system_prompt(
         ));
     }
 
-    if is_agent && profile.memory {
+    if is_agent {
         let mem_path = workspace.join(".rs/memory.md");
         if let Ok(c) = fs::read_to_string(mem_path) {
             let trimmed = c.trim();
@@ -490,6 +481,21 @@ mod tests {
             .contains("isolated git worktree"));
         assert!(!build_system_prompt(&prof, &tmp.join("wt"), false, &[])
             .contains("isolated git worktree"));
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_build_system_prompt_injects_memory_by_file_presence() {
+        let tmp = std::env::temp_dir().join(format!("rs_prof_mem_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(tmp.join(".rs")).unwrap();
+        let prof = Profile::parse("ROLE: Coder.");
+        assert!(!build_system_prompt(&prof, &tmp, true, &[]).contains("WORKSPACE MEMORY"));
+        fs::write(tmp.join(".rs/memory.md"), "  \n").unwrap();
+        assert!(!build_system_prompt(&prof, &tmp, true, &[]).contains("WORKSPACE MEMORY"));
+        fs::write(tmp.join(".rs/memory.md"), "Use pytest.\n").unwrap();
+        assert!(build_system_prompt(&prof, &tmp, true, &[]).contains("Use pytest."));
+        assert!(!build_system_prompt(&prof, &tmp, false, &[]).contains("WORKSPACE MEMORY"));
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -552,7 +558,7 @@ mod tests {
         let gem = Profile::parse("---\ncore4: true\nreasoning_budget: xhigh\nmemory: true\ndelegate: true\nmcp: photocraft\n---\nhi");
         assert_eq!(
             gem.hud_summary(true),
-            "core4 · xhigh · mem · del · mcp:photocraft"
+            "core4 · xhigh · del · mcp:photocraft"
         );
 
         let chat = Profile::parse("hi");

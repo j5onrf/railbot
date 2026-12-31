@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="demo-shim.js?v=ec92bb5a05"></script>
+  <script src="demo-shim.js?v=162d0af63c"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" media="print" onload="this.media='all'" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Google+Sans+Flex:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -3383,7 +3383,6 @@ let currentModalDoc = null;
 let _savedFlashTimer = null;
 
 const PROFILE_FM_BOOLS = [
-  ["memory", "Inject .rs/memory.md into system prompt"],
   ["delegate", "Attach delegate_task sub-agent tool"],
   ["adapters", "Heal JSON, paths & gutters for local models"],
   ["core4", "Use slim 4-tool schema"],
@@ -4834,7 +4833,6 @@ function renderModalTab() {
       ["reasoning_budget", "Tokens (0-10000) or tier (low..xhigh)"],
       ["core4 / purebash", "true — 4-tool or single run_command schema"],
       ["adapters", "true — heal JSON, paths & gutters for local models"],
-      ["memory", "true — inject .rs/memory.md into system prompt"],
       ["delegate", "true — attach delegate_task sub-agent (del)"],
       ["mcp / mcp_tools", "Attach MCP server(s) and optional tool allowlist"],
       ["provider", "Pin a provider slot for this profile"],
