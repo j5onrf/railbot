@@ -4,7 +4,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.60.svg?variant=secondary" alt="Version"></a>
+  <a href="https://github.com/j5onrf/railbot/releases"><img src="https://shieldcn.dev/badge/version-v0.9.61.svg?variant=secondary" alt="Version"></a>
   <a href="https://github.com/j5onrf/railbot"><img src="https://shieldcn.dev/badge/Rust.svg?variant=branded&brand=rust" alt="Rust"></a>
   <a href="https://github.com/j5onrf/railbot/blob/main/LICENSE"><img src="https://shieldcn.dev/badge/license-MIT.svg?variant=secondary" alt="License"></a>
   <a href="https://j5onrf.github.io/railbot/"><img src="https://shieldcn.dev/badge/demo-live-22c55e.svg?variant=secondary" alt="Live Demo"></a>
@@ -112,13 +112,17 @@ Spin up isolated parallel agent teams in dedicated git worktrees:
 
 ---
 
-## Rescue on Stall
+## Peer Assist (Rescue, Guide & Judge)
 
-When an agent stalls after two rounds of repeated errors or duplicate calls:
+Let a fast local model handle ~90% of the work and call a stronger cloud peer only for the hard 10%—upfront planning, stall recovery, or final verification. Configure it per project in **Settings → Profiles → Peer Assist**:
 
-- <img src="assets/icons/rescue-click.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**1-Click Rescue:** An inline button appears on stall to consult a cloud reviewer for that turn only.
-- <img src="assets/icons/rescue-auto.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Auto-Escalate:** Set to **Auto** in profile settings to trigger diagnosis automatically.
-- <img src="assets/icons/rescue-read.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Read-Only Diagnosis:** The reviewer audits the workspace read-only and hands the fix back to the local model.
+- <img src="assets/icons/rescue-click.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Button &amp; Auto on Stall:** Show a 1-click **Rescue** button or auto-escalate after two stalled rounds of repeated errors or duplicate calls.
+- <img src="assets/icons/rescue-auto.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Guide &amp; Judge:** **Guide** (`>target`) plans edge cases before Step 1; **Judge** (`=target`) reviews the final answer/changes (`LGTM` or 1 concise fix pass).
+- <img src="assets/icons/rescue-read.svg" width="15" height="15" align="absmiddle" alt="" />&nbsp;**Read-Only Peer Audit:** The peer inspects the workspace read-only and hands guidance or fixes back to the local model, surfacing inactive-provider hints directly in the step dock.
+
+**How to use (Local Driver + Cloud Peer):**
+1. Pin your local project (e.g. `Uni-qwen4`) to **`LOCAL`** in **Projects**, and **Activate** the cloud peer key (e.g. `Helium`) in **Providers**.
+2. In **Settings → Profiles → Peer Assist**, choose your cloud sibling and mode: **`Auto`** (free unless stalled), **`Judge`** (local executes, cloud verifies before finish), or **`Guide`** (cloud plans upfront for tricky bugs).
 
 ---
 

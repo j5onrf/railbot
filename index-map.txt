@@ -1,15 +1,14 @@
 # CODEBASE ARCHITECTURE MAP
 # Root: /home/j5/.config/railbot
 # Target: /home/j5/.config/railbot
-# Purpose: Fast Rust AI coding agent &amp; local LLM desktop/web harness built on rs-agent — git-worktree agent swarms, parallel micro-bots, MCP, and Linux Bubblewrap sandboxing for GGUF (llama.cpp) and cloud models.
+# Purpose: A Rust AI coding agent and local workspace built on rs-agent, featuring Bubblewrap sandboxing, git worktree swarms, and MCP support for local and cloud models.
 # Dependencies: anyhow, dirs, eventsource-stream, futures-util, regex, reqwest, serde, serde_json, tokio
 # --------------------------------------------------
 
 # Active Architecture Tree:
 #   ├── Cargo.toml                       - name = "railbot"
-#   ├── README.md                        - Fast Rust AI coding agent &amp; local LLM desktop/web harness built on rs-agent 
+#   ├── README.md                        - A Rust AI coding agent and local workspace built on rs-agent, featuring Bubblewr
 #   ├── assets/banner-eldritch.jpg
-#   ├── assets/railbot-3.jpeg
 #   ├── botpack.json                     - "crest": "",
 #   ├── cpu_setup.md                     - Setup
 #   ├── docs/app.html                    - --bg: #0c0c0e;
@@ -43,13 +42,12 @@
 #   ├── profiles/qwen4-swarm.md          - Swift-Qwen4 35B-A3B
 #   ├── profiles/qwen4.md                - Swift-Qwen4 35B-A3B
 #   ├── profiles/tokenlab.md             - DeepSeek-V4.1-Flash
+#   ├── profiles/uni-qwen4.md            - Uni-Merge Qwen4 35B-A3B
 #   ├── projects/gem35/threejs_test.html - Local Three.js Test Cube
 #   ├── projects/nemo/bst.py             - class TreeNode:
 #   ├── projects/qwen4/calc_kv.py        - #!/usr/bin/env python3
 #   ├── projects/qwen4/math_demo.py      - def is_prime(n):
 #   ├── railbot.desktop                  - [Desktop Entry]
-#   ├── scripts/build_demo.py            - #!/usr/bin/env python3
-#   ├── scripts/demo_shell.json          - "head_top": "\n\n\n \n \n \n\n\n\nRailBot — Rust AI Coding Agent &amp; Local LLM
 #   ├── setup.sh                         - #!/usr/bin/env bash
 #   ├── skills/ponytail-rust.md          - Ponytail + Rust Hygiene Directive for rs-agent & RailBot
 #   ├── src/adapter.rs                   - fn: strip_line_gutters, normalize_params, heal_json_args
@@ -114,35 +112,36 @@
 
 ### `src/main.rs`
 ```rust
-  L040: impl Drop for ActiveRunGuard {
-    L041: fn drop(&mut self);
+  L129: mod preview_tests;
+  L166: impl Drop for ActiveRunGuard {
+    L167: fn drop(&mut self);
   }
-  L046: mod self_updater;
-  L060: pub struct UpdateStatus { pub phase: String, pub detail: String, pub error: Option<String>, ... (5 fields) }
-  L069: impl Default for UpdateStatus {
-    L070: fn default() -> Self;
+  L172: mod self_updater;
+  L186: pub struct UpdateStatus { pub phase: String, pub detail: String, pub error: Option<String>, ... (5 fields) }
+  L195: impl Default for UpdateStatus {
+    L196: fn default() -> Self;
   }
-  L114: pub async fn get_status() -> UpdateStatus;
-  L118: pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)>;
-  L128: pub fn is_newer_version(candidate: &str, current: &str) -> bool;
-  L135: pub fn release_asset_name_for(os: &str, arch: &str) -> Option<&'static str>;
-  L145: pub fn sha256_hex(data: &[u8]) -> String;
-  L401: pub async fn check(_app_root: &Path, http: &reqwest :: Client, force: bool) -> Value;
-  L879: pub async fn start_apply(app: Arc<AppRuntime>, force: bool) ->(u16, Value);
-  L979: impl Default for RailConfig {
-    L980: fn default() -> Self;
+  L240: pub async fn get_status() -> UpdateStatus;
+  L244: pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)>;
+  L254: pub fn is_newer_version(candidate: &str, current: &str) -> bool;
+  L261: pub fn release_asset_name_for(os: &str, arch: &str) -> Option<&'static str>;
+  L271: pub fn sha256_hex(data: &[u8]) -> String;
+  L527: pub async fn check(_app_root: &Path, http: &reqwest :: Client, force: bool) -> Value;
+  L1005: pub async fn start_apply(app: Arc<AppRuntime>, force: bool) ->(u16, Value);
+  L1105: impl Default for RailConfig {
+    L1106: fn default() -> Self;
   }
-  L10360: async fn main() -> Result<()>;
-  L10389: mod updater_tests;
-  L10430: mod tests;
-  L12423: mod voice_tests;
-  L12667: mod reasoning_resolve_tests;
-  L12683: mod chat_cfg_tests;
-  L12730: mod atomic_perm_tests;
-  L12827: mod profile_route_tests;
-  L12883: mod noctalia_theme_tests;
-  L12910: mod theme_passthrough_tests;
-  L13716: mod dispatch_tests;
+  L10546: async fn main() -> Result<()>;
+  L10575: mod updater_tests;
+  L10616: mod tests;
+  L12621: mod voice_tests;
+  L12865: mod reasoning_resolve_tests;
+  L12881: mod chat_cfg_tests;
+  L12928: mod atomic_perm_tests;
+  L13025: mod profile_route_tests;
+  L13081: mod noctalia_theme_tests;
+  L13108: mod theme_passthrough_tests;
+  L13914: mod dispatch_tests;
 ```
 
 ### `src/adapter.rs`
@@ -234,18 +233,18 @@
     L028: pub fn to_local_tokens(&self) -> usize;
     L042: pub fn to_cloud_tier(&self, is_google: bool, model: &str) -> String;
   }
-  L089: pub struct Profile { pub reasoning_budget: Option<ReasoningSetting>, pub tier: ToolTier, pub adapters: bool, ... (9 fields) }
-  L113: impl Profile {
-    L114: pub fn parse(raw_content: &str) -> Self;
-    L214: pub fn hud_summary(&self, is_agent: bool) -> String;
-    L258: pub fn profile_dirs() -> Vec<PathBuf>;
-    L267: pub fn load(profile_name: &str) -> Option<Self>;
-    L344: pub fn list_available() -> Vec<String>;
-    L396: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
+  L089: pub struct Profile { pub reasoning_budget: Option<ReasoningSetting>, pub tier: ToolTier, pub adapters: bool, ... (8 fields) }
+  L112: impl Profile {
+    L113: pub fn parse(raw_content: &str) -> Self;
+    L208: pub fn hud_summary(&self, is_agent: bool) -> String;
+    L249: pub fn profile_dirs() -> Vec<PathBuf>;
+    L258: pub fn load(profile_name: &str) -> Option<Self>;
+    L335: pub fn list_available() -> Vec<String>;
+    L387: pub fn find_workspace_candidates(ws_name: &str, available: &[String]) -> Vec<String>;
   }
-  L424: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String] ,) -> String;
-  L475: mod tests;
-  L616: mod list_parse_tests;
+  L415: pub fn build_system_prompt(profile: &Profile, workspace: &Path, is_agent: bool, active_skills: &[String] ,) -> String;
+  L466: mod tests;
+  L622: mod list_parse_tests;
 ```
 
 ### `src/security.rs`
